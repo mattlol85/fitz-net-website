@@ -112,7 +112,7 @@ export const loginUser = async (username, password) => {
         'Accept': 'application/json',
       },
       mode: 'cors',
-      credentials: 'omit',
+      credentials: 'include',
       body: JSON.stringify({
         username,
         password,
@@ -173,12 +173,24 @@ export const validateToken = (token) => {
 };
 
 /**
- * Logout (clear client-side session)
+ * Logout (clear server-side HttpOnly session cookie and client-side session)
  * @returns {Promise<Object>} Response object with success status
  */
 export const logoutUser = async () => {
-  // For now, just clear client-side session
-  // If backend has a logout endpoint in the future, we can call it here
+  if (!USE_MOCK_API) {
+    try {
+      await fetch(`${API_BASE_URL}/user/logout`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+        },
+        mode: 'cors',
+        credentials: 'include',
+      });
+    } catch (_error) {
+      // Best-effort: client-side state still clears when the API is unreachable.
+    }
+  }
   return {
     success: true,
     message: 'Logged out successfully',

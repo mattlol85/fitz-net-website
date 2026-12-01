@@ -124,19 +124,17 @@ describe('api service (real API)', () => {
   });
 
   describe('loginUser', () => {
-    it('should return user details and token on success', async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn().mockResolvedValue(
-          jsonResponse({
-            username: 'bob',
-            email: 'bob@x.io',
-            token: 'tok',
-            boardColor: 'hsl(1,2%,3%)',
-            permissions: ['ADMIN'],
-          })
-        )
+    it('should return user details and token on success and include credentials for session cookie', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(
+        jsonResponse({
+          username: 'bob',
+          email: 'bob@x.io',
+          token: 'tok',
+          boardColor: 'hsl(1,2%,3%)',
+          permissions: ['ADMIN'],
+        })
       );
+      vi.stubGlobal('fetch', fetchMock);
       const { loginUser } = await loadApi();
 
       expect(await loginUser('bob', 'pw')).toEqual({
@@ -148,6 +146,9 @@ describe('api service (real API)', () => {
         boardColor: 'hsl(1,2%,3%)',
         permissions: ['ADMIN'],
       });
+      const [url, options] = fetchMock.mock.calls[0];
+      expect(url).toMatch(/\/user\/login$/);
+      expect(options.credentials).toBe('include');
     });
 
     it('should treat an explicit success:false body as a failed login', async () => {
@@ -284,9 +285,34 @@ describe('api service (real API)', () => {
   });
 
   describe('logoutUser', () => {
-    it('should report a successful client-side logout', async () => {
+    it('should call POST /user/logout with credentials and report a successful logout', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ success: true, message: 'Logged out' }));
+      vi.stubGlobal('fetch', fetchMock);
       const { logoutUser } = await loadApi();
+
       expect(await logoutUser()).toEqual({ success: true, message: 'Logged out successfully' });
+      const [url, options] = fetchMock.mock.calls[0];
+      expect(url).toMatch(/\/user\/logout$/);
+      expect(options.method).toBe('POST');
+      expect(options.credentials).toBe('include');
+    });
+
+    it('should still succeed when the logout endpoint is unreachable', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+      const { logoutUser } = await loadApi();
+
+      expect(await logoutUser()).toEqual({ success: true, message: 'Logged out successfully' });
+    });
+
+    it('should skip the network call in mock mode', async () => {
+      vi.stubEnv('VITE_USE_MOCK_API', 'true');
+      vi.resetModules();
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+      const { logoutUser } = await loadApi();
+
+      expect(await logoutUser()).toEqual({ success: true, message: 'Logged out successfully' });
+      expect(fetchMock).not.toHaveBeenCalled();
     });
   });
 

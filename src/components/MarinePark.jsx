@@ -4,13 +4,11 @@ import { MARINE_PARK_URL } from '../constants';
 import '../css/MarinePark.css';
 
 /**
- * Where the game page lives, with the player's Fitz-Net username as `?name=`. The game reads that
- * parameter to fill its "What's your name?" box (and cleans it up to its own 3-16 letters/digits rule).
+ * Where the game page lives. Same-origin builds fetch `/api/user/me` with the HttpOnly
+ * session cookie instead of passing `?name=` in the URL.
  */
-export function buildGameUrl(base, username, origin = window.location.origin) {
-  const url = new URL(base, origin);
-  if (username) url.searchParams.set('name', username);
-  return url.toString();
+export function buildGameUrl(base, origin = window.location.origin) {
+  return new URL(base, origin).toString();
 }
 
 /**
@@ -65,10 +63,10 @@ function MarinePark() {
   return (
     <div className="marine-park">
       <iframe
-        // A new name means a new game page, so the menu picks it up on load.
+        // Remount when the signed-in user changes so the game re-fetches /api/user/me.
         key={username}
         className="marine-park__frame"
-        src={buildGameUrl(MARINE_PARK_URL, username)}
+        src={buildGameUrl(MARINE_PARK_URL)}
         title="Marine Park"
         // clipboard-write: the online host's Copy button puts the join code on the clipboard.
         allow="fullscreen; autoplay; gamepad; clipboard-write"
