@@ -19,26 +19,16 @@ const renderAs = (username) => {
 };
 
 describe('buildGameUrl', () => {
-  it('should put the username in the name parameter', () => {
-    expect(buildGameUrl('/marine-park/index.html', 'matt', 'https://fitznet.org'))
-      .toBe('https://fitznet.org/marine-park/index.html?name=matt');
+  it('should resolve a relative game path against the origin without a name query parameter', () => {
+    expect(buildGameUrl('/marine-park/index.html', 'https://fitznet.org'))
+      .toBe('https://fitznet.org/marine-park/index.html');
   });
 
-  it('should encode usernames that are not URL safe', () => {
-    const url = new URL(buildGameUrl('/marine-park/index.html', 'big fish&co', 'https://fitznet.org'));
-    expect(url.searchParams.get('name')).toBe('big fish&co');
-  });
-
-  it('should keep parameters already on the configured URL', () => {
-    const url = new URL(buildGameUrl('https://games.example.com/mp/?v=2', 'matt', 'https://fitznet.org'));
+  it('should keep parameters already on the configured URL without adding name', () => {
+    const url = new URL(buildGameUrl('https://games.example.com/mp/?v=2', 'https://fitznet.org'));
     expect(url.origin).toBe('https://games.example.com');
     expect(url.searchParams.get('v')).toBe('2');
-    expect(url.searchParams.get('name')).toBe('matt');
-  });
-
-  it('should leave the name parameter off when there is no username', () => {
-    expect(buildGameUrl('/marine-park/index.html', '', 'https://fitznet.org'))
-      .toBe('https://fitznet.org/marine-park/index.html');
+    expect(url.searchParams.has('name')).toBe(false);
   });
 });
 
@@ -52,14 +42,14 @@ describe('MarinePark', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading Marine Park');
   });
 
-  it('should frame the game with the Fitz-Net username as the player name', async () => {
+  it('should frame the game without putting the Fitz-Net username in the URL', async () => {
     vi.stubGlobal('fetch', respondWith(GAME_PAGE));
     renderAs('matt');
 
     const frame = await screen.findByTitle('Marine Park');
     const src = new URL(frame.getAttribute('src'));
     expect(src.pathname).toBe('/marine-park/index.html');
-    expect(src.searchParams.get('name')).toBe('matt');
+    expect(src.searchParams.has('name')).toBe(false);
     expect(frame.getAttribute('allow')).toContain('clipboard-write');
     expect(frame).toHaveAttribute('allowfullscreen');
   });
