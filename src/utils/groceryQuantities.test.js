@@ -39,4 +39,19 @@ describe('grocery quantities', () => {
       expect.objectContaining({ quantity: 'to taste', notes: ['Soup (2× recipe)'] }),
     ]);
   });
+
+  it('should distinguish tablespoon and teaspoon shorthand', () => {
+    const [tablespoons, teaspoons] = buildGroceryList([{
+      recipe: {
+        id: 'r1', title: 'Bread', ingredients: [
+          { name: 'salt', quantity: '1', unit: 'T.' },
+          { name: 'salt', quantity: '1', unit: 'tablespoon' },
+          { name: 'salt', quantity: '1', unit: 't.' },
+        ],
+      },
+      batches: 1,
+    }]);
+    expect(tablespoons).toMatchObject({ quantity: '2', unit: 'T.' });
+    expect(teaspoons).toMatchObject({ quantity: '1', unit: 't.' });
+  });
 });

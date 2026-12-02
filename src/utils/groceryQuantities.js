@@ -56,8 +56,8 @@ export function scaleQuantity(quantity, batches) {
 }
 
 const unitGroups = [
-  ['tsp', 'teaspoon', 'teaspoons', 'tsps'],
-  ['tbsp', 'tablespoon', 'tablespoons', 'tbsps'],
+  ['tsp', 'teaspoon', 'teaspoons', 'tsps', 't'],
+  ['tbsp', 'tablespoon', 'tablespoons', 'tbsps', 'tbs', 'T'],
   ['cup', 'cups'], ['g', 'gram', 'grams'], ['kg', 'kilogram', 'kilograms'],
   ['ml', 'milliliter', 'milliliters', 'millilitre', 'millilitres'],
   ['l', 'liter', 'liters', 'litre', 'litres'], ['oz', 'ounce', 'ounces'],
@@ -70,8 +70,9 @@ export function buildGroceryList(plannedRecipes) {
   const items = new Map();
   for (const { recipe, batches } of plannedRecipes) {
     recipe.ingredients.forEach(({ name, unit, quantity, note }, index) => {
-      const normalizedUnit = (unit || '').trim().toLowerCase().replace(/\.$/, '');
-      const unitKey = units.get(normalizedUnit) ?? normalizedUnit;
+      const spelling = (unit || '').trim().replace(/\.$/, '');
+      const normalizedUnit = spelling.toLowerCase();
+      const unitKey = units.get(spelling) ?? units.get(normalizedUnit) ?? normalizedUnit;
       const amounts = quantity ? parseQuantity(quantity) : null;
       // Keep unknown amounts separate and show their original wording with recipe context.
       const key = amounts
