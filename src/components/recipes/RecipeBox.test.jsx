@@ -40,7 +40,7 @@ describe('RecipeBox', () => {
 
     await userEvent.click(screen.getByRole('link', { name: /Recipe box/ }));
     expect(await screen.findByRole('link', { name: 'Cinnamon Toast' })).toBeInTheDocument();
-    expect(screen.getByText('9 recipes · 7 chapters')).toBeInTheDocument();
+    expect(screen.getByText('9 recipes · 7 categories')).toBeInTheDocument();
   });
 
   it('should rename the book from settings and show the new title', async () => {

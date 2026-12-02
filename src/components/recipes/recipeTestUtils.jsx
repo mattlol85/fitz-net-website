@@ -37,8 +37,8 @@ export async function recipesApiModule() {
     ...actual,
     getRecipeBook: async (token) => call('GET', '/recipe-book', { token }),
     updateRecipeBook: async (token, body) => call('PUT', '/recipe-book', { token, body }),
-    listRecipes: async (token, { ingredients, q, chapterId } = {}) =>
-      call('GET', '/recipes', { token, query: { ingredient: ingredients, q, chapterId } }),
+    listRecipes: async (token, { ingredients, q, categoryId } = {}) =>
+      call('GET', '/recipes', { token, query: { ingredient: ingredients, q, categoryId } }),
     getIngredientIndex: async (token) => call('GET', '/recipes/ingredients', { token }),
     getRecipe: async (token, id) => call('GET', `/recipes/${encodeURIComponent(id)}`, { token }),
     createRecipe: async (token, body) => call('POST', '/recipes', { token, body }),

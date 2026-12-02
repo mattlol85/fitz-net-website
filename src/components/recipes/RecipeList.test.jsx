@@ -21,16 +21,16 @@ describe('RecipeList', () => {
     const list = await cards();
     expect(list).toHaveLength(8);
     expect(within(list[0]).getByRole('heading', { level: 3 })).toHaveTextContent('Pink Lemonade');
-    expect(await screen.findByText('8 recipes · 7 chapters')).toBeInTheDocument();
+    expect(await screen.findByText('8 recipes · 7 categories')).toBeInTheDocument();
   });
 
-  it('should filter by a chapter pill and keep it in the URL', async () => {
+  it('should filter by a category pill and keep it in the URL', async () => {
     renderBox(<RecipeBox />);
     await cards();
     await userEvent.click(screen.getByRole('button', { name: /^Desserts/ }));
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(1));
     expect(screen.getByRole('link', { name: 'Strawberry Shortcake' })).toBeInTheDocument();
-    expect(screen.getByTestId('location').textContent).toMatch(/\?chapter=/);
+    expect(screen.getByTestId('location').textContent).toMatch(/\?category=/);
     expect(screen.getByRole('button', { name: /^Desserts/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -61,15 +61,15 @@ describe('RecipeList', () => {
     expect(screen.getByLabelText('Search by name')).toHaveValue('banana');
   });
 
-  it('should filter to Unsorted on the client', async () => {
+  it('should filter to Uncategorized', async () => {
     const api = await import('../../services/recipesApi');
     const token = tokenFor('lori');
     const { items } = await api.listRecipes(token);
     const full = await api.getRecipe(token, items[0].id);
-    await api.updateRecipe(token, full.id, { ...full, chapterId: null });
-    renderBox(<RecipeBox />, '/recipes?chapter=unsorted');
+    await api.updateRecipe(token, full.id, { ...full, categoryIds: [] });
+    renderBox(<RecipeBox />, '/recipes?category=uncategorized');
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(1));
-    expect(screen.getByRole('button', { name: /^Unsorted/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Uncategorized/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('should show a friendly message and a way back when nothing matches', async () => {

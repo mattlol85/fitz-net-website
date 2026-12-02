@@ -3,9 +3,10 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useRecipe } from '../../hooks/useRecipes';
 import { deleteRecipe } from '../../services/recipesApi';
+import { scaleQuantity, validBatches } from '../../utils/groceryQuantities';
 import { formatAdded, formatMinutes, totalMinutes } from '../../utils/recipeFormat';
 import { PencilIcon, TrashIcon } from '../icons';
-import ChapterPill from './ChapterPill';
+import CategoryPill from './CategoryPill';
 import ConfirmDialog from './ConfirmDialog';
 import RecipePhoto from './RecipePhoto';
 import { ArrowLeftIcon, ClockIcon, HeartIcon, PeopleIcon, SpoonIcon, WhiskIcon } from './doodles';
@@ -24,8 +25,8 @@ function Fact({ icon, label, value }) {
 }
 
 /** A recipe's ingredient line: "2 cups all-purpose flour, sifted". */
-function IngredientLine({ row }) {
-  const amount = [row.quantity, row.unit].filter(Boolean).join(' ');
+function IngredientLine({ row, batches }) {
+  const amount = [scaleQuantity(row.quantity, batches), row.unit].filter(Boolean).join(' ');
   return (
     <>
       {amount && <span className="ingredient__amount">{amount}</span>} <span className="ingredient__name">{row.name}</span>
@@ -39,7 +40,7 @@ function IngredientLine({ row }) {
  * (kept for this visit only); the numbered method; Edit and Delete (which asks first).
  * One column on a phone, ingredients beside the steps on a wide screen.
  */
-export default function RecipeDetail({ book, version, onChanged }) {
+export default function RecipeDetail({ book, version, onChanged, groceryPlan, onToggleGroceryRecipe, onRemoveGroceryRecipe }) {
   const { id } = useParams();
   const { token } = useAuth();
   const navigate = useNavigate();
@@ -52,7 +53,9 @@ export default function RecipeDetail({ book, version, onChanged }) {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
-  const chapter = recipe && book?.chapters.find((c) => c.id === recipe.chapterId);
+  const categories = recipe ? book.categories.filter((category) => recipe.categoryIds.includes(category.id)) : [];
+  const planned = groceryPlan?.get(id);
+  const batches = validBatches(planned?.batches) ? Number(planned.batches) : 1;
 
   const toggle = (index) =>
     setTicked((prev) => {
@@ -67,6 +70,7 @@ export default function RecipeDetail({ book, version, onChanged }) {
     setDeleteError('');
     try {
       await deleteRecipe(token, id);
+      onRemoveGroceryRecipe?.(id);
       onChanged();
       navigate('/recipes', { replace: true });
     } catch (err) {
@@ -108,6 +112,17 @@ export default function RecipeDetail({ book, version, onChanged }) {
       <div className="recipe-detail__bar">
         {back}
         <div className="recipe-detail__actions">
+          {onToggleGroceryRecipe && (
+            <button
+              type="button"
+              className={`rb-button${planned ? ' rb-button--primary' : ''}`}
+              aria-pressed={Boolean(planned)}
+              onClick={() => onToggleGroceryRecipe(recipe)}
+            >
+              {planned ? 'On grocery list' : 'Add to grocery list'}
+            </button>
+          )}
+          {planned && <Link to="/recipes/grocery-list" className="rb-button">View grocery list</Link>}
           <Link to={`/recipes/${encodeURIComponent(recipe.id)}/edit`} className="rb-button">
             <PencilIcon size={16} /> Edit
           </Link>
@@ -119,10 +134,10 @@ export default function RecipeDetail({ book, version, onChanged }) {
 
       <article className="recipe-detail__card">
         <header className="recipe-detail__hero">
-          <RecipePhoto imageId={recipe.imageId} tabColor={chapter?.tabColor} alt={`Photo of ${recipe.title}`} size="hero" tilt />
+          <RecipePhoto imageId={recipe.imageId} tabColor={categories[0]?.tabColor} alt={`Photo of ${recipe.title}`} size="hero" tilt />
           <div className="recipe-detail__heading">
             <div className="recipe-detail__badges">
-              {chapter ? <ChapterPill name={chapter.name} tabColor={chapter.tabColor} /> : <ChapterPill name="Unsorted" tabColor="paper" />}
+              {categories.map((category) => <CategoryPill key={category.id} name={category.name} tabColor={category.tabColor} />)}
               {added && (
                 <span className="added-badge">
                   <HeartIcon size={14} filled /> Added {added}
@@ -139,7 +154,7 @@ export default function RecipeDetail({ book, version, onChanged }) {
               <Fact
                 icon={<PeopleIcon size={18} />}
                 label="Serves"
-                value={recipe.servings ? String(recipe.servings) : ''}
+                value={recipe.servings ? Number((recipe.servings * batches).toPrecision(12)) : ''}
               />
               <Fact icon={<WhiskIcon size={18} />} label="Prep" value={formatMinutes(recipe.prepMinutes)} />
               <Fact icon={<SpoonIcon size={18} />} label="Cook" value={formatMinutes(recipe.cookMinutes)} />
@@ -153,6 +168,7 @@ export default function RecipeDetail({ book, version, onChanged }) {
         <div className="recipe-detail__body">
           <section className="recipe-detail__ingredients" aria-labelledby="ingredients-heading">
             <h2 id="ingredients-heading">Ingredients</h2>
+            {batches !== 1 && <p className="recipe-detail__progress">Amounts for {batches}× this recipe.</p>}
             <p className="recipe-detail__progress" aria-live="polite">
               {tickedCount === 0 ? 'Tick things off as you cook.' : `${tickedCount} of ${recipe.ingredients.length} ready`}
             </p>
@@ -163,7 +179,7 @@ export default function RecipeDetail({ book, version, onChanged }) {
                     <input type="checkbox" checked={ticked.has(index)} onChange={() => toggle(index)} />
                     <span className="ingredient__box" aria-hidden="true" />
                     <span className="ingredient__text">
-                      <IngredientLine row={row} />
+                      <IngredientLine row={row} batches={batches} />
                     </span>
                   </label>
                 </li>

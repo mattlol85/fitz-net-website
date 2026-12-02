@@ -1,5 +1,5 @@
 /**
- * Pastel colours for the recipe box. The API stores a chapter's `tabColor` as a lowercase colour
+ * Pastel colours for the recipe box. The API stores a category's `tabColor` as a lowercase colour
  * name or `#rrggbb` and the book's `coverColor` as one of six names; the UI turns either into a
  * hue and saturation (set as CSS custom properties) so the stylesheets can mix a soft tint in
  * light mode and a deep one in dark mode from the same two numbers.
@@ -29,7 +29,7 @@ const NAMED = {
 
 const FALLBACK = [340, 70];
 
-/** The chapter tab colours the settings page offers (all of them are API defaults or close). */
+/** The category tab colours the settings page offers (all of them are API defaults or close). */
 export const TAB_COLORS = ['amber', 'coral', 'rose', 'plum', 'lilac', 'sky', 'teal', 'sage'];
 
 /** The six cover colours the API accepts, and the banner tint each gives the recipe box. */
@@ -76,8 +76,8 @@ export function tabHue(tabColor) {
   return FALLBACK;
 }
 
-/** Inline custom properties for any element tinted by a chapter colour. */
-export function chapterStyle(tabColor) {
+/** Inline custom properties for any element tinted by a category colour. */
+export function categoryStyle(tabColor) {
   const [h, s] = tabHue(tabColor);
   return { '--tint-h': h, '--tint-s': `${s}%` };
 }

@@ -27,8 +27,8 @@ describe('recipesApi', () => {
     expect(last(f)).toMatchObject({ url: '/recipe-book', method: 'GET' });
     expect(last(f).headers.Authorization).toBe('Bearer jwt');
 
-    await api.updateRecipeBook('jwt', { title: 'T', coverColor: 'navy', chapters: [{ name: 'A', tabColor: 'sky' }], extra: 1 });
-    expect(last(f)).toMatchObject({ url: '/recipe-book', method: 'PUT', body: { title: 'T', coverColor: 'navy', chapters: [{ name: 'A', tabColor: 'sky' }] } });
+    await api.updateRecipeBook('jwt', { title: 'T', coverColor: 'navy', categories: [{ name: 'A', tabColor: 'sky' }], extra: 1 });
+    expect(last(f)).toMatchObject({ url: '/recipe-book', method: 'PUT', body: { title: 'T', coverColor: 'navy', categories: [{ name: 'A', tabColor: 'sky' }] } });
   });
 
   it('should repeat the ingredient parameter for an AND search', async () => {

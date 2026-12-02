@@ -112,7 +112,7 @@ export function PlateSearchIllustration({ className = '' }) {
   );
 }
 
-/** The stand-in "photo" for a recipe without one: a plate with a whisk and spoon, tinted by the chapter. */
+/** The stand-in "photo" for a recipe without one: a plate with a whisk and spoon, tinted by the category. */
 export function PlateIllustration({ className = '' }) {
   return (
     <svg viewBox="0 0 120 120" className={`doodle ${className}`} aria-hidden="true" focusable="false">

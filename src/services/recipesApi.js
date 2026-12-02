@@ -36,28 +36,28 @@ export const PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 /**
  * GET /recipe-book -> RecipeBookDto
- * `{ id, title, coverColor, chapters[{ id, name, tabColor, recipeCount }], recipeCount, createdAt }`.
- * The API creates the book (with its default chapters) on the first call.
+ * `{ id, title, coverColor, categories[{ id, name, tabColor, recipeCount }], recipeCount, createdAt }`.
+ * The API creates the book (with its default categories) on the first call.
  */
 export const getRecipeBook = (token, { signal } = {}) => call('GET', '/recipe-book', { token, signal });
 
 /**
- * PUT /recipe-book `{ title, coverColor, chapters[{ id?, name, tabColor }] }` -> RecipeBookDto.
- * Replaces the whole chapter list in order: entries without an id are new, and recipes in a
- * removed chapter fall back to Unsorted (chapterId unset).
+ * PUT /recipe-book `{ title, coverColor, categories[{ id?, name, tabColor }] }` -> RecipeBookDto.
+ * Replaces the category list in order. Entries without an id are new. Removed categories
+ * are detached from their recipes.
  */
-export const updateRecipeBook = (token, { title, coverColor, chapters }, { signal } = {}) =>
-  call('PUT', '/recipe-book', { token, body: { title, coverColor, chapters }, signal });
+export const updateRecipeBook = (token, { title, coverColor, categories }, { signal } = {}) =>
+  call('PUT', '/recipe-book', { token, body: { title, coverColor, categories }, signal });
 
 // --- Recipes -----------------------------------------------------------------------------------
 
 /**
- * GET /recipes?ingredient=&ingredient=&q=&chapterId= -> RecipeListDto `{ items[RecipeSummaryDto], total }`.
+ * GET /recipes?ingredient=&ingredient=&q=&categoryId= -> RecipeListDto `{ items[RecipeSummaryDto], total }`.
  * Several ingredients are ANDed ("what can I make with egg and flour"). Newest first.
- * Summary: `{ id, title, chapterId, imageId, servings, prepMinutes, cookMinutes, ingredientNames, createdAt }`.
+ * Summary: `{ id, title, categoryIds, imageId, servings, prepMinutes, cookMinutes, ingredientNames, createdAt }`.
  */
-export const listRecipes = (token, { ingredients, q, chapterId, signal } = {}) =>
-  call('GET', '/recipes', { token, query: { ingredient: ingredients, q, chapterId }, signal });
+export const listRecipes = (token, { ingredients, q, categoryId, signal } = {}) =>
+  call('GET', '/recipes', { token, query: { ingredient: ingredients, q, categoryId }, signal });
 
 /** GET /recipes/ingredients -> IngredientIndexDto `{ entries[{ name, recipes[{ id, title }] }] }`, A to Z. */
 export const getIngredientIndex = (token, { signal } = {}) =>
@@ -69,7 +69,7 @@ export const getRecipe = (token, recipeId, { signal } = {}) =>
 
 /**
  * POST /recipes RecipeRequestDto -> RecipeDto. Request:
- * `{ title, chapterId?, servings?, prepMinutes?, cookMinutes?,
+ * `{ title, categoryIds, servings?, prepMinutes?, cookMinutes?,
  *    ingredients[{ quantity?, unit?, name, note? }], instructions[], imageId? }`.
  */
 export const createRecipe = (token, recipe, { signal } = {}) =>

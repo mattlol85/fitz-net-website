@@ -33,6 +33,16 @@
   overflow-wrap: anywhere;
 }
 
+.recipe-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.recipe-card__grocery {
+  position: relative;
+}
+
 /* The whole card is the link: the title's ::after stretches over it. */
 .recipe-card__link {
   color: inherit;

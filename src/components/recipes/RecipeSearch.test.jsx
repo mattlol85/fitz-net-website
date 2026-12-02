@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import RecipeSearch from './RecipeSearch';
 
-const chapters = [
+const categories = [
   { id: 'c1', name: 'Breakfast', tabColor: 'amber', recipeCount: 2 },
   { id: 'c2', name: 'Mains', tabColor: 'rose', recipeCount: 1 },
 ];
@@ -22,10 +22,10 @@ function setup(props = {}) {
     <RecipeSearch
       q=""
       ingredients={[]}
-      chapterId=""
-      chapters={chapters}
+      categoryId=""
+      categories={categories}
       total={3}
-      unsortedCount={0}
+      uncategorizedCount={0}
       ingredientIndex={ingredientIndex}
       onChange={onChange}
       {...props}
@@ -49,10 +49,10 @@ describe('RecipeSearch', () => {
 
   it('should follow the URL when the query is cleared elsewhere', () => {
     const { rerender } = render(
-      <RecipeSearch q="pie" ingredients={[]} chapterId="" chapters={chapters} total={1} unsortedCount={0} ingredientIndex={ingredientIndex} onChange={() => {}} />
+      <RecipeSearch q="pie" ingredients={[]} categoryId="" categories={categories} total={1} uncategorizedCount={0} ingredientIndex={ingredientIndex} onChange={() => {}} />
     );
     expect(screen.getByLabelText('Search by name')).toHaveValue('pie');
-    rerender(<RecipeSearch q="" ingredients={[]} chapterId="" chapters={chapters} total={1} unsortedCount={0} ingredientIndex={ingredientIndex} onChange={() => {}} />);
+    rerender(<RecipeSearch q="" ingredients={[]} categoryId="" categories={categories} total={1} uncategorizedCount={0} ingredientIndex={ingredientIndex} onChange={() => {}} />);
     expect(screen.getByLabelText('Search by name')).toHaveValue('');
   });
 
@@ -90,20 +90,16 @@ describe('RecipeSearch', () => {
     expect(onChange).toHaveBeenLastCalledWith({ ingredients: ['egg'] });
   });
 
-  it('should pick a chapter pill and mark the active one', async () => {
-    const onChange = setup({ chapterId: 'c2', unsortedCount: 2 });
+  it('should pick a category pill and mark the active one', async () => {
+    const onChange = setup({ categoryId: 'c2' });
     expect(screen.getByRole('button', { name: /^Mains/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'false');
     await userEvent.click(screen.getByRole('button', { name: /^Breakfast/ }));
-    expect(onChange).toHaveBeenCalledWith({ chapterId: 'c1' });
-    await userEvent.click(screen.getByRole('button', { name: /^Unsorted/ }));
-    expect(onChange).toHaveBeenCalledWith({ chapterId: 'unsorted' });
+    expect(onChange).toHaveBeenCalledWith({ categoryId: 'c1' });
+    await userEvent.click(screen.getByRole('button', { name: /^Uncategorized/ }));
+    expect(onChange).toHaveBeenCalledWith({ categoryId: 'uncategorized' });
     await userEvent.click(screen.getByRole('button', { name: /^All/ }));
-    expect(onChange).toHaveBeenCalledWith({ chapterId: '' });
+    expect(onChange).toHaveBeenCalledWith({ categoryId: '' });
   });
 
-  it('should only show the Unsorted pill when something is unsorted', () => {
-    setup();
-    expect(screen.queryByRole('button', { name: /^Unsorted/ })).not.toBeInTheDocument();
-  });
 });

@@ -29,7 +29,7 @@ describe('recipesMock', () => {
     expect(changmin.recipeCount).toBe(2);
     expect(fresh.title).toBe("newbie's Recipe Book");
     expect(fresh.coverColor).toBe('rose');
-    expect(fresh.chapters.map((c) => c.tabColor)).toEqual(['amber', 'sage', 'rose', 'teal', 'coral', 'plum', 'sky']);
+    expect(fresh.categories.map((c) => c.tabColor)).toEqual(['amber', 'sage', 'rose', 'teal', 'coral', 'plum', 'sky']);
     expect(fresh.recipeCount).toBe(0);
   });
 
@@ -59,7 +59,7 @@ describe('recipesMock', () => {
     const all = (await call('GET', '/recipes')).items;
     expect(all[0].title).toBe('Pink Lemonade');
     expect(Object.keys(all[0]).sort()).toEqual(
-      ['chapterId', 'cookMinutes', 'createdAt', 'id', 'imageId', 'ingredientNames', 'prepMinutes', 'servings', 'title'].sort()
+      ['categoryIds', 'cookMinutes', 'createdAt', 'id', 'imageId', 'ingredientNames', 'prepMinutes', 'servings', 'title'].sort()
     );
   });
 
@@ -85,24 +85,24 @@ describe('recipesMock', () => {
     await expect(call('POST', '/recipes', LORI, { body: recipe({ ingredients: [] }) })).rejects.toMatchObject({ status: 400 });
     await expect(call('POST', '/recipes', LORI, { body: recipe({ instructions: [] }) })).rejects.toMatchObject({ status: 400 });
     await expect(call('POST', '/recipes', LORI, { body: recipe({ servings: 0 }) })).rejects.toMatchObject({ status: 400 });
-    await expect(call('POST', '/recipes', LORI, { body: recipe({ chapterId: 'nope' }) })).rejects.toMatchObject({ status: 400 });
+    await expect(call('POST', '/recipes', LORI, { body: recipe({ categoryIds: ['nope'] }) })).rejects.toMatchObject({ status: 400 });
   });
 
-  it('should move recipes to Unsorted when their chapter is removed, and reject a duplicate chapter id', async () => {
+  it('should move recipes to Uncategorized when their category is removed, and reject a duplicate category id', async () => {
     const book = await call('GET', '/recipe-book');
-    const breakfast = book.chapters[0];
+    const breakfast = book.categories[0];
     const saved = await call('PUT', '/recipe-book', LORI, {
-      body: { title: 'Mine', coverColor: 'forest', chapters: [...book.chapters.slice(1), { name: 'Brunch', tabColor: '#ffaa00' }, { id: 'unknown', name: 'Snacks', tabColor: 'sky' }] },
+      body: { title: 'Mine', coverColor: 'forest', categories: [...book.categories.slice(1), { name: 'Brunch', tabColor: '#ffaa00' }, { id: 'unknown', name: 'Snacks', tabColor: 'sky' }] },
     });
-    expect(saved.chapters.some((c) => c.id === breakfast.id)).toBe(false);
-    expect(saved.chapters.at(-1).id).not.toBe('unknown');
-    expect(saved.chapters.at(-2).tabColor).toBe('#ffaa00');
-    const loose = (await call('GET', '/recipes')).items.filter((r) => r.chapterId === null);
+    expect(saved.categories.some((c) => c.id === breakfast.id)).toBe(false);
+    expect(saved.categories.at(-1).id).not.toBe('unknown');
+    expect(saved.categories.at(-2).tabColor).toBe('#ffaa00');
+    const loose = (await call('GET', '/recipes')).items.filter((r) => r.categoryIds.length === 0);
     expect(loose.map((r) => r.title).sort()).toEqual(['Shakshuka for Two', 'Sunday Buttermilk Pancakes']);
 
-    const dup = { title: 'x', coverColor: 'rose', chapters: [saved.chapters[0], saved.chapters[0]] };
+    const dup = { title: 'x', coverColor: 'rose', categories: [saved.categories[0], saved.categories[0]] };
     await expect(call('PUT', '/recipe-book', LORI, { body: dup })).rejects.toMatchObject({ status: 400 });
-    await expect(call('PUT', '/recipe-book', LORI, { body: { ...dup, chapters: [], coverColor: 'teal' } })).rejects.toMatchObject({ status: 400 });
+    await expect(call('PUT', '/recipe-book', LORI, { body: { ...dup, categories: [], coverColor: 'teal' } })).rejects.toMatchObject({ status: 400 });
   });
 
   it('should claim an uploaded photo on save, replace it, and delete it with the recipe', async () => {
