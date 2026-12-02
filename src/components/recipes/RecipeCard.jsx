@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { formatAdded, formatMinutes, totalMinutes } from '../../utils/recipeFormat';
 import { ingredientTerms, normalizeIngredient } from '../../utils/ingredientNormalizer';
-import ChapterPill from './ChapterPill';
+import CategoryPill from './CategoryPill';
 import RecipePhoto from './RecipePhoto';
 import { ClockIcon, PeopleIcon } from './doodles';
 import '../../css/recipes/RecipeCard.css';
@@ -18,20 +18,21 @@ export function matchedIngredients(recipe, searched) {
 }
 
 /**
- * One recipe in the grid: photo, title (the card's link), chapter pill, servings and total time
+ * One recipe in the grid: photo, title (the card's link), categories, servings and total time
  * chips, and the date it was added. While ingredient chips are active it lists the matching
  * ingredients, highlighted.
  */
-export default function RecipeCard({ recipe, chapter, searched }) {
+export default function RecipeCard({ recipe, categories = [], searched, selected, onToggleGroceryRecipe }) {
   const total = totalMinutes(recipe);
   const matches = matchedIngredients(recipe, searched);
   const added = formatAdded(recipe.createdAt);
   return (
     <article className="recipe-card">
-      <RecipePhoto imageId={recipe.imageId} tabColor={chapter?.tabColor} size="card" />
+      <RecipePhoto imageId={recipe.imageId} tabColor={categories[0]?.tabColor} size="card" />
       <div className="recipe-card__body">
         <div className="recipe-card__meta">
-          {chapter ? <ChapterPill name={chapter.name} tabColor={chapter.tabColor} size="sm" /> : <ChapterPill name="Unsorted" tabColor="paper" size="sm" />}
+          {categories.map((category) => <CategoryPill key={category.id} name={category.name} tabColor={category.tabColor} size="sm" />)}
+          {categories.length === 0 && <CategoryPill name="Uncategorized" tabColor="paper" size="sm" />}
         </div>
         <h3 className="recipe-card__title">
           <Link to={`/recipes/${encodeURIComponent(recipe.id)}`} className="recipe-card__link">
@@ -71,6 +72,17 @@ export default function RecipeCard({ recipe, chapter, searched }) {
           </p>
         )}
         {added && <p className="recipe-card__added">Added {added}</p>}
+        {onToggleGroceryRecipe && (
+          <button
+            type="button"
+            className={`rb-button recipe-card__grocery${selected ? ' rb-button--primary' : ''}`}
+            aria-label={`Plan ${recipe.title} for the grocery list`}
+            aria-pressed={selected}
+            onClick={() => onToggleGroceryRecipe(recipe)}
+          >
+            {selected ? 'On grocery list' : 'Add to grocery list'}
+          </button>
+        )}
       </div>
     </article>
   );

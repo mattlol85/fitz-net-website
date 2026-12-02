@@ -4,9 +4,9 @@
  * import() and never touches it otherwise.
  *
  * It follows the API contract: one private book per user (created lazily with the default
- * chapters), 404 for anything that isn't the caller's, ingredient names normalized and
+ * categories), 404 for anything that isn't the caller's, ingredient names normalized and
  * plural-folded the same way the server does, ANDed ingredient search, the A-to-Z ingredient
- * index, removed chapters unsetting `chapterId`, and photo uploads that are claimed by the recipe
+ * index, removed category assignments, and photo uploads that are claimed by the recipe
  * that saves them.
  *
  * Seeded users: `lori` (eight recipes with photos) and `changmin` (two recipes), so per-user
@@ -38,10 +38,10 @@ export function deriveIngredientFields(ingredients) {
 // --- Store -----------------------------------------------------------------------------------------
 
 const COVER_COLORS = ['rose', 'burgundy', 'forest', 'navy', 'tan', 'charcoal'];
-// The API's defaults, one per default chapter. On PUT any lowercase colour name or #rrggbb is accepted.
+// The API's defaults, one per default category. On PUT any lowercase colour name or #rrggbb is accepted.
 const DEFAULT_TAB_COLORS = ['amber', 'sage', 'rose', 'teal', 'coral', 'plum', 'sky'];
 const TAB_COLOR_PATTERN = /^([a-z]+|#[0-9a-f]{6})$/;
-const DEFAULT_CHAPTERS = ['Breakfast', 'Soups & Salads', 'Mains', 'Sides', 'Baking', 'Desserts', 'Drinks'];
+const DEFAULT_CATEGORIES = ['Breakfast', 'Soups & Salads', 'Mains', 'Sides', 'Baking', 'Desserts', 'Drinks'];
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
@@ -53,14 +53,14 @@ let books = new Map(); // owner -> book
 let recipes = new Map(); // id -> recipe
 let images = new Map(); // id -> { ...meta, ownerUsername, recipeId, blob }
 
-function createBook(owner, { title, coverColor = 'rose', chapterNames = DEFAULT_CHAPTERS, createdAt } = {}) {
+function createBook(owner, { title, coverColor = 'rose', categoryNames = DEFAULT_CATEGORIES, createdAt } = {}) {
   const now = createdAt || new Date().toISOString();
   const book = {
     id: newId('book'),
     ownerUsername: owner,
     title: title || `${owner}'s Recipe Book`,
     coverColor,
-    chapters: chapterNames.map((name, i) => ({ id: shortId(), name, tabColor: DEFAULT_TAB_COLORS[i % DEFAULT_TAB_COLORS.length] })),
+    categories: categoryNames.map((name, i) => ({ id: shortId(), name, tabColor: DEFAULT_TAB_COLORS[i % DEFAULT_TAB_COLORS.length] })),
     createdAt: now,
     updatedAt: now,
   };
@@ -68,9 +68,9 @@ function createBook(owner, { title, coverColor = 'rose', chapterNames = DEFAULT_
   return book;
 }
 
-function seedRecipe(owner, chapterName, data, createdAt, photoKey) {
+function seedRecipe(owner, categoryName, data, createdAt, photoKey) {
   const book = books.get(owner);
-  const chapter = book.chapters.find((c) => c.name === chapterName);
+  const category = book.categories.find((c) => c.name === categoryName);
   const id = newId('rec');
   let imageId = null;
   if (photoKey && SEED_PHOTOS[photoKey]) {
@@ -92,7 +92,7 @@ function seedRecipe(owner, chapterName, data, createdAt, photoKey) {
     id,
     ownerUsername: owner,
     bookId: book.id,
-    chapterId: chapter?.id ?? null,
+    categoryIds: category ? [category.id] : [],
     servings: null,
     prepMinutes: null,
     cookMinutes: null,
@@ -338,9 +338,9 @@ function bookDto(book) {
     id: book.id,
     title: book.title,
     coverColor: book.coverColor,
-    chapters: book.chapters.map((c) => ({
+    categories: book.categories.map((c) => ({
       ...c,
-      recipeCount: mine.filter((r) => r.chapterId === c.id).length,
+      recipeCount: mine.filter((r) => r.categoryIds.includes(c.id)).length,
     })),
     recipeCount: mine.length,
     createdAt: book.createdAt,
@@ -351,7 +351,7 @@ function summaryDto(r) {
   return {
     id: r.id,
     title: r.title,
-    chapterId: r.chapterId,
+    categoryIds: [...r.categoryIds],
     imageId: r.imageId,
     servings: r.servings,
     prepMinutes: r.prepMinutes,
@@ -407,8 +407,10 @@ function validateRecipe(owner, body, existing) {
   if (steps.some((s) => s.length > 2000)) throw bad('A step can be at most 2000 characters.');
 
   const book = bookFor(owner);
-  const chapterId = body.chapterId || null;
-  if (chapterId && !book.chapters.some((c) => c.id === chapterId)) throw bad('That chapter is not in your book.');
+  const categoryIds = [...new Set(body.categoryIds || [])];
+  if (categoryIds.some((id) => !book.categories.some((category) => category.id === id))) {
+    throw bad('Unknown category id.');
+  }
 
   const imageId = body.imageId || null;
   if (imageId) {
@@ -419,7 +421,7 @@ function validateRecipe(owner, body, existing) {
 
   return {
     title,
-    chapterId,
+    categoryIds,
     servings: optionalInt(body.servings, 'Servings', 1, 100),
     prepMinutes: optionalInt(body.prepMinutes, 'Prep time', 0, 1440),
     cookMinutes: optionalInt(body.cookMinutes, 'Cook time', 0, 1440),
@@ -479,25 +481,25 @@ const ROUTES = [
       if (title.length < 1 || title.length > 60) throw bad('The book title must be 1 to 60 characters.');
       const coverColor = body.coverColor || book.coverColor;
       if (!COVER_COLORS.includes(coverColor)) throw bad('Unknown cover colour.');
-      const list = Array.isArray(body.chapters) ? body.chapters : [];
-      if (list.length > 20) throw bad('A book can have at most 20 chapters.');
+      const list = Array.isArray(body.categories) ? body.categories : [];
+      if (list.length > 20) throw bad('A book can have at most 20 categories.');
       const seen = new Set();
-      const chapters = list.map((c) => {
+      const categories = list.map((c) => {
         const name = String(c?.name ?? '').trim();
-        if (name.length < 1 || name.length > 40) throw bad('Chapter names must be 1 to 40 characters.');
+        if (name.length < 1 || name.length > 40) throw bad('Category names must be 1 to 40 characters.');
         const tabColor = String(c.tabColor ?? '').trim();
         if (!TAB_COLOR_PATTERN.test(tabColor)) throw bad('A tab colour must be a lowercase colour name or #rrggbb.');
-        // An id the book doesn't have is a new chapter; the same existing id twice is a mistake.
-        const known = c.id && book.chapters.some((old) => old.id === c.id);
-        if (known && seen.has(c.id)) throw bad('A chapter id appears twice.');
+        // An id the book doesn't have is a new category; the same existing id twice is a mistake.
+        const known = c.id && book.categories.some((old) => old.id === c.id);
+        if (known && seen.has(c.id)) throw bad('A category id appears twice.');
         if (known) seen.add(c.id);
         return { id: known ? c.id : shortId(), name, tabColor };
       });
-      const kept = new Set(chapters.map((c) => c.id));
+      const kept = new Set(categories.map((c) => c.id));
       ownRecipes(owner).forEach((r) => {
-        if (r.chapterId && !kept.has(r.chapterId)) r.chapterId = null;
+        r.categoryIds = r.categoryIds.filter((id) => kept.has(id));
       });
-      Object.assign(book, { title, coverColor, chapters, updatedAt: new Date().toISOString() });
+      Object.assign(book, { title, coverColor, categories, updatedAt: new Date().toISOString() });
       return bookDto(book);
     },
   ],
@@ -507,11 +509,13 @@ const ROUTES = [
     (owner, _m, { query }) => {
       const wanted = [query?.ingredient ?? []].flat().map(normalizeIngredient).filter(Boolean);
       const q = String(query?.q ?? '').trim().toLowerCase();
-      const chapterId = query?.chapterId || null;
+      const categoryId = query?.categoryId || null;
       const items = ownRecipes(owner)
         .filter((r) => wanted.every((term) => r.ingredientTerms.includes(term)))
         .filter((r) => !q || r.title.toLowerCase().includes(q))
-        .filter((r) => !chapterId || r.chapterId === chapterId)
+        .filter((r) => categoryId === 'uncategorized'
+          ? r.categoryIds.length === 0
+          : !categoryId || r.categoryIds.includes(categoryId))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       // `total` counts every match; `items` is capped at 500.
       return { items: items.slice(0, 500).map(summaryDto), total: items.length };

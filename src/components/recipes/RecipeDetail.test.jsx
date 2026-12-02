@@ -22,7 +22,7 @@ describe('RecipeDetail', () => {
     stubObjectUrls();
   });
 
-  it('should show the title, added date, chapter and facts', async () => {
+  it('should show the title, added date, category and facts', async () => {
     await openPancakes();
     expect(screen.getByText('Breakfast')).toBeInTheDocument();
     expect(screen.getByText(/Added Feb 8, 2026/)).toBeInTheDocument();
@@ -79,7 +79,7 @@ describe('RecipeDetail', () => {
     await userEvent.click(screen.getByRole('button', { name: /Delete/ }));
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/recipes$/));
-    expect(await screen.findByText('7 recipes · 7 chapters')).toBeInTheDocument();
+    expect(await screen.findByText('7 recipes · 7 categories')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Sunday Buttermilk Pancakes' })).not.toBeInTheDocument();
   });
 });

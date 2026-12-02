@@ -10,22 +10,26 @@ import RecipeSearch from './RecipeSearch';
 import { SlidersIcon, SpoonIcon, WhiskIcon } from './doodles';
 import '../../css/recipes/RecipeList.css';
 
-const UNSORTED = 'unsorted';
+const UNCATEGORIZED = 'uncategorized';
+const EMPTY_CATEGORIES = [];
 
 /**
- * The recipe box home (/recipes): the book's banner, the search bar and chapter filters, and a
- * grid of recipe cards. The search lives in the URL (`?q=&ingredient=egg&ingredient=flour&chapter=<id>`)
- * so it can be shared and survives a reload. "Unsorted" has no API filter, so it is applied here.
+ * The recipe box home (/recipes): the book's banner, the search bar and category filters, and a
+ * grid of recipe cards. The search lives in the URL (`?q=&ingredient=egg&ingredient=flour&category=<id>`)
+ * so it can be shared and survives a reload.
  */
-export default function RecipeList({ bookState, version }) {
+export default function RecipeList({ bookState, version, groceryPlan, onToggleGroceryRecipe }) {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') || '';
-  const chapterId = params.get('chapter') || '';
+  const legacyCategory = params.get('chapter');
+  const requestedCategory = params.get('category') || (legacyCategory === 'unsorted' ? UNCATEGORIZED : legacyCategory) || '';
   const ingredients = params.getAll('ingredient');
 
   const book = bookState.data;
-  const apiChapterId = chapterId && chapterId !== UNSORTED ? chapterId : '';
-  const { data: list, error, loading, reload } = useRecipeList({ ingredients, q, chapterId: apiChapterId }, version);
+  const categories = book?.categories || EMPTY_CATEGORIES;
+  const knownCategory = categories.some((category) => category.id === requestedCategory);
+  const categoryId = !book || knownCategory || requestedCategory === UNCATEGORIZED ? requestedCategory : '';
+  const { data: list, error, loading, reload } = useRecipeList({ ingredients, q, categoryId }, version);
   const { data: ingredientIndex } = useIngredientIndex(version);
 
   const change = useCallback(
@@ -34,7 +38,10 @@ export default function RecipeList({ bookState, version }) {
         (prev) => {
           const next = new URLSearchParams(prev);
           if ('q' in patch) patch.q ? next.set('q', patch.q) : next.delete('q');
-          if ('chapterId' in patch) patch.chapterId ? next.set('chapter', patch.chapterId) : next.delete('chapter');
+          if ('categoryId' in patch) {
+            next.delete('chapter');
+            patch.categoryId ? next.set('category', patch.categoryId) : next.delete('category');
+          }
           if ('ingredients' in patch) {
             next.delete('ingredient');
             patch.ingredients.forEach((name) => next.append('ingredient', name));
@@ -47,16 +54,10 @@ export default function RecipeList({ bookState, version }) {
     [setParams]
   );
 
-  const chapters = book?.chapters || [];
-  const chaptersById = useMemo(() => new Map(chapters.map((c) => [c.id, c])), [chapters]);
-  const unsortedCount = book ? book.recipeCount - chapters.reduce((sum, c) => sum + c.recipeCount, 0) : 0;
+  const categoriesById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
+  const items = list?.items || [];
 
-  const items = useMemo(() => {
-    const all = list?.items || [];
-    return chapterId === UNSORTED ? all.filter((r) => !r.chapterId) : all;
-  }, [list, chapterId]);
-
-  const filtered = Boolean(q || ingredients.length || chapterId);
+  const filtered = Boolean(q || ingredients.length || categoryId);
   const clear = () => setParams({}, { replace: true });
   const bookEmpty = book && book.recipeCount === 0 && !filtered;
 
@@ -68,14 +69,19 @@ export default function RecipeList({ bookState, version }) {
         <div className="recipe-banner__text">
           <h1 className="recipe-banner__title">{book ? book.title : 'Recipe box'}</h1>
           <p className="recipe-banner__count">
-            {book ? `${countLabel(book.recipeCount, 'recipe')} · ${countLabel(chapters.length, 'chapter')}` : ' '}
+            {book ? `${countLabel(book.recipeCount, 'recipe')} · ${countLabel(categories.length, 'category', 'categories')}` : ' '}
           </p>
         </div>
         <div className="recipe-banner__actions">
+          {groceryPlan && (
+            <Link to="/recipes/grocery-list" className="rb-button">
+              Grocery list{groceryPlan.size > 0 && ` (${groceryPlan.size})`}
+            </Link>
+          )}
           <Link to="/recipes/settings" className="rb-icon-button" aria-label="Book settings" title="Book settings">
             <SlidersIcon size={20} />
           </Link>
-          <Link to="/recipes/new" state={{ chapterId: apiChapterId }} className="rb-button rb-button--primary">
+          <Link to="/recipes/new" state={{ categoryIds: knownCategory ? [categoryId] : [] }} className="rb-button rb-button--primary">
             <PlusIcon size={18} /> Add recipe
           </Link>
         </div>
@@ -99,10 +105,9 @@ export default function RecipeList({ bookState, version }) {
           <RecipeSearch
             q={q}
             ingredients={ingredients}
-            chapterId={chapterId}
-            chapters={chapters}
+            categoryId={categoryId}
+            categories={categories}
             total={book?.recipeCount}
-            unsortedCount={unsortedCount}
             ingredientIndex={ingredientIndex}
             onChange={change}
           />
@@ -147,7 +152,13 @@ export default function RecipeList({ bookState, version }) {
             <ul className={`recipe-grid${loading ? ' recipe-grid--refreshing' : ''}`}>
               {items.map((recipe) => (
                 <li key={recipe.id}>
-                  <RecipeCard recipe={recipe} chapter={chaptersById.get(recipe.chapterId)} searched={ingredients} />
+                  <RecipeCard
+                    recipe={recipe}
+                    categories={recipe.categoryIds.map((id) => categoriesById.get(id)).filter(Boolean)}
+                    searched={ingredients}
+                    selected={groceryPlan?.has(recipe.id)}
+                    onToggleGroceryRecipe={onToggleGroceryRecipe}
+                  />
                 </li>
               ))}
             </ul>

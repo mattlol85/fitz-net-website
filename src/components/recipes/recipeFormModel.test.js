@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LIMITS, toForm, toRequest } from './recipeFormModel';
 
 const filled = () => {
-  const form = toForm(null, 'ch1');
+  const form = toForm(null, ['c1', 'c2']);
   form.title = '  Pancakes ';
   form.ingredients[0] = { ...form.ingredients[0], quantity: '2', unit: 'cups', name: ' flour ' };
   form.steps[0] = { ...form.steps[0], text: ' Mix. ' };
@@ -10,9 +10,9 @@ const filled = () => {
 };
 
 describe('recipeFormModel', () => {
-  it('should start a new recipe with a few blank rows in the chosen chapter', () => {
-    const form = toForm(null, 'ch1');
-    expect(form.chapterId).toBe('ch1');
+  it('should start a new recipe with a few blank rows in the chosen category', () => {
+    const form = toForm(null, ['c1']);
+    expect(form.categoryIds).toEqual(['c1']);
     expect(form.ingredients.length).toBeGreaterThanOrEqual(3);
     expect(form.steps.length).toBeGreaterThanOrEqual(2);
     expect(new Set(form.ingredients.map((r) => r.key)).size).toBe(form.ingredients.length);
@@ -23,7 +23,7 @@ describe('recipeFormModel', () => {
     expect(errors).toEqual({});
     expect(body).toEqual({
       title: 'Pancakes',
-      chapterId: 'ch1',
+      categoryIds: ['c1', 'c2'],
       servings: null,
       prepMinutes: null,
       cookMinutes: null,
@@ -36,7 +36,7 @@ describe('recipeFormModel', () => {
   it('should round-trip an existing recipe', () => {
     const recipe = {
       title: 'Soup',
-      chapterId: null,
+      categoryIds: [],
       servings: 4,
       prepMinutes: 0,
       cookMinutes: 30,
@@ -46,7 +46,7 @@ describe('recipeFormModel', () => {
     };
     const { body, errors } = toRequest(toForm(recipe));
     expect(errors).toEqual({});
-    expect(body).toMatchObject({ title: 'Soup', chapterId: null, servings: 4, prepMinutes: 0, cookMinutes: 30, imageId: 'img1' });
+    expect(body).toMatchObject({ title: 'Soup', categoryIds: [], servings: 4, prepMinutes: 0, cookMinutes: 30, imageId: 'img1' });
     expect(body.ingredients).toEqual(recipe.ingredients);
   });
 

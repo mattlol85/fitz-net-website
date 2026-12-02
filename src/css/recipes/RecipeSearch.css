@@ -134,7 +134,7 @@
   color: var(--rb-muted);
 }
 
-.recipe-search__chapters {
+.recipe-search__categories {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -153,9 +153,9 @@
   }
 }
 
-/* A phone: chapters scroll sideways in one row rather than stacking into a wall of pills. */
+/* A phone: categories scroll sideways in one row rather than stacking into a wall of pills. */
 @media (max-width: 767.98px) {
-  .recipe-search__chapters {
+  .recipe-search__categories {
     flex-wrap: nowrap;
     margin: 0 -1.1rem;
     padding: 0.2rem 1.1rem 0.4rem;
@@ -163,11 +163,11 @@
     scrollbar-width: none;
   }
 
-  .recipe-search__chapters::-webkit-scrollbar {
+  .recipe-search__categories::-webkit-scrollbar {
     display: none;
   }
 
-  .recipe-search__chapters .chapter-pill {
+  .recipe-search__categories .category-pill {
     flex: none;
   }
 }

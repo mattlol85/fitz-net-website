@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { chapterStyle, coverStyle, tabHue } from './recipeColors';
+import { categoryStyle, coverStyle, tabHue } from './recipeColors';
 
 describe('recipeColors', () => {
-  it('should map the API default chapter colour names to hues', () => {
+  it('should map the API default category colour names to hues', () => {
     ['amber', 'sage', 'rose', 'teal', 'coral', 'plum', 'sky'].forEach((name) => {
       const [h, s] = tabHue(name);
       expect(h).toBeGreaterThanOrEqual(0);
@@ -27,7 +27,7 @@ describe('recipeColors', () => {
   });
 
   it('should expose hue and saturation as CSS custom properties', () => {
-    expect(chapterStyle('amber')).toEqual({ '--tint-h': 38, '--tint-s': '85%' });
+    expect(categoryStyle('amber')).toEqual({ '--tint-h': 38, '--tint-s': '85%' });
     expect(coverStyle('navy')['--tint-h']).toBe(220);
     expect(coverStyle('nope')).toEqual(coverStyle('rose'));
   });

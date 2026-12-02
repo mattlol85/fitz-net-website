@@ -7,7 +7,7 @@ import * as api from '../services/recipesApi';
 let auth = { user: { username: 'lori' }, token: 'jwt' };
 vi.mock('../contexts/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('../services/recipesApi', () => ({
-  getRecipeBook: vi.fn(async () => ({ id: 'b', title: 'Book', chapters: [] })),
+  getRecipeBook: vi.fn(async () => ({ id: 'b', title: 'Book', categories: [] })),
   listRecipes: vi.fn(async (_t, { ingredients } = {}) => ({ items: ingredients?.length ? [{ id: 'hit' }] : [{ id: 'r1' }], total: 1 })),
   getRecipe: vi.fn(async (_t, id) => ({ id, title: `Recipe ${id}` })),
   getIngredientIndex: vi.fn(async () => ({ entries: [{ name: 'egg', recipes: [] }] })),
@@ -54,7 +54,7 @@ describe('useRecipes hooks', () => {
   it('should list recipes with the search and refetch when it changes', async () => {
     const { rerender } = render(<Show hook={() => useRecipeList({ q: 'pie' }, 0)} />);
     await waitFor(() => expect(screen.getByTestId('out')).toHaveTextContent('"id":"r1"'));
-    expect(api.listRecipes).toHaveBeenLastCalledWith('jwt', expect.objectContaining({ q: 'pie', ingredients: [], chapterId: undefined }));
+    expect(api.listRecipes).toHaveBeenLastCalledWith('jwt', expect.objectContaining({ q: 'pie', ingredients: [], categoryId: undefined }));
 
     rerender(<Show hook={() => useRecipeList({ ingredients: ['egg'] }, 0)} />);
     await waitFor(() => expect(screen.getByTestId('out')).toHaveTextContent('"id":"hit"'));

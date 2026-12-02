@@ -71,19 +71,27 @@ describe('RecipeForm', () => {
     expect(screen.queryByLabelText('Step 3')).not.toBeInTheDocument();
   });
 
-  it('should pick a chapter with the pills', async () => {
+  it('should independently toggle multiple categories', async () => {
     await openNew();
-    const pills = within(screen.getByRole('group', { name: 'Chapter' }));
-    expect(pills.getByRole('button', { name: 'Unsorted' })).toHaveAttribute('aria-pressed', 'true');
-    await userEvent.click(pills.getByRole('button', { name: 'Mains' }));
-    expect(pills.getByRole('button', { name: 'Mains' })).toHaveAttribute('aria-pressed', 'true');
-    expect(pills.getByRole('button', { name: 'Unsorted' })).toHaveAttribute('aria-pressed', 'false');
+    const pills = within(screen.getByRole('group', { name: 'Categories' }));
+    const mains = pills.getByRole('button', { name: 'Mains' });
+    const sides = pills.getByRole('button', { name: 'Sides' });
+    expect(mains).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(mains);
+    await userEvent.click(sides);
+    expect(mains).toHaveAttribute('aria-pressed', 'true');
+    expect(sides).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(mains);
+    expect(mains).toHaveAttribute('aria-pressed', 'false');
+    expect(sides).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('should save a full recipe with a photo and open it', async () => {
     await openNew();
     await userEvent.type(screen.getByLabelText('Recipe name'), 'Tart');
-    await userEvent.click(within(screen.getByRole('group', { name: 'Chapter' })).getByRole('button', { name: 'Desserts' }));
+    const categories = within(screen.getByRole('group', { name: 'Categories' }));
+    await userEvent.click(categories.getByRole('button', { name: 'Desserts' }));
+    await userEvent.click(categories.getByRole('button', { name: 'Baking' }));
     await userEvent.type(screen.getByLabelText('Servings'), '8');
     await userEvent.type(screen.getByLabelText('Prep (min)'), '30');
     await userEvent.type(screen.getByLabelText('Cook (min)'), '35');
@@ -102,7 +110,9 @@ describe('RecipeForm', () => {
     const api = await import('../../services/recipesApi');
     const { items } = await api.listRecipes(tokenFor('lori'), { q: 'Tart' });
     expect(items[0].imageId).toBeTruthy();
-    expect(items[0].chapterId).toBeTruthy();
+    expect(items[0].categoryIds).toHaveLength(2);
+    expect(screen.getByText('Desserts')).toBeInTheDocument();
+    expect(screen.getByText('Baking')).toBeInTheDocument();
   });
 
   it('should remove the photo', async () => {

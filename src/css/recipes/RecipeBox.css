@@ -2,7 +2,7 @@
  * Lori-Net recipe box: the tokens every recipe component reads, plus the small shared pieces
  * (buttons, form fields, notices, chips). Colours come from the site tokens in index.css
  * (:root[data-site='lori'] and its dark theme), so the box is pink in light mode and a deep
- * berry in dark mode without a second palette. Chapter and cover tints are mixed from a hue and
+ * berry in dark mode without a second palette. Category and cover tints are mixed from a hue and
  * saturation (--tint-h / --tint-s, set from the data) and a lightness that flips with the theme.
  */
 .recipe-box {

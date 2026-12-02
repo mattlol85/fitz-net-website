@@ -11,7 +11,7 @@ vi.mock('../../services/recipesApi', async () => (await import('./recipeTestUtil
 const recipe = {
   id: 'r 1',
   title: 'Pancakes',
-  chapterId: 'c1',
+  categoryIds: ['c1'],
   imageId: null,
   servings: 4,
   prepMinutes: 10,
@@ -19,12 +19,12 @@ const recipe = {
   ingredientNames: ['egg', 'all purpose flour', 'butter'],
   createdAt: '2026-11-20T12:00:00.000Z',
 };
-const chapter = { id: 'c1', name: 'Breakfast', tabColor: 'amber' };
+const category = { id: 'c1', name: 'Breakfast', tabColor: 'amber' };
 
 const show = (props) =>
   render(
     <MemoryRouter>
-      <RecipeCard recipe={recipe} chapter={chapter} {...props} />
+      <RecipeCard recipe={recipe} categories={[category]} {...props} />
     </MemoryRouter>
   );
 
@@ -49,9 +49,9 @@ describe('RecipeCard', () => {
     expect(screen.queryByText(/min/)).not.toBeInTheDocument();
   });
 
-  it('should label a recipe with no chapter as Unsorted', () => {
-    show({ chapter: undefined });
-    expect(screen.getByText('Unsorted')).toBeInTheDocument();
+  it('should label a recipe with no category as Uncategorized', () => {
+    show({ categories: [] });
+    expect(screen.getByText('Uncategorized')).toBeInTheDocument();
   });
 
   it('should highlight the ingredients that matched the search', () => {

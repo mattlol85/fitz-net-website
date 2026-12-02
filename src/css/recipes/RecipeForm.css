@@ -47,7 +47,7 @@
   margin: 0;
 }
 
-.chapter-field__pills {
+.category-field__pills {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;

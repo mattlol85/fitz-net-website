@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useRecipe } from '../../hooks/useRecipes';
 import { createRecipe, updateRecipe, uploadRecipePhoto } from '../../services/recipesApi';
 import { CloseIcon, PlusIcon } from '../icons';
-import ChapterPill from './ChapterPill';
+import CategoryPill from './CategoryPill';
 import PhotoPicker from './PhotoPicker';
 import { ArrowLeftIcon, ChevronDownIcon, ChevronUpIcon } from './doodles';
 import { LIMITS, blankIngredient, blankStep, toForm, toRequest } from './recipeFormModel';
@@ -64,7 +64,7 @@ const moveItem = (list, index, delta) => {
 };
 
 /**
- * /recipes/new and /recipes/:id/edit: one practical form. Title, chapter pills, servings and
+ * /recipes/new and /recipes/:id/edit: one practical form. Title, category pills, servings and
  * times, structured ingredient rows (quantity, unit, name, note; Enter adds a row), numbered
  * steps, one optional photo, and inline validation that mirrors the API's limits.
  */
@@ -74,7 +74,7 @@ export default function RecipeForm({ book, version, onChanged }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { data: existing, error: loadError, loading, reload } = useRecipe(id, version);
-  const [form, setForm] = useState(() => toForm(null, location.state?.chapterId || ''));
+  const [form, setForm] = useState(() => toForm(null, location.state?.categoryIds));
   const [ready, setReady] = useState(!id);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -83,7 +83,7 @@ export default function RecipeForm({ book, version, onChanged }) {
   const previewRef = useRef(null);
   const focusAfter = useRef(null);
   const ids = useId();
-  const chapters = book?.chapters || [];
+  const categories = book?.categories || [];
 
   useEffect(() => {
     if (id && existing?.id === id && !ready) {
@@ -207,7 +207,7 @@ export default function RecipeForm({ book, version, onChanged }) {
     );
   }
 
-  const tabColor = chapters.find((c) => c.id === form.chapterId)?.tabColor;
+  const tabColor = categories.find((c) => c.id === form.categoryIds[0])?.tabColor;
 
   return (
     <div className="recipe-form">
@@ -238,13 +238,26 @@ export default function RecipeForm({ book, version, onChanged }) {
               <FieldError id={`${ids}-title-error`} message={errors.title} />
             </div>
 
-            <fieldset className="field chapter-field">
-              <legend>Chapter</legend>
-              <div className="chapter-field__pills">
-                {chapters.map((c) => (
-                  <ChapterPill key={c.id} name={c.name} tabColor={c.tabColor} active={form.chapterId === c.id} onClick={() => set({ chapterId: c.id })} />
-                ))}
-                <ChapterPill name="Unsorted" tabColor="paper" active={!form.chapterId} onClick={() => set({ chapterId: '' })} />
+            <fieldset className="field category-field">
+              <legend>Categories</legend>
+              <div className="category-field__pills">
+                {categories.map((category) => {
+                  const selected = form.categoryIds.includes(category.id);
+                  return (
+                    <CategoryPill
+                      key={category.id}
+                      name={category.name}
+                      tabColor={category.tabColor}
+                      active={selected}
+                      onClick={() => set({
+                        categoryIds: selected
+                          ? form.categoryIds.filter((id) => id !== category.id)
+                          : [...form.categoryIds, category.id],
+                      })}
+                    />
+                  );
+                })}
+                {categories.length === 0 && <Link to="/recipes/settings">Create a category in Book settings</Link>}
               </div>
             </fieldset>
 

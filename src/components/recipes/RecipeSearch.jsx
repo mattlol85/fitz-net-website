@@ -2,20 +2,19 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CloseIcon, SearchIcon } from '../icons';
 import { normalizeIngredient } from '../../utils/ingredientNormalizer';
 import { countLabel } from '../../utils/recipeFormat';
-import ChapterPill from './ChapterPill';
+import CategoryPill from './CategoryPill';
 import '../../css/recipes/RecipeSearch.css';
 
 const SUGGESTION_LIMIT = 8;
 const DEBOUNCE_MS = 250;
 
-/** Whole-book search: title text, ingredient chips with autocomplete, and chapter filter pills. */
+/** Whole-book search: title text, ingredient chips with autocomplete, and category filter pills. */
 export default function RecipeSearch({
   q,
   ingredients,
-  chapterId,
-  chapters,
+  categoryId,
+  categories,
   total,
-  unsortedCount,
   ingredientIndex,
   onChange,
 }) {
@@ -92,7 +91,7 @@ export default function RecipeSearch({
     }
   };
 
-  const pick = (id) => onChange({ chapterId: id });
+  const pick = (id) => onChange({ categoryId: id });
 
   return (
     <section className="recipe-search" aria-label="Find a recipe">
@@ -173,21 +172,19 @@ export default function RecipeSearch({
         </div>
       </div>
 
-      <div className="recipe-search__chapters" role="group" aria-label="Chapters">
-        <ChapterPill name="All" tabColor="rose" active={!chapterId} count={total} onClick={() => pick('')} />
-        {chapters.map((chapter) => (
-          <ChapterPill
-            key={chapter.id}
-            name={chapter.name}
-            tabColor={chapter.tabColor}
-            count={chapter.recipeCount}
-            active={chapterId === chapter.id}
-            onClick={() => pick(chapter.id)}
+      <div className="recipe-search__categories" role="group" aria-label="Categories">
+        <CategoryPill name="All" tabColor="rose" active={!categoryId} count={total} onClick={() => pick('')} />
+        {categories.map((category) => (
+          <CategoryPill
+            key={category.id}
+            name={category.name}
+            tabColor={category.tabColor}
+            count={category.recipeCount}
+            active={categoryId === category.id}
+            onClick={() => pick(category.id)}
           />
         ))}
-        {(unsortedCount > 0 || chapterId === 'unsorted') && (
-          <ChapterPill name="Unsorted" tabColor="paper" count={unsortedCount} active={chapterId === 'unsorted'} onClick={() => pick('unsorted')} />
-        )}
+        <CategoryPill name="Uncategorized" tabColor="paper" active={categoryId === 'uncategorized'} onClick={() => pick('uncategorized')} />
       </div>
     </section>
   );

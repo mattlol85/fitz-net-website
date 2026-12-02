@@ -23,12 +23,12 @@ export const blankStep = () => ({ key: newKey(), text: '' });
 
 const str = (value) => (value === null || value === undefined ? '' : String(value));
 
-/** The form values for a new recipe (in `chapterId`) or an existing RecipeDto. */
-export function toForm(recipe, chapterId = '') {
+/** The form values for a new recipe or an existing RecipeDto. */
+export function toForm(recipe, categoryIds = []) {
   if (!recipe) {
     return {
       title: '',
-      chapterId,
+      categoryIds,
       servings: '',
       prepMinutes: '',
       cookMinutes: '',
@@ -39,7 +39,7 @@ export function toForm(recipe, chapterId = '') {
   }
   return {
     title: recipe.title,
-    chapterId: recipe.chapterId || '',
+    categoryIds: recipe.categoryIds || [],
     servings: str(recipe.servings),
     prepMinutes: str(recipe.prepMinutes),
     cookMinutes: str(recipe.cookMinutes),
@@ -117,7 +117,7 @@ export function toRequest(form) {
     errors,
     body: {
       title,
-      chapterId: form.chapterId || null,
+      categoryIds: form.categoryIds,
       servings: optionalNumber(form.servings),
       prepMinutes: optionalNumber(form.prepMinutes),
       cookMinutes: optionalNumber(form.cookMinutes),

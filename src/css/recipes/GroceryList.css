@@ -1,0 +1,104 @@
+.recipe-box .grocery-list h1 {
+  margin: 0.8rem 0 1rem;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.grocery-list__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.grocery-list__panel {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: var(--rb-surface);
+  border: 1px solid var(--rb-line);
+  border-radius: var(--rb-radius);
+}
+
+.recipe-box .grocery-list__panel h2 {
+  margin: 0 0 0.65rem;
+}
+
+.grocery-list__panel p {
+  margin: 0 0 0.9rem;
+  color: var(--rb-muted);
+}
+
+.recipe-box .grocery-list__recipes,
+.recipe-box .grocery-list__items {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.grocery-list__recipe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--rb-line);
+}
+
+.grocery-list__recipe a {
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.grocery-list__batches {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.recipe-box .grocery-list__batches input {
+  width: 5.5rem;
+}
+
+.grocery-list__servings,
+.grocery-list__items small {
+  color: var(--rb-muted);
+}
+
+.grocery-list__error {
+  grid-column: 1 / -1;
+  color: var(--rb-danger-text);
+}
+
+.grocery-list__items label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rb-line);
+  overflow-wrap: anywhere;
+}
+
+.grocery-list__items label:has(input:checked) span {
+  color: var(--rb-muted);
+  text-decoration: line-through;
+}
+
+.grocery-list__items small {
+  display: block;
+}
+
+@media (max-width: 700px) {
+  .grocery-list__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .grocery-list__recipe {
+    grid-template-columns: 1fr auto;
+  }
+
+  .grocery-list__recipe a {
+    grid-column: 1 / -1;
+  }
+}

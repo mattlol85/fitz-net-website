@@ -41,7 +41,7 @@ function useResource(load, key) {
   return { ...state, reload };
 }
 
-/** The signed-in user's book: title, cover colour and chapters with their recipe counts. */
+/** The signed-in user's book: title, cover colour and categories with their recipe counts. */
 export function useRecipeBook(version = 0) {
   return useResource((token, signal) => getRecipeBook(token, { signal }), `book:${version}`);
 }
@@ -50,10 +50,10 @@ export function useRecipeBook(version = 0) {
  * Recipe summaries matching a search: `data = { items, total }`. Several `ingredients` are ANDed.
  * Newest first.
  */
-export function useRecipeList({ ingredients = [], q = '', chapterId = '' } = {}, version = 0) {
-  const key = `list:${version}:${q}:${chapterId}:${ingredients.join('\u0000')}`;
+export function useRecipeList({ ingredients = [], q = '', categoryId = '' } = {}, version = 0) {
+  const key = `list:${version}:${q}:${categoryId}:${ingredients.join('\u0000')}`;
   return useResource(
-    (token, signal) => listRecipes(token, { ingredients, q: q || undefined, chapterId: chapterId || undefined, signal }),
+    (token, signal) => listRecipes(token, { ingredients, q: q || undefined, categoryId: categoryId || undefined, signal }),
     key
   );
 }
