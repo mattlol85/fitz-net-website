@@ -145,6 +145,7 @@ describe('api service (real API)', () => {
         token: 'tok',
         boardColor: 'hsl(1,2%,3%)',
         permissions: ['ADMIN'],
+        passwordChangeRequired: false,
       });
       const [url, options] = fetchMock.mock.calls[0];
       expect(url).toMatch(/\/user\/login$/);
@@ -525,6 +526,7 @@ describe('api service (real API)', () => {
       expect(await api.deletePermission('n', 't')).toEqual(unavailable);
       expect(await api.getAdminUsers('t')).toEqual(unavailable);
       expect(await api.setUserPermissions('u', [], 't')).toEqual(unavailable);
+      expect(await api.resetUserPassword('u', 't')).toEqual(unavailable);
       expect(fetchMock).not.toHaveBeenCalled();
     });
   });
@@ -614,6 +616,85 @@ describe('api service (real API)', () => {
     });
   });
 
+  describe('password reset', () => {
+    it('should flag a login that needs a password change', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue(
+          jsonResponse({ success: false, message: 'Password change required', username: 'al', passwordChangeRequired: true })
+        )
+      );
+      const { loginUser } = await loadApi();
+
+      expect(await loginUser('al', 'temp')).toMatchObject({
+        success: false,
+        passwordChangeRequired: true,
+        username: 'al',
+      });
+    });
+
+    it('should post the change and return the new session', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(
+        jsonResponse({ success: true, message: 'Password changed', username: 'al', token: 'jwt', permissions: [] })
+      );
+      vi.stubGlobal('fetch', fetchMock);
+      const { changePassword } = await loadApi();
+
+      expect(await changePassword('al', 'temp', 'brandNew123')).toMatchObject({ success: true, token: 'jwt' });
+      const [url, options] = fetchMock.mock.calls[0];
+      expect(url).toMatch(/\/user\/change-password$/);
+      expect(options.method).toBe('POST');
+      expect(options.credentials).toBe('include');
+      expect(options.headers.Authorization).toBeUndefined();
+      expect(JSON.parse(options.body)).toEqual({
+        username: 'al',
+        currentPassword: 'temp',
+        newPassword: 'brandNew123',
+      });
+    });
+
+    it('should explain a rejected temporary password', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ message: 'nope' }, { status: 401 })));
+      const { changePassword } = await loadApi();
+
+      const result = await changePassword('al', 'old', 'brandNew123');
+      expect(result.success).toBe(false);
+      expect(result.message).toMatch(/Ask an admin to reset it again/);
+    });
+
+    it('should keep the API message for other change failures', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue(jsonResponse({ message: 'Password must be at least 8 characters long' }, { status: 400 }))
+      );
+      const { changePassword } = await loadApi();
+
+      expect((await changePassword('al', 'temp', 'x')).message).toBe('Password must be at least 8 characters long');
+    });
+
+    it('should report a network error when the change request fails', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+      const { changePassword } = await loadApi();
+
+      expect((await changePassword('al', 'temp', 'brandNew123')).message).toMatch(/Network error/);
+    });
+
+    it('should reset a password through the admin endpoint', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ username: 'a b', temporaryPassword: 'abcd-efgh-jkmn' }));
+      vi.stubGlobal('fetch', fetchMock);
+      const { resetUserPassword } = await loadApi();
+
+      expect(await resetUserPassword('a b', 'tok')).toEqual({
+        success: true,
+        data: { username: 'a b', temporaryPassword: 'abcd-efgh-jkmn' },
+      });
+      const [url, options] = fetchMock.mock.calls[0];
+      expect(url).toMatch(/\/admin\/users\/a%20b\/password-reset$/);
+      expect(options.method).toBe('POST');
+      expect(options.headers.Authorization).toBe('Bearer tok');
+    });
+  });
+
   describe('default export', () => {
     it('should expose every endpoint on the api object', async () => {
       const mod = await loadApi();
@@ -623,7 +704,8 @@ describe('api service (real API)', () => {
         [
           'createUser', 'loginUser', 'validateToken', 'logoutUser', 'updateUserProfile',
           'getCurrentUser', 'getAvailablePermissions', 'createPermission', 'deletePermission',
-          'getAdminUsers', 'setUserPermissions', 'joenetRequest',
+          'getAdminUsers', 'setUserPermissions', 'joenetRequest', 'changePassword',
+          'resetUserPassword',
         ].sort()
       );
     });

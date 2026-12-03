@@ -1,9 +1,19 @@
 import React, { createContext, useState, useEffect, useContext, useRef } from 'react';
 import { flushSync } from 'react-dom';
-import { loginUser, logoutUser, validateToken, updateUserProfile, getCurrentUser } from '../services/api';
+import {
+  loginUser,
+  logoutUser,
+  validateToken,
+  updateUserProfile,
+  getCurrentUser,
+  changePassword as changePasswordApi,
+} from '../services/api';
 import { DEFAULT_BOARD_COLOR } from '../constants';
 import { registerSessionBridge, watchExpiry } from '../services/session';
 import SessionExpiredCard from '../components/SessionExpiredCard';
+import ChangePasswordCard from '../components/ChangePasswordCard';
+
+const CHANGE_CANCELLED_MESSAGE = 'Your password was reset by an admin. Sign in again to choose a new one.';
 
 // Create the AuthContext
 const AuthContext = createContext(null);
@@ -28,6 +38,9 @@ export const AuthProvider = ({ children }) => {
   const [sessionExpired, setSessionExpired] = useState(false);
   // Requests (held by the session fetch wrapper) waiting for that sign-in; see services/session.js.
   const waitersRef = useRef([]);
+  // An admin reset the password: { username, temporaryPassword, resolve } while the change card is
+  // open. `resolve` settles the login() call that opened it.
+  const [passwordChange, setPasswordChange] = useState(null);
 
   const settleWaiters = (nextToken) => {
     const waiters = waitersRef.current;
@@ -128,31 +141,69 @@ export const AuthProvider = ({ children }) => {
   // the token runs out, before the next request fails.
   useEffect(() => watchExpiry(token, () => setSessionExpired(true)), [token]);
 
-  // Login function
+  // Stores a signed-in response (from login or change-password) as the session.
+  const startSession = (response) => {
+    const userData = normalizeUserData(response);
+
+    tokenRef.current = response.token;
+    flushSync(() => {
+      setUser(userData);
+      setToken(response.token);
+    });
+
+    // Persist to localStorage
+    safeSetItem('authToken', response.token);
+    safeSetItem('authUser', JSON.stringify(userData));
+  };
+
+  // Login function. When an admin has reset the password, the temporary password opens the
+  // change-password card, and this resolves only once the user has chosen a new one (signed in)
+  // or cancelled, so every caller (login page, site gate, session card) just awaits it.
   const login = async (username, password) => {
     try {
       const response = await loginUser(username, password);
 
       if (response.success) {
-        const userData = normalizeUserData(response);
-
-        tokenRef.current = response.token;
-        flushSync(() => {
-          setUser(userData);
-          setToken(response.token);
-        });
-
-        // Persist to localStorage
-        safeSetItem('authToken', response.token);
-        safeSetItem('authUser', JSON.stringify(userData));
-
+        startSession(response);
         return { success: true, message: response.message };
-      } else {
-        return { success: false, message: response.message };
       }
+      if (response.passwordChangeRequired) {
+        return await new Promise((resolve) => {
+          setPasswordChange({
+            username: response.username || username,
+            temporaryPassword: password,
+            resolve,
+          });
+        });
+      }
+      return { success: false, message: response.message };
     } catch (_error) {
       return { success: false, message: 'An error occurred during login' };
     }
+  };
+
+  // Submitted by the change-password card.
+  const submitPasswordChange = async (newPassword) => {
+    const pending = passwordChange;
+    let response;
+    try {
+      response = await changePasswordApi(pending.username, pending.temporaryPassword, newPassword);
+    } catch (_error) {
+      response = { success: false, message: 'An error occurred while changing your password' };
+    }
+    if (!response.success || !response.token) {
+      return { success: false, message: response.message };
+    }
+    startSession(response);
+    setPasswordChange(null);
+    pending.resolve({ success: true, message: response.message });
+    return { success: true, message: response.message };
+  };
+
+  const cancelPasswordChange = () => {
+    const pending = passwordChange;
+    setPasswordChange(null);
+    pending?.resolve({ success: false, passwordChangeRequired: true, message: CHANGE_CANCELLED_MESSAGE });
   };
 
   // Logout function
@@ -236,6 +287,14 @@ export const AuthProvider = ({ children }) => {
       {children}
       {sessionExpired && user && (
         <SessionExpiredCard username={user.username} onSignIn={refreshSession} onSignOut={logout} />
+      )}
+      {passwordChange && (
+        <ChangePasswordCard
+          username={passwordChange.username}
+          temporaryPassword={passwordChange.temporaryPassword}
+          onSubmit={submitPasswordChange}
+          onCancel={cancelPasswordChange}
+        />
       )}
     </AuthContext.Provider>
   );

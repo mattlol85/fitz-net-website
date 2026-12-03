@@ -62,6 +62,32 @@ describe('mockApi', () => {
     });
   });
 
+  describe('password reset', () => {
+    it('should ask the reset mock user to change their password, then sign them in', async () => {
+      const login = mockApi.login('resetme', 'temp-pass-1');
+      await vi.advanceTimersByTimeAsync(500);
+      expect(await login).toMatchObject({ success: false, passwordChangeRequired: true, username: 'resetme' });
+
+      const wrong = mockApi.changePassword('resetme', 'nope', 'brandNew123');
+      await vi.advanceTimersByTimeAsync(500);
+      expect(await wrong).toMatchObject({ success: false, status: 401 });
+
+      const short = mockApi.changePassword('resetme', 'temp-pass-1', 'short');
+      await vi.advanceTimersByTimeAsync(500);
+      expect(await short).toMatchObject({ success: false, status: 400 });
+
+      const changed = mockApi.changePassword('resetme', 'temp-pass-1', 'brandNew123');
+      await vi.advanceTimersByTimeAsync(500);
+      const result = await changed;
+      expect(result).toMatchObject({ success: true, username: 'resetme' });
+      expect(result.token.split('.')).toHaveLength(3);
+
+      const again = mockApi.login('resetme', 'brandNew123');
+      await vi.advanceTimersByTimeAsync(500);
+      expect(await again).toMatchObject({ success: true });
+    });
+  });
+
   describe('logout', () => {
     it('should report a successful logout after a short delay', async () => {
       const promise = mockApi.logout();
