@@ -5,6 +5,7 @@ import {
   deletePermission,
   getAdminUsers,
   getAvailablePermissions,
+  resetUserPassword,
   setUserPermissions,
 } from '../services/api';
 import AdminUserCard from './AdminUserCard.jsx';
@@ -23,6 +24,9 @@ function AdminUsers() {
   const [newDescription, setNewDescription] = useState('');
   const [pendingDelete, setPendingDelete] = useState(null);
   const [search, setSearch] = useState('');
+  // Two-step password reset: the armed username, then the one-time temporary passwords to show.
+  const [pendingReset, setPendingReset] = useState(null);
+  const [temporaryPasswords, setTemporaryPasswords] = useState({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -114,6 +118,33 @@ function AdminUsers() {
     }
   };
 
+  const resetPassword = async (u) => {
+    // First click arms the button, second click resets.
+    if (pendingReset !== u.username) {
+      setPendingReset(u.username);
+      return;
+    }
+    setPendingReset(null);
+    const response = await resetUserPassword(u.username, token);
+    if (response.success) {
+      setUsers((prev) =>
+        prev.map((x) => (x.username === u.username ? { ...x, passwordChangeRequired: true } : x))
+      );
+      setTemporaryPasswords((prev) => ({ ...prev, [u.username]: response.data.temporaryPassword }));
+      setStatus({ type: 'success', message: `Reset the password for ${u.username} and signed them out` });
+    } else {
+      setStatus({ type: 'error', message: response.message });
+    }
+  };
+
+  const dismissTemporaryPassword = (u) => {
+    setTemporaryPasswords((prev) => {
+      const next = { ...prev };
+      delete next[u.username];
+      return next;
+    });
+  };
+
   const query = search.trim().toLowerCase();
   const visibleUsers = users.filter((u) => u.username.toLowerCase().includes(query));
 
@@ -161,6 +192,11 @@ function AdminUsers() {
                   onRemove={(name) => toggle(u, name)}
                   onSave={() => save(u)}
                   onDiscard={() => discard(u)}
+                  resetArmed={pendingReset === u.username}
+                  temporaryPassword={temporaryPasswords[u.username] ?? null}
+                  onResetPassword={() => resetPassword(u)}
+                  onCancelReset={() => setPendingReset(null)}
+                  onDismissTemporaryPassword={() => dismissTemporaryPassword(u)}
                 />
               ))}
             </ul>

@@ -22,6 +22,15 @@ const MOCK_USERS = {
     boardColor: 'hsl(340,72%,50%)',
     permissions: ['AI_USER', 'MARINE_PARK_GAME'],
   },
+  // An admin reset this one: signing in opens the "Change your password" card.
+  resetme: {
+    username: 'resetme',
+    password: 'temp-pass-1',
+    email: 'resetme@example.com',
+    boardColor: 'hsl(120,72%,40%)',
+    permissions: [],
+    mustChangePassword: true,
+  },
   // Lori-Net preview (localhost:3000/?site=lori)
   lori: {
     username: 'lori',
@@ -69,10 +78,46 @@ export const mockApi = {
       };
     }
 
+    if (user.mustChangePassword) {
+      return {
+        success: false,
+        message: 'Password change required',
+        username: user.username,
+        passwordChangeRequired: true,
+      };
+    }
+
     // Return successful login response matching the API spec
     return {
       success: true,
       message: 'Login successful',
+      username: user.username,
+      email: user.email,
+      boardColor: user.boardColor,
+      permissions: user.permissions,
+      token: generateMockToken(user.username),
+    };
+  },
+
+  // Mock change-password endpoint: checks the current password, then signs in.
+  changePassword: async (username, currentPassword, newPassword) => {
+    await delay(500);
+    const user = MOCK_USERS[username.trim().toLowerCase()];
+    if (!user || user.password !== currentPassword) {
+      return {
+        success: false,
+        status: 401,
+        message: 'Your temporary password is no longer valid. Ask an admin to reset it again.',
+      };
+    }
+    if (!newPassword || newPassword.length < 8) {
+      return { success: false, status: 400, message: 'Password must be at least 8 characters long' };
+    }
+    user.password = newPassword;
+    user.mustChangePassword = false;
+    return {
+      success: true,
+      message: 'Password changed',
       username: user.username,
       email: user.email,
       boardColor: user.boardColor,

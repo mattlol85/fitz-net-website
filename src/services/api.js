@@ -140,6 +140,60 @@ export const loginUser = async (username, password) => {
       token: data.token,
       boardColor: data.boardColor,
       permissions: data.permissions,
+      // Right password, but an admin reset it: no token until a new one is chosen.
+      passwordChangeRequired: data.passwordChangeRequired === true,
+    };
+  } catch (_error) {
+    return {
+      success: false,
+      message: 'Network error. Please check your connection and try again.',
+    };
+  }
+};
+
+/**
+ * Replace the password (the temporary one after an admin reset) and sign in.
+ * Public endpoint: proves the current password instead of sending a token.
+ * @returns {Promise<Object>} Same shape as loginUser: on success it carries the token
+ */
+export const changePassword = async (username, currentPassword, newPassword) => {
+  if (USE_MOCK_API) {
+    return mockApi.changePassword(username, currentPassword, newPassword);
+  }
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/user/change-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      mode: 'cors',
+      credentials: 'include',
+      body: JSON.stringify({ username, currentPassword, newPassword }),
+    });
+
+    const data = await parseResponseData(response);
+
+    if (!response.ok) {
+      return {
+        success: false,
+        status: response.status,
+        message:
+          response.status === 401
+            ? 'Your temporary password is no longer valid. Ask an admin to reset it again.'
+            : data.message || 'Could not change your password',
+      };
+    }
+
+    return {
+      success: data.success !== false,
+      message: data.message || 'Password changed',
+      username: data.username,
+      email: data.email,
+      token: data.token,
+      boardColor: data.boardColor,
+      permissions: data.permissions,
     };
   } catch (_error) {
     return {
@@ -355,6 +409,17 @@ export const setUserPermissions = async (username, permissions, token) => {
   });
 };
 
+/**
+ * Admin: replace a user's password with a generated temporary one. Resolves
+ * { success, data: { username, temporaryPassword } }; the password is only ever shown here.
+ */
+export const resetUserPassword = async (username, token) => {
+  if (USE_MOCK_API) return MOCK_UNAVAILABLE;
+  return authedRequest(`/admin/users/${encodeURIComponent(username)}/password-reset`, token, {
+    method: 'POST',
+  });
+};
+
 // Fixed messages for the statuses the Joenet proxy itself produces. Anything else
 // is an upstream Radarr/Sonarr response, whose own error text is passed through.
 const JOENET_STATUS_MESSAGES = {
@@ -424,6 +489,7 @@ export const joenetRequest = async (app, path, token, key, { method = 'GET', que
 export const api = {
   createUser,
   loginUser,
+  changePassword,
   validateToken,
   logoutUser,
   updateUserProfile,
@@ -433,6 +499,7 @@ export const api = {
   deletePermission,
   getAdminUsers,
   setUserPermissions,
+  resetUserPassword,
   joenetRequest,
 };
 

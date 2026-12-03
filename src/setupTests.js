@@ -21,6 +21,16 @@ vi.mock('./services/api', () => ({
     email: `${username}@test.com`,
     token: 'mock-jwt-token-123',
   })),
+  changePassword: vi.fn(async (username) => ({
+    success: true,
+    message: 'Password changed',
+    username,
+    token: 'mock-jwt-token-456',
+  })),
+  resetUserPassword: vi.fn(async (username) => ({
+    success: true,
+    data: { username, temporaryPassword: 'abcd-efgh-jkmn' },
+  })),
   validateToken: vi.fn((token) => {
     if (!token) return false;
     try {

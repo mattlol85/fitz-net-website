@@ -180,6 +180,47 @@
   color: var(--link-hover);
 }
 
+.admin-badge.reset {
+  background: transparent;
+  border-color: var(--logout-button-bg);
+  color: var(--logout-button-bg);
+}
+
+/* One-time temporary password after a reset */
+.admin-temp-password {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px dashed var(--link-hover);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+}
+
+.admin-temp-password-text {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.admin-temp-password-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-temp-password-value {
+  flex: 1 1 auto;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  user-select: all;
+}
+
 /* Permission chips */
 .admin-chips {
   list-style: none;

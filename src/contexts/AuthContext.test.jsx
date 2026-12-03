@@ -394,3 +394,102 @@ describe('AuthContext session refresh', () => {
     expect(localStorage.getItem('authToken')).toBeNull();
   });
 });
+
+describe('AuthContext admin password reset', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    installLocalStorage();
+    api.getCurrentUser.mockResolvedValue({ success: false });
+    api.loginUser.mockResolvedValue({
+      success: false,
+      message: 'Password change required',
+      username: 'alice',
+      passwordChangeRequired: true,
+    });
+  });
+
+  const startLogin = async () => {
+    let pending;
+    await act(async () => {
+      pending = auth.login('Alice', 'temp-pass-1');
+    });
+    return pending;
+  };
+
+  it('should ask for a new password instead of signing in, then sign in once it is changed', async () => {
+    const newToken = makeToken();
+    api.changePassword.mockResolvedValue({
+      success: true,
+      message: 'Password changed',
+      username: 'alice',
+      token: newToken,
+      permissions: ['AI_USER'],
+    });
+    renderProvider();
+
+    const pending = startLogin();
+    const dialog = await screen.findByRole('dialog', { name: 'Change your password' });
+    expect(screen.getByLabelText('Username')).toHaveValue('alice');
+    expect(auth.isAuthenticated()).toBe(false);
+
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('New password'), 'brandNew123');
+    await user.type(screen.getByLabelText('Confirm new password'), 'brandNew123');
+    await user.click(screen.getByRole('button', { name: 'Change password' }));
+
+    expect(await pending).toEqual({ success: true, message: 'Password changed' });
+    expect(api.changePassword).toHaveBeenCalledWith('alice', 'temp-pass-1', 'brandNew123');
+    expect(localStorage.getItem('authToken')).toBe(newToken);
+    expect(screen.getByTestId('user')).toHaveTextContent('alice');
+    expect(dialog).not.toBeInTheDocument();
+  });
+
+  it('should keep the card open when the change is rejected', async () => {
+    api.changePassword.mockResolvedValue({ success: false, message: 'Ask an admin to reset it again.' });
+    renderProvider();
+
+    const pending = startLogin();
+    await screen.findByRole('dialog', { name: 'Change your password' });
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('New password'), 'brandNew123');
+    await user.type(screen.getByLabelText('Confirm new password'), 'brandNew123');
+    await user.click(screen.getByRole('button', { name: 'Change password' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ask an admin to reset it again.');
+    expect(auth.isAuthenticated()).toBe(false);
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await pending;
+  });
+
+  it('should report a cancelled change as a failed sign-in', async () => {
+    renderProvider();
+
+    const pending = startLogin();
+    await screen.findByRole('dialog', { name: 'Change your password' });
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Cancel' }));
+
+    const outcome = await pending;
+    expect(outcome.success).toBe(false);
+    expect(outcome.message).toMatch(/reset by an admin/);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(api.changePassword).not.toHaveBeenCalled();
+  });
+
+  it('should treat a thrown change request as a failure', async () => {
+    api.changePassword.mockRejectedValue(new Error('boom'));
+    renderProvider();
+
+    const pending = startLogin();
+    await screen.findByRole('dialog', { name: 'Change your password' });
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('New password'), 'brandNew123');
+    await user.type(screen.getByLabelText('Confirm new password'), 'brandNew123');
+    await user.click(screen.getByRole('button', { name: 'Change password' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('An error occurred while changing your password');
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await pending;
+  });
+});

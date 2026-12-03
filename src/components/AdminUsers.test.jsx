@@ -230,4 +230,84 @@ describe('AdminUsers error paths and editing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove ADMIN from alice' }));
     expect(saveFor('alice')).toBeDisabled();
   });
+
+  it('should reset a password after confirming and show the temporary password once', async () => {
+    api.resetUserPassword.mockResolvedValue({
+      success: true,
+      data: { username: 'alice', temporaryPassword: 'abcd-efgh-jkmn' },
+    });
+    render(<AdminUsers />);
+    await screen.findByLabelText('Add permission to alice');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset password for alice' }));
+    expect(api.resetUserPassword).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm password reset for alice' }));
+
+    expect(await screen.findByLabelText('Temporary password for alice')).toHaveTextContent('abcd-efgh-jkmn');
+    expect(api.resetUserPassword).toHaveBeenCalledWith('alice', 'tok');
+    expect(screen.getByText('Password reset pending')).toBeInTheDocument();
+    expect(screen.getByText('Reset the password for alice and signed them out')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.queryByLabelText('Temporary password for alice')).not.toBeInTheDocument();
+  });
+
+  it('should not offer a password reset on the admin own card', async () => {
+    render(<AdminUsers />);
+    await screen.findByLabelText('Add permission to root');
+
+    expect(screen.queryByRole('button', { name: 'Reset password for root' })).not.toBeInTheDocument();
+  });
+
+  it('should disarm the reset when cancelled', async () => {
+    render(<AdminUsers />);
+    await screen.findByLabelText('Add permission to alice');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset password for alice' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByRole('button', { name: 'Reset password for alice' })).toBeInTheDocument();
+    expect(api.resetUserPassword).not.toHaveBeenCalled();
+  });
+
+  it('should show the error when a reset fails', async () => {
+    api.resetUserPassword.mockResolvedValue({ success: false, status: 404, message: 'User not found' });
+    render(<AdminUsers />);
+    await screen.findByLabelText('Add permission to alice');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset password for alice' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm password reset for alice' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('User not found');
+    expect(screen.queryByText('Password reset pending')).not.toBeInTheDocument();
+  });
+
+  it('should mark users whose reset is still pending', async () => {
+    api.getAdminUsers.mockResolvedValue({
+      success: true,
+      data: [{ id: '2', username: 'alice', permissions: [], passwordChangeRequired: true }],
+    });
+    render(<AdminUsers />);
+
+    expect(await screen.findByText('Password reset pending')).toBeInTheDocument();
+  });
+
+  it('should copy the temporary password', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    api.resetUserPassword.mockResolvedValue({
+      success: true,
+      data: { username: 'alice', temporaryPassword: 'abcd-efgh-jkmn' },
+    });
+    render(<AdminUsers />);
+    await screen.findByLabelText('Add permission to alice');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset password for alice' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm password reset for alice' }));
+    await screen.findByLabelText('Temporary password for alice');
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith('abcd-efgh-jkmn');
+  });
 });
