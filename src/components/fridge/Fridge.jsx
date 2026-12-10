@@ -3,7 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { createFridgeItem, deleteFridgeItem, listFridgeItems, updateFridgeItem } from '../../services/fridgeApi';
 import { addDays, daysUntil, formatAdded, formatDate, relativeLabel, todayIso, urgency } from '../../utils/fridgeDates';
 import ConfirmDialog from '../recipes/ConfirmDialog';
-// The recipe box's tokens, buttons and fields, so the fridge looks like the rest of Lori-Net.
+// The recipe box's tokens, buttons and fields, so the pantry looks like the rest of Lori-Net.
 import '@fontsource/fredoka/latin-500.css';
 import '@fontsource/fredoka/latin-600.css';
 import '../../css/recipes/RecipeBox.css';
@@ -50,7 +50,7 @@ function loadSort() {
 const emptyDraft = (today) => ({ name: '', quantity: '', expiresOn: addDays(today, DEFAULT_SHELF_DAYS) });
 
 /**
- * Lori-Net's fridge, at /fridge: what's in it and when each thing expires. Add items in the row
+ * Lori-Net's pantry, at /pantry (the API calls it the fridge): what's in it and when each thing expires. Add items in the row
  * at the top, sort by any column, edit a row in place, delete what's eaten or thrown out.
  */
 export default function Fridge() {
@@ -68,7 +68,7 @@ export default function Fridge() {
     (signal) =>
       listFridgeItems(token, { signal }).then(
         (data) => !signal?.aborted && setList({ items: data.items, error: '', loading: false }),
-        (err) => !signal?.aborted && setList((prev) => ({ ...prev, error: err.message || 'Could not open the fridge.', loading: false }))
+        (err) => !signal?.aborted && setList((prev) => ({ ...prev, error: err.message || 'Could not open the pantry.', loading: false }))
       ),
     [token]
   );
@@ -145,7 +145,7 @@ export default function Fridge() {
   return (
     <div className="recipe-box fridge">
       <header className="fridge__header">
-        <h1>Fridge</h1>
+        <h1>Pantry</h1>
         {list.items && list.items.length > 0 && (
           <p className="fridge__summary" role="status">
             {list.items.length} {list.items.length === 1 ? 'item' : 'items'}
@@ -155,7 +155,7 @@ export default function Fridge() {
         )}
       </header>
 
-      <form className="fridge__add" onSubmit={onAdd} aria-label="Add to the fridge">
+      <form className="fridge__add" onSubmit={onAdd} aria-label="Add to the pantry">
         <label className="fridge__field fridge__field--name">
           <span>Item</span>
           <input
@@ -206,19 +206,19 @@ export default function Fridge() {
 
       {list.loading && !list.items && (
         <p className="rb-loading" role="status">
-          Opening the fridge…
+          Opening the pantry…
         </p>
       )}
 
       {list.items && list.items.length === 0 && (
-        <p className="fridge__empty">The fridge is empty. Add something above to start tracking it.</p>
+        <p className="fridge__empty">The pantry is empty. Add something above to start tracking it.</p>
       )}
 
       {rows.length > 0 && (
         <form onSubmit={onSave}>
           <table className="fridge__table">
             <caption className="fridge__caption">
-              Fridge items, sorted by {sortLabel}, {sort.dir === 'asc' ? 'ascending' : 'descending'}
+              Pantry items, sorted by {sortLabel}, {sort.dir === 'asc' ? 'ascending' : 'descending'}
             </caption>
             <thead>
               <tr>
@@ -339,7 +339,7 @@ export default function Fridge() {
       {deleting && (
         <ConfirmDialog
           title={`Delete ${deleting.item.name}?`}
-          message="It comes out of the fridge for good."
+          message="It comes out of the pantry for good."
           busy={deleting.busy}
           error={deleting.error}
           onConfirm={onDelete}
