@@ -27,6 +27,8 @@ const JoenetComingSoon = lazy(() => import('./components/joenet/JoenetComingSoon
 const JoenetAdminPanel = lazy(() => import('./components/joenet/JoenetAdminPanel.jsx'));
 // Lori-Net's recipe book: its font, styles and mock data only load on /recipes.
 const RecipeBox = lazy(() => import('./components/recipes/RecipeBox.jsx'));
+// Lori-Net's fridge: expiration dates for what's in it.
+const Fridge = lazy(() => import('./components/fridge/Fridge.jsx'));
 // Lori-Net's card game: Spider Solitaire.
 const SpiderSolitaire = lazy(() => import('./components/solitaire/SpiderSolitaire.jsx'));
 // Marine Park's Unity web build, framed with the player's username as their in-game name.
@@ -72,6 +74,7 @@ function App() {
                       <Route index element={<Homepage />} />
                       <Route path="/home" element={<Homepage />} />
                       <Route path="/recipes/*" element={<RecipeBox />} />
+                      <Route path="/fridge" element={<Fridge />} />
                       <Route path="/spider" element={<SpiderSolitaire />} />
                       {/* Signing in happens in the gate's dialog, so /login just lands on home. */}
                       <Route path="/login" element={<Navigate to="/" replace />} />

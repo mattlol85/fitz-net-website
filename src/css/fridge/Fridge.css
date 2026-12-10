@@ -1,0 +1,330 @@
+/*
+ * Lori-Net's fridge (/fridge). It sits inside .recipe-box, so it inherits the recipe box tokens,
+ * buttons and inputs; this file adds the add row, the sortable table and the urgency colours.
+ * Under 640px each row becomes a card and the header row becomes a strip of sort chips.
+ */
+.fridge {
+  --fridge-expired-bg: #fde3e3;
+  --fridge-expired-ink: #a1161b;
+  --fridge-soon-bg: #fff1cc;
+  --fridge-soon-ink: #7a4b00;
+  max-width: 960px;
+}
+
+:root[data-theme='dark'] .fridge {
+  --fridge-expired-bg: #4a1518;
+  --fridge-expired-ink: #ffb3b5;
+  --fridge-soon-bg: #45330a;
+  --fridge-soon-ink: #ffd98a;
+}
+
+.fridge__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.fridge__header h1 {
+  font-size: 2rem;
+}
+
+.fridge__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--rb-muted);
+}
+
+.fridge__pill,
+.fridge__badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.fridge__pill--expired,
+.fridge__badge--expired {
+  color: var(--fridge-expired-ink);
+  background: var(--fridge-expired-bg);
+}
+
+.fridge__pill--soon,
+.fridge__badge--soon {
+  color: var(--fridge-soon-ink);
+  background: var(--fridge-soon-bg);
+}
+
+.fridge__badge--ok {
+  color: var(--rb-muted);
+  background: var(--rb-soft);
+}
+
+/* --- Add row --------------------------------------------------------------------------------- */
+
+.fridge__add {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: var(--rb-surface);
+  border: 1.5px solid var(--rb-line);
+  border-radius: var(--rb-radius-md);
+  box-shadow: var(--rb-shadow);
+}
+
+.fridge__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.fridge__add .form-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.fridge__empty {
+  margin: 2rem 0;
+  text-align: center;
+  color: var(--rb-muted);
+}
+
+/* --- Table ----------------------------------------------------------------------------------- */
+
+.fridge__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.fridge__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--rb-surface);
+  border: 1.5px solid var(--rb-line);
+  border-radius: var(--rb-radius-md);
+  overflow: hidden;
+}
+
+.fridge__table th,
+.fridge__table td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--rb-line);
+}
+
+.fridge__table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.fridge__table thead th {
+  padding: 0.35rem 0.5rem;
+  background: var(--rb-soft);
+}
+
+.fridge__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--rb-ink);
+  background: none;
+  border: 0;
+  border-radius: var(--rb-radius-sm);
+  cursor: pointer;
+}
+
+.fridge__sort:hover,
+.fridge__sort.is-active {
+  background: var(--rb-soft-strong);
+}
+
+.fridge__sort:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.fridge__arrow {
+  font-size: 0.7rem;
+  color: var(--rb-muted);
+}
+
+.fridge__sort.is-active .fridge__arrow {
+  color: var(--accent);
+}
+
+.fridge__name {
+  font-weight: 600;
+}
+
+.fridge__row--expired {
+  background: color-mix(in srgb, var(--fridge-expired-bg) 55%, transparent);
+}
+
+.fridge__row--soon {
+  background: color-mix(in srgb, var(--fridge-soon-bg) 55%, transparent);
+}
+
+.fridge__expires {
+  white-space: nowrap;
+}
+
+.fridge__expires time {
+  margin-right: 0.5rem;
+}
+
+.fridge__added,
+.fridge__none {
+  color: var(--rb-muted);
+}
+
+.fridge__actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fridge__actions .rb-button + .rb-button {
+  margin-left: 0.4rem;
+}
+
+.fridge__actions .form-error {
+  white-space: normal;
+  text-align: left;
+}
+
+.fridge__row.is-editing td {
+  vertical-align: top;
+}
+
+/* --- Phones: cards and a chip strip ---------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .fridge__add {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fridge__field--name {
+    grid-column: 1 / -1;
+  }
+
+  .fridge__add-button {
+    grid-column: 1 / -1;
+  }
+
+  .fridge__table,
+  .fridge__table thead,
+  .fridge__table tbody,
+  .fridge__table tr,
+  .fridge__table th,
+  .fridge__table td {
+    display: block;
+  }
+
+  .fridge__table {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .fridge__table thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .fridge__table thead th {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .fridge__table thead th:last-child {
+    display: none;
+  }
+
+  .fridge__sort {
+    background: var(--rb-surface);
+    border: 1.5px solid var(--rb-line);
+    border-radius: 999px;
+  }
+
+  .fridge__sort.is-active {
+    border-color: var(--accent);
+  }
+
+  .fridge__table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    background: var(--rb-surface);
+    border: 1.5px solid var(--rb-line);
+    border-radius: var(--rb-radius-md);
+  }
+
+  .fridge__table tbody tr.fridge__row--expired {
+    background: var(--fridge-expired-bg);
+  }
+
+  .fridge__table tbody tr.fridge__row--soon {
+    background: var(--fridge-soon-bg);
+  }
+
+  .fridge__table tbody th,
+  .fridge__table tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .fridge__name {
+    font-size: 1.05rem;
+  }
+
+  .fridge__quantity {
+    text-align: right;
+  }
+
+  .fridge__expires {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+
+  .fridge__added::before {
+    content: 'Added ';
+  }
+
+  .fridge__actions {
+    text-align: right;
+  }
+
+  .fridge__row.is-editing {
+    grid-template-columns: 1fr;
+  }
+
+  .fridge__row.is-editing td[data-label='Added'] {
+    display: none;
+  }
+}

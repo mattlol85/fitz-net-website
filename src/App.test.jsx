@@ -34,6 +34,10 @@ vi.mock('./components/recipes/RecipeBox.jsx', async () => {
   const React = await import('react');
   return { default: () => React.createElement('div', null, 'Recipe box page') };
 });
+vi.mock('./components/fridge/Fridge.jsx', async () => {
+  const React = await import('react');
+  return { default: () => React.createElement('div', null, 'Fridge page') };
+});
 vi.mock('./components/solitaire/SpiderSolitaire.jsx', async () => {
   const React = await import('react');
   return { default: () => React.createElement('div', null, 'Spider solitaire page') };
@@ -334,6 +338,18 @@ describe('App Component', () => {
       expect(screen.getByRole('link', { name: 'Recipes' })).toHaveAttribute('href', '/recipes');
     } finally {
       // site.js remembers ?site= for the tab; put Fitz-Net back for the other tests.
+      sessionStorage.setItem('site', 'fitznet');
+    }
+  });
+
+  test('should lazy-load the fridge at /fridge on Lori-Net', async () => {
+    signIn(['LORINET_ACCESS']);
+    goTo('/fridge?site=lori');
+    try {
+      render(<App />);
+      expect(await screen.findByText('Fridge page')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Fridge' })).toHaveAttribute('href', '/fridge');
+    } finally {
       sessionStorage.setItem('site', 'fitznet');
     }
   });
