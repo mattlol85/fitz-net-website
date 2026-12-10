@@ -261,7 +261,7 @@
     min-width: 0;
   }
 
-  /* Recipes, Fridge and Spider all have to fit beside the auth controls. */
+  /* Recipes, Pantry and Spider all have to fit beside the auth controls. */
   :root[data-site='lori'] .site-nav-list,
   :root[data-site='lori'] .nav-primary-list,
   :root[data-site='lori'] .nav-auth-list {
@@ -300,11 +300,15 @@
   }
 
   :root[data-site='lori'] .nav-primary-list {
-    gap: 0.3rem;
+    gap: 0.25rem;
   }
 
   :root[data-site='lori'] .nav-primary-list a:not(.logo-link) {
     font-size: 12px;
+  }
+
+  :root[data-site='lori'] .nav-auth-list .logout-button {
+    padding: 0.4rem 0.45rem;
   }
 }
 

@@ -25,7 +25,7 @@ const rowNames = () =>
     .slice(1)
     .map((row) => within(row).getByRole('rowheader').textContent);
 
-describe('Fridge', () => {
+describe('Pantry (Fridge)', () => {
   beforeEach(async () => {
     localStorage.clear();
     (await import('../../services/mocks/fridgeMock')).resetMock();
@@ -34,6 +34,7 @@ describe('Fridge', () => {
   it('should list soonest expiry first and flag expired and soon items', async () => {
     render(<Fridge />);
     expect(await screen.findByRole('rowheader', { name: 'Greek yogurt' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Pantry' })).toBeInTheDocument();
     expect(rowNames()).toEqual(['Greek yogurt', 'Spinach', 'Chicken thighs', 'Milk', 'Cheddar', 'Strawberry jam']);
     expect(screen.getByRole('columnheader', { name: /Expires/ })).toHaveAttribute('aria-sort', 'ascending');
 

@@ -36,7 +36,7 @@ vi.mock('./components/recipes/RecipeBox.jsx', async () => {
 });
 vi.mock('./components/fridge/Fridge.jsx', async () => {
   const React = await import('react');
-  return { default: () => React.createElement('div', null, 'Fridge page') };
+  return { default: () => React.createElement('div', null, 'Pantry page') };
 });
 vi.mock('./components/solitaire/SpiderSolitaire.jsx', async () => {
   const React = await import('react');
@@ -342,13 +342,25 @@ describe('App Component', () => {
     }
   });
 
-  test('should lazy-load the fridge at /fridge on Lori-Net', async () => {
+  test('should lazy-load the pantry at /pantry on Lori-Net', async () => {
+    signIn(['LORINET_ACCESS']);
+    goTo('/pantry?site=lori');
+    try {
+      render(<App />);
+      expect(await screen.findByText('Pantry page')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Pantry' })).toHaveAttribute('href', '/pantry');
+    } finally {
+      sessionStorage.setItem('site', 'fitznet');
+    }
+  });
+
+  test('should send the old /fridge address to /pantry on Lori-Net', async () => {
     signIn(['LORINET_ACCESS']);
     goTo('/fridge?site=lori');
     try {
       render(<App />);
-      expect(await screen.findByText('Fridge page')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Fridge' })).toHaveAttribute('href', '/fridge');
+      expect(await screen.findByText('Pantry page')).toBeInTheDocument();
+      expect(window.location.pathname).toBe('/pantry');
     } finally {
       sessionStorage.setItem('site', 'fitznet');
     }

@@ -11,7 +11,7 @@ function Navbar({ theme, toggleTheme }) {
   const navRef = useRef(null);
   const authenticated = isAuthenticated();
   const site = getSite();
-  // Lori-Net is its own gated site: no Fitz-Net feature links (it has Home, Recipes, Fridge and Spider once
+  // Lori-Net is its own gated site: no Fitz-Net feature links (it has Home, Recipes, Pantry and Spider once
   // signed in), and signing in happens in its dialog.
   const isFitzNet = site.id === 'fitznet';
 
@@ -68,7 +68,7 @@ function Navbar({ theme, toggleTheme }) {
                   <Link to="/recipes">Recipes</Link>
                 </li>
                 <li>
-                  <Link to="/fridge">Fridge</Link>
+                  <Link to="/pantry">Pantry</Link>
                 </li>
                 <li>
                   <Link to="/spider">Spider</Link>
