@@ -261,7 +261,7 @@
     min-width: 0;
   }
 
-  /* Recipes and Spider both have to fit beside the auth controls. */
+  /* Recipes, Fridge and Spider all have to fit beside the auth controls. */
   :root[data-site='lori'] .site-nav-list,
   :root[data-site='lori'] .nav-primary-list,
   :root[data-site='lori'] .nav-auth-list {
@@ -277,6 +277,11 @@
     min-width: 0;
   }
 
+  /* The dark-mode logo chip's padding is room the links need. */
+  :root[data-site='lori'][data-theme='dark'] .logo-img {
+    padding: 2px 3px;
+  }
+
   :root[data-site='lori'] .nav-auth-list .username {
     max-width: 4.5rem;
   }
@@ -287,10 +292,19 @@
   }
 }
 
-/* The smallest phones: the username chip steps aside so the links stay on one row. */
+/* The smallest phones: the username chip steps aside and the links tighten so they stay on one
+   row down to 360px. */
 @media (max-width: 420px) {
   :root[data-site='lori'] .nav-auth-list .user-info {
     display: none;
+  }
+
+  :root[data-site='lori'] .nav-primary-list {
+    gap: 0.3rem;
+  }
+
+  :root[data-site='lori'] .nav-primary-list a:not(.logo-link) {
+    font-size: 12px;
   }
 }
 
