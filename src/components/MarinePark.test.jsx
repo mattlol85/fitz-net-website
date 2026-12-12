@@ -51,7 +51,9 @@ describe('MarinePark', () => {
     expect(src.pathname).toBe('/marine-park/index.html');
     expect(src.searchParams.has('name')).toBe(false);
     expect(frame.getAttribute('allow')).toContain('clipboard-write');
+    expect(frame.getAttribute('allow')).toContain('screen-wake-lock');
     expect(frame).toHaveAttribute('allowfullscreen');
+    expect(frame.parentElement).toHaveClass('marine-park--playing');
   });
 
   it('should probe the game page without the username', async () => {
