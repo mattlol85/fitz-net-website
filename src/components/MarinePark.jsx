@@ -61,7 +61,7 @@ function MarinePark() {
   }
 
   return (
-    <div className="marine-park">
+    <div className="marine-park marine-park--playing">
       <iframe
         // Remount when the signed-in user changes so the game re-fetches /api/user/me.
         key={username}
@@ -69,7 +69,7 @@ function MarinePark() {
         src={buildGameUrl(MARINE_PARK_URL)}
         title="Marine Park"
         // clipboard-write: the online host's Copy button puts the join code on the clipboard.
-        allow="fullscreen; autoplay; gamepad; clipboard-write"
+        allow="fullscreen; autoplay; gamepad; clipboard-write; screen-wake-lock"
         allowFullScreen
       />
     </div>
