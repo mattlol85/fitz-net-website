@@ -56,3 +56,116 @@
     height: 100%;
   }
 }
+
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+.marine-park__companion {
+  display: none;
+}
+
+/* Tabletop posture: game stage on top screen, companion controls deck on bottom screen */
+@media (vertical-viewport-segments: 2) {
+  .marine-park--playing {
+    position: static;
+    display: grid;
+    grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
+    height: calc(100dvh - var(--navbar-height));
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .marine-park--playing .marine-park__frame {
+    grid-row: 1;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .marine-park__companion {
+    grid-row: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem max(1rem, var(--safe-right)) max(1rem, var(--safe-bottom)) max(1rem, var(--safe-left));
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+:root[data-duo-posture='tabletop'] .marine-park--playing {
+  position: static;
+  display: grid;
+  grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
+  height: calc(100dvh - var(--navbar-height));
+  min-height: 0;
+  overflow: hidden;
+}
+
+:root[data-duo-posture='tabletop'] .marine-park--playing .marine-park__frame {
+  grid-row: 1;
+  height: 100%;
+  min-height: 0;
+}
+
+:root[data-duo-posture='tabletop'] .marine-park__companion {
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem max(1rem, var(--safe-right)) max(1rem, var(--safe-bottom)) max(1rem, var(--safe-left));
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+}
+
+.marine-park__companion-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.marine-park__companion-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.marine-park__companion-player {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.marine-park__companion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.marine-park__companion-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target, 44px);
+  padding: 0.5rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.marine-park__companion-btn--secondary {
+  background: var(--card-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}

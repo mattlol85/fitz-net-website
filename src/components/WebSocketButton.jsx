@@ -190,42 +190,46 @@ function WebSocketButton() {
   return (
     <div className="websocket-container">
       <div className="websocket-card">
-        <h2 className="websocket-title">FitzNet Bell Web Edition</h2>
+        <div className="websocket-pane websocket-pane--display">
+          <h2 className="websocket-title">FitzNet Bell Web Edition</h2>
 
-        <div className="connection-status">
-          <span className={`status-indicator ${isConnected ? 'connected' : 'disconnected'}`}></span>
-          <span className="status-text">
-            {isConnected ? 'Connected' : 'Connecting to FitzNet websocket...'}
-          </span>
-        </div>
-
-        <p className="instruction-text">Click and hold the button to send a press event.</p>
-
-        <button
-          className={`ws-button ${isPressed ? 'pressed' : ''}`}
-          onMouseDown={handlePress}
-          onMouseUp={handleRelease}
-          onMouseLeave={handleRelease}
-          onTouchStart={handlePress}
-          onTouchEnd={handleRelease}
-          disabled={!isConnected}
-        >
-          Press Me
-        </button>
-
-        <div className="output-section">
-          <div className="led-container">
-            <div className={`led ${ledOn ? 'on' : 'off'}`}></div>
-            <span className="led-label">Status LED</span>
+          <div className="connection-status">
+            <span className={`status-indicator ${isConnected ? 'connected' : 'disconnected'}`}></span>
+            <span className="status-text">
+              {isConnected ? 'Connected' : 'Connecting to FitzNet websocket...'}
+            </span>
           </div>
 
-          <div className="screen">
-            {screenText || <span className="screen-placeholder">Waiting for button press...</span>}
+          <div className="output-section">
+            <div className="led-container">
+              <div className={`led ${ledOn ? 'on' : 'off'}`}></div>
+              <span className="led-label">Status LED</span>
+            </div>
+
+            <div className="screen">
+              {screenText || <span className="screen-placeholder">Waiting for button press...</span>}
+            </div>
           </div>
         </div>
 
-        <div className="device-info">
-          <small>Device ID: <code>{deviceId}</code></small>
+        <div className="websocket-pane websocket-pane--controls">
+          <p className="instruction-text">Click and hold the button to send a press event.</p>
+
+          <button
+            className={`ws-button ${isPressed ? 'pressed' : ''}`}
+            onMouseDown={handlePress}
+            onMouseUp={handleRelease}
+            onMouseLeave={handleRelease}
+            onTouchStart={handlePress}
+            onTouchEnd={handleRelease}
+            disabled={!isConnected}
+          >
+            Press Me
+          </button>
+
+          <div className="device-info">
+            <small>Device ID: <code>{deviceId}</code></small>
+          </div>
         </div>
       </div>
     </div>

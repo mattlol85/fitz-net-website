@@ -39,4 +39,26 @@
       margin-right: 2rem;
     }
   }
+
+/* iPhone Duo Book posture: align footer text cleanly inside left segment, clear of the hinge */
+@media (horizontal-viewport-segments: 2) {
+  .footer {
+    justify-content: flex-start;
+    padding-left: max(1rem, var(--safe-left));
+    padding-right: calc(var(--duo-seg-1-w) + var(--duo-hinge-w) + 1rem);
+  }
+}
+
+:root[data-duo-posture='book'] .footer {
+  justify-content: flex-start;
+  padding-left: max(1rem, var(--safe-left));
+  padding-right: calc(var(--duo-seg-1-w) + var(--duo-hinge-w) + 1rem);
+}
+
+:root[data-duo-posture='tabletop'] .footer,
+:root[data-duo-posture='cover'] .footer {
+  padding: 0.6rem 1rem;
+  padding-bottom: max(0.6rem, var(--safe-bottom));
+  font-size: 0.78rem;
+}
   

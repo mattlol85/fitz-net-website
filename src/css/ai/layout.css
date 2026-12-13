@@ -262,3 +262,197 @@
     transition: none !important;
   }
 }
+
+/* Transparent wrapper in standard postures; becomes the top screen pane in Tabletop posture. */
+.ai-chat__stage {
+  display: contents;
+}
+
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+/* Book posture: left screen = conversations sidebar, right screen = active chat + composer */
+@media (horizontal-viewport-segments: 2) {
+  .ai-chat {
+    display: grid;
+    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+    align-items: stretch;
+    height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
+    overflow: hidden;
+  }
+
+  .ai-chat .ai-chat__sidebar {
+    display: block;
+    position: static;
+    grid-column: 1;
+    width: 100%;
+    flex: none;
+    height: 100%;
+    overflow: hidden;
+    transform: none;
+    z-index: 1;
+  }
+
+  .ai-chat .ai-chat__sidebar-inner {
+    position: static;
+    height: 100%;
+    max-height: none;
+    padding-left: max(0.75rem, var(--safe-left));
+  }
+
+  .ai-chat .ai-chat__backdrop {
+    display: none;
+  }
+
+  .ai-chat .ai-chat__main {
+    grid-column: 3;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .ai-chat .ai-chat__column {
+    max-width: none;
+    padding: 0 max(1rem, var(--safe-right)) 0 1rem;
+    min-height: 100%;
+  }
+
+  .ai-chat .ai-chat__header {
+    top: 0;
+  }
+}
+
+:root[data-duo-posture='book'] .ai-chat {
+  display: grid;
+  grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+  align-items: stretch;
+  height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
+  overflow: hidden;
+}
+
+:root[data-duo-posture='book'] .ai-chat .ai-chat__sidebar {
+  display: block;
+  position: static;
+  grid-column: 1;
+  width: 100%;
+  flex: none;
+  height: 100%;
+  overflow: hidden;
+  transform: none;
+  z-index: 1;
+}
+
+:root[data-duo-posture='book'] .ai-chat .ai-chat__sidebar-inner {
+  position: static;
+  height: 100%;
+  max-height: none;
+  padding-left: max(0.75rem, var(--safe-left));
+}
+
+:root[data-duo-posture='book'] .ai-chat .ai-chat__backdrop {
+  display: none;
+}
+
+:root[data-duo-posture='book'] .ai-chat .ai-chat__main {
+  grid-column: 3;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-duo-posture='book'] .ai-chat .ai-chat__column {
+  max-width: none;
+  padding: 0 max(1rem, var(--safe-right)) 0 1rem;
+  min-height: 100%;
+}
+
+:root[data-duo-posture='book'] .ai-chat .ai-chat__header {
+  top: 0;
+}
+
+/* Tabletop / Laptop posture: top screen = chat header + messages, bottom screen = composer dock */
+@media (vertical-viewport-segments: 2) {
+  .ai-chat {
+    height: calc(100dvh - var(--navbar-height));
+    overflow: hidden;
+  }
+
+  .ai-chat__column {
+    display: grid;
+    grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
+    height: 100%;
+    padding: 0 max(1rem, var(--safe-right)) 0 max(1rem, var(--safe-left));
+    overflow: hidden;
+  }
+
+  .ai-chat__stage {
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .ai-chat__header {
+    top: 0;
+    padding: 0.45rem 0;
+  }
+
+  .ai-chat__dock {
+    grid-row: 3;
+    position: static;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.75rem 0 max(0.75rem, var(--safe-bottom));
+    overflow-y: auto;
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+:root[data-duo-posture='tabletop'] .ai-chat {
+  height: calc(100dvh - var(--navbar-height));
+  overflow: hidden;
+}
+
+:root[data-duo-posture='tabletop'] .ai-chat__column {
+  display: grid;
+  grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
+  height: 100%;
+  padding: 0 max(1rem, var(--safe-right)) 0 max(1rem, var(--safe-left));
+  overflow: hidden;
+}
+
+:root[data-duo-posture='tabletop'] .ai-chat__stage {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-duo-posture='tabletop'] .ai-chat__header {
+  top: 0;
+  padding: 0.45rem 0;
+}
+
+:root[data-duo-posture='tabletop'] .ai-chat__dock {
+  grid-row: 3;
+  position: static;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.75rem 0 max(0.75rem, var(--safe-bottom));
+  overflow-y: auto;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Cover display (~466x678): compact header & thumb-friendly composer padding */
+:root[data-duo-posture='cover'] .ai-chat__column {
+  padding: 0 0.75rem;
+}
+
+:root[data-duo-posture='cover'] .ai-chat__header {
+  padding: 0.55rem 0;
+}

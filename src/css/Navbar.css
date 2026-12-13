@@ -326,3 +326,205 @@
     min-height: 0;
   }
 }
+
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+/* Book posture (vertical hinge): primary nav sits in left segment, auth controls in right segment,
+   and .nav-spacer spans the physical hinge so no link or button ever straddles the fold. */
+@media (horizontal-viewport-segments: 2) {
+  .site-nav {
+    padding: max(0.75rem, var(--safe-top)) 0 0.75rem;
+    margin-bottom: 0;
+  }
+
+  .site-nav-list {
+    display: grid;
+    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+    gap: 0;
+    align-items: center;
+  }
+
+  .site-nav-list > .nav-primary {
+    grid-column: 1;
+    padding: 0 0.75rem 0 max(1rem, var(--safe-left));
+    min-width: 0;
+  }
+
+  .site-nav-list > .nav-spacer {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .site-nav-list > .nav-auth {
+    grid-column: 3;
+    margin-left: 0;
+    justify-self: end;
+    padding: 0 max(1rem, var(--safe-right)) 0 0.75rem;
+  }
+
+  .nav-primary-list {
+    gap: 0.45rem 0.75rem;
+  }
+
+  .nav-primary-list a {
+    font-size: 14px;
+  }
+
+  .logo-img {
+    max-height: 36px;
+  }
+}
+
+:root[data-duo-posture='book'] .site-nav {
+  padding: max(0.75rem, var(--safe-top)) 0 0.75rem;
+  margin-bottom: 0;
+}
+
+:root[data-duo-posture='book'] .site-nav-list {
+  display: grid;
+  grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+  gap: 0;
+  align-items: center;
+}
+
+:root[data-duo-posture='book'] .site-nav-list > .nav-primary {
+  grid-column: 1;
+  padding: 0 0.75rem 0 max(1rem, var(--safe-left));
+  min-width: 0;
+}
+
+:root[data-duo-posture='book'] .site-nav-list > .nav-spacer {
+  grid-column: 2;
+  min-width: 0;
+}
+
+:root[data-duo-posture='book'] .site-nav-list > .nav-auth {
+  grid-column: 3;
+  margin-left: 0;
+  justify-self: end;
+  padding: 0 max(1rem, var(--safe-right)) 0 0.75rem;
+}
+
+:root[data-duo-posture='book'] .nav-primary-list {
+  gap: 0.45rem 0.75rem;
+}
+
+:root[data-duo-posture='book'] .nav-primary-list a {
+  font-size: 14px;
+}
+
+:root[data-duo-posture='book'] .logo-img {
+  max-height: 36px;
+}
+
+/* Tabletop / Laptop posture (horizontal hinge): keep the top bar compact so both halves
+   preserve vertical space and all controls fit cleanly at 626px width. */
+@media (vertical-viewport-segments: 2) {
+  .site-nav {
+    padding: max(0.4rem, var(--safe-top)) max(0.65rem, var(--safe-right)) 0.4rem max(0.65rem, var(--safe-left));
+    margin-bottom: 0;
+  }
+
+  .logo-img {
+    max-height: 28px;
+  }
+
+  .site-nav-list,
+  .nav-primary-list,
+  .nav-auth-list {
+    gap: 0.25rem 0.4rem;
+  }
+
+  .nav-primary {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .nav-spacer {
+    display: none;
+  }
+
+  .username__greeting {
+    display: none;
+  }
+
+  .site-nav-list a,
+  .nav-primary-list a,
+  .nav-auth-list a {
+    font-size: 11.5px;
+  }
+
+  .nav-auth-list .username {
+    padding: 0.25rem 0.5rem;
+    font-size: 12.5px;
+    max-width: 6.5rem;
+  }
+
+  .nav-auth-list .logout-button {
+    padding: 0.3rem 0.6rem;
+    font-size: 12px;
+  }
+}
+
+:root[data-duo-posture='tabletop'] .site-nav {
+  padding: max(0.4rem, var(--safe-top)) max(0.65rem, var(--safe-right)) 0.4rem max(0.65rem, var(--safe-left));
+  margin-bottom: 0;
+}
+
+:root[data-duo-posture='tabletop'] .logo-img {
+  max-height: 28px;
+}
+
+:root[data-duo-posture='tabletop'] .site-nav-list,
+:root[data-duo-posture='tabletop'] .nav-primary-list,
+:root[data-duo-posture='tabletop'] .nav-auth-list {
+  gap: 0.25rem 0.4rem;
+}
+
+:root[data-duo-posture='tabletop'] .nav-primary {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:root[data-duo-posture='tabletop'] .nav-spacer {
+  display: none;
+}
+
+:root[data-duo-posture='tabletop'] .username__greeting {
+  display: none;
+}
+
+:root[data-duo-posture='tabletop'] .site-nav-list a,
+:root[data-duo-posture='tabletop'] .nav-primary-list a,
+:root[data-duo-posture='tabletop'] .nav-auth-list a {
+  font-size: 11.5px;
+}
+
+:root[data-duo-posture='tabletop'] .nav-auth-list .username {
+  padding: 0.25rem 0.5rem;
+  font-size: 12.5px;
+  max-width: 6.5rem;
+}
+
+:root[data-duo-posture='tabletop'] .nav-auth-list .logout-button {
+  padding: 0.3rem 0.6rem;
+  font-size: 12px;
+}
+
+/* Cover display (~466x678): compact, thumb-friendly single-row chrome */
+:root[data-duo-posture='cover'] .site-nav {
+  padding: max(0.6rem, var(--safe-top)) max(0.75rem, var(--safe-right)) 0.6rem max(0.75rem, var(--safe-left));
+  margin-bottom: 0;
+}
+
+:root[data-duo-posture='cover'] .logo-img {
+  max-height: 34px;
+}
+
+:root[data-duo-posture='cover'] .nav-primary-list {
+  gap: 0.4rem 0.6rem;
+}
+
+:root[data-duo-posture='cover'] .nav-primary-list a {
+  font-size: 14px;
+}

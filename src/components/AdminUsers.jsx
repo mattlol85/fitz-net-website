@@ -150,71 +150,75 @@ function AdminUsers() {
 
   return (
     <div className="admin-users-container">
-      <h1 className="admin-users-title">User Permissions</h1>
+      <div className="admin-users-pane admin-users-pane--users">
+        <h1 className="admin-users-title">User Permissions</h1>
 
-      {status.message && (
-        <div role={status.type === 'error' ? 'alert' : 'status'} className={`admin-users-message ${status.type}`}>
-          {status.message}
-        </div>
-      )}
-
-      {loading && users.length === 0 ? (
-        <p>Loading users…</p>
-      ) : (
-        <>
-          <div className="admin-toolbar">
-            <input
-              type="search"
-              className="admin-input grow"
-              aria-label="Search users"
-              placeholder="Search users…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <span className="admin-toolbar-count">
-              {visibleUsers.length} of {users.length} users
-            </span>
+        {status.message && (
+          <div role={status.type === 'error' ? 'alert' : 'status'} className={`admin-users-message ${status.type}`}>
+            {status.message}
           </div>
+        )}
 
-          {visibleUsers.length === 0 ? (
-            <p className="admin-empty">No users match “{search.trim()}”.</p>
-          ) : (
-            <ul className="admin-user-grid">
-              {visibleUsers.map((u) => (
-                <AdminUserCard
-                  key={u.username}
-                  user={u}
-                  draft={draftFor(u)}
-                  available={available}
-                  isSelf={u.username === currentUser?.username}
-                  dirty={isDirty(u)}
-                  onAdd={(name) => toggle(u, name)}
-                  onRemove={(name) => toggle(u, name)}
-                  onSave={() => save(u)}
-                  onDiscard={() => discard(u)}
-                  resetArmed={pendingReset === u.username}
-                  temporaryPassword={temporaryPasswords[u.username] ?? null}
-                  onResetPassword={() => resetPassword(u)}
-                  onCancelReset={() => setPendingReset(null)}
-                  onDismissTemporaryPassword={() => dismissTemporaryPassword(u)}
-                />
-              ))}
-            </ul>
-          )}
-        </>
-      )}
+        {loading && users.length === 0 ? (
+          <p>Loading users…</p>
+        ) : (
+          <>
+            <div className="admin-toolbar">
+              <input
+                type="search"
+                className="admin-input grow"
+                aria-label="Search users"
+                placeholder="Search users…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <span className="admin-toolbar-count">
+                {visibleUsers.length} of {users.length} users
+              </span>
+            </div>
 
-      <PermissionCatalogue
-        available={available}
-        pendingDelete={pendingDelete}
-        onDelete={removePermission}
-        onCancelDelete={() => setPendingDelete(null)}
-        newName={newName}
-        newDescription={newDescription}
-        onNameChange={setNewName}
-        onDescriptionChange={setNewDescription}
-        onCreate={addPermission}
-      />
+            {visibleUsers.length === 0 ? (
+              <p className="admin-empty">No users match “{search.trim()}”.</p>
+            ) : (
+              <ul className="admin-user-grid">
+                {visibleUsers.map((u) => (
+                  <AdminUserCard
+                    key={u.username}
+                    user={u}
+                    draft={draftFor(u)}
+                    available={available}
+                    isSelf={u.username === currentUser?.username}
+                    dirty={isDirty(u)}
+                    onAdd={(name) => toggle(u, name)}
+                    onRemove={(name) => toggle(u, name)}
+                    onSave={() => save(u)}
+                    onDiscard={() => discard(u)}
+                    resetArmed={pendingReset === u.username}
+                    temporaryPassword={temporaryPasswords[u.username] ?? null}
+                    onResetPassword={() => resetPassword(u)}
+                    onCancelReset={() => setPendingReset(null)}
+                    onDismissTemporaryPassword={() => dismissTemporaryPassword(u)}
+                  />
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </div>
+
+      <div className="admin-users-pane admin-users-pane--catalogue">
+        <PermissionCatalogue
+          available={available}
+          pendingDelete={pendingDelete}
+          onDelete={removePermission}
+          onCancelDelete={() => setPendingDelete(null)}
+          newName={newName}
+          newDescription={newDescription}
+          onNameChange={setNewName}
+          onDescriptionChange={setNewDescription}
+          onCreate={addPermission}
+        />
+      </div>
     </div>
   );
 }

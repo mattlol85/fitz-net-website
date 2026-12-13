@@ -102,3 +102,75 @@
     grid-column: 1 / -1;
   }
 }
+
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+@media (horizontal-viewport-segments: 2) {
+  .grocery-list {
+    padding: 0.85rem 0;
+  }
+
+  .grocery-list__layout {
+    grid-template-columns: var(--duo-seg-0-w) var(--duo-seg-1-w);
+    column-gap: var(--duo-hinge-w);
+    align-items: start;
+  }
+
+  .grocery-list__layout > :first-child {
+    padding-left: max(1rem, var(--safe-left));
+    padding-right: 0.75rem;
+  }
+
+  .grocery-list__layout > :last-child {
+    padding-left: 0.75rem;
+    padding-right: max(1rem, var(--safe-right));
+  }
+}
+
+:root[data-duo-posture='book'] .grocery-list {
+  padding: 0.85rem 0;
+}
+
+:root[data-duo-posture='book'] .grocery-list__layout {
+  grid-template-columns: var(--duo-seg-0-w) var(--duo-seg-1-w);
+  column-gap: var(--duo-hinge-w);
+  align-items: start;
+}
+
+:root[data-duo-posture='book'] .grocery-list__layout > :first-child {
+  padding-left: max(1rem, var(--safe-left));
+  padding-right: 0.75rem;
+}
+
+:root[data-duo-posture='book'] .grocery-list__layout > :last-child {
+  padding-left: 0.75rem;
+  padding-right: max(1rem, var(--safe-right));
+}
+
+@media (vertical-viewport-segments: 2) {
+  .grocery-list__layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height) - 3.5rem) var(--duo-seg-1-h);
+    row-gap: var(--duo-hinge-h);
+  }
+
+  .grocery-list__layout > * {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 0.75rem 1rem;
+  }
+}
+
+:root[data-duo-posture='tabletop'] .grocery-list__layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height) - 3.5rem) var(--duo-seg-1-h);
+  row-gap: var(--duo-hinge-h);
+}
+
+:root[data-duo-posture='tabletop'] .grocery-list__layout > * {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 0.75rem 1rem;
+}

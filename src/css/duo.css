@@ -1,0 +1,242 @@
+/*
+ * iPhone Duo native foundations: W3C Viewport Segments & Device Posture tokens,
+ * hinge-safe layout primitives, Cover/Open-Flat ergonomics, and reduced-motion rules.
+ *
+ * Dual-screen rules activate from BOTH:
+ *   1. Native W3C media queries (@media (horizontal-viewport-segments: 2),
+ *      @media (vertical-viewport-segments: 2), @media (device-posture: folded))
+ *   2. Mirror attributes on <html> set by useDevicePosture (for JS-reported segments
+ *      and the dev-only ?duo= posture simulator).
+ */
+
+:root {
+  --duo-seg-0-w: 50vw;
+  --duo-seg-1-w: 50vw;
+  --duo-hinge-w: 0px;
+  --duo-seg-0-h: 50dvh;
+  --duo-seg-1-h: 50dvh;
+  --duo-hinge-h: 0px;
+  --duo-pane-pad: 1rem;
+}
+
+/* Native W3C Viewport Segments — Book (vertical hinge, left & right panes) */
+@media (horizontal-viewport-segments: 2) {
+  :root {
+    --duo-seg-0-w: env(viewport-segment-width 0 0, 50vw);
+    --duo-seg-1-w: env(viewport-segment-width 1 0, 50vw);
+    --duo-hinge-w: calc(
+      env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw)
+    );
+  }
+}
+
+/* Native W3C Viewport Segments — Tabletop / Laptop (horizontal hinge, top & bottom panes) */
+@media (vertical-viewport-segments: 2) {
+  :root {
+    --duo-seg-0-h: env(viewport-segment-height 0 0, 50dvh);
+    --duo-seg-1-h: env(viewport-segment-height 0 1, 50dvh);
+    --duo-hinge-h: calc(
+      env(viewport-segment-top 0 1, 50dvh) - env(viewport-segment-bottom 0 0, 50dvh)
+    );
+  }
+}
+
+/* Smooth posture transitions when user allows motion */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-duo-posture='book'] .app-main,
+  :root[data-duo-posture='tabletop'] .app-main,
+  :root[data-duo-posture='flat'] .app-main,
+  :root[data-duo-posture='cover'] .app-main {
+    transition: padding 0.18s ease;
+  }
+}
+
+/* Reusable hinge-safe dual-pane grids */
+.duo-pane-scroll {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* iPhone Duo Cover display (~466x678 CSS px): compact vertical rhythm so primary actions sit in thumb reach */
+@media (min-width: 420px) and (max-width: 500px) and (max-height: 740px) and (pointer: coarse) {
+  :root {
+    --duo-pane-pad: 0.85rem;
+  }
+}
+
+:root[data-duo-posture='cover'] {
+  --duo-pane-pad: 0.85rem;
+}
+
+/* Full-bleed safe-area handling on iOS standalone PWA & Duo landscape */
+:root[data-duo-posture='flat'] .app-main,
+:root[data-duo-posture='cover'] .app-main {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+/* Tabletop mode: tuck footer on immersive full-viewport routes so both halves maximize vertical room */
+@media (vertical-viewport-segments: 2) {
+  .app[data-app-surface='immersive'] .footer {
+    display: none;
+  }
+}
+
+:root[data-duo-posture='tabletop'] .app[data-app-surface='immersive'] .footer {
+  display: none;
+}
+
+/* Book & Tabletop hinge-safe modal positioning helper (applied to all global & page overlays) */
+@media (horizontal-viewport-segments: 2) {
+  .login-modal__overlay,
+  .modal-overlay,
+  .session-card__overlay,
+  .confirm-dialog__backdrop,
+  .ai-chat__overlay,
+  .sol-dialog-backdrop {
+    justify-content: flex-start;
+    padding-left: calc(var(--duo-seg-0-w) + var(--duo-hinge-w) + 1rem);
+    padding-right: max(1rem, var(--safe-right));
+  }
+
+  .login-modal__overlay > *,
+  .modal-overlay > *,
+  .session-card__overlay > *,
+  .confirm-dialog__backdrop > *,
+  .ai-chat__overlay > *,
+  .sol-dialog-backdrop > * {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: min(440px, calc(var(--duo-seg-1-w) - 2rem));
+  }
+}
+
+:root[data-duo-posture='book'] .login-modal__overlay,
+:root[data-duo-posture='book'] .modal-overlay,
+:root[data-duo-posture='book'] .session-card__overlay,
+:root[data-duo-posture='book'] .confirm-dialog__backdrop,
+:root[data-duo-posture='book'] .ai-chat__overlay,
+:root[data-duo-posture='book'] .sol-dialog-backdrop {
+  justify-content: flex-start;
+  padding-left: calc(var(--duo-seg-0-w) + var(--duo-hinge-w) + 1rem);
+  padding-right: max(1rem, var(--safe-right));
+}
+
+:root[data-duo-posture='book'] .login-modal__overlay > *,
+:root[data-duo-posture='book'] .modal-overlay > *,
+:root[data-duo-posture='book'] .session-card__overlay > *,
+:root[data-duo-posture='book'] .confirm-dialog__backdrop > *,
+:root[data-duo-posture='book'] .ai-chat__overlay > *,
+:root[data-duo-posture='book'] .sol-dialog-backdrop > * {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: min(440px, calc(var(--duo-seg-1-w) - 2rem));
+}
+
+@media (vertical-viewport-segments: 2) {
+  .login-modal__overlay,
+  .modal-overlay,
+  .session-card__overlay,
+  .confirm-dialog__backdrop,
+  .ai-chat__overlay,
+  .sol-dialog-backdrop {
+    align-items: flex-start;
+    padding-top: calc(var(--duo-seg-0-h) + var(--duo-hinge-h) + 0.75rem);
+    padding-bottom: max(0.75rem, var(--safe-bottom));
+  }
+
+  .login-modal__overlay > *,
+  .modal-overlay > *,
+  .session-card__overlay > *,
+  .confirm-dialog__backdrop > *,
+  .ai-chat__overlay > *,
+  .sol-dialog-backdrop > * {
+    margin-top: auto;
+    margin-bottom: auto;
+    max-height: calc(var(--duo-seg-1-h) - 1.5rem);
+    overflow-y: auto;
+  }
+}
+
+:root[data-duo-posture='tabletop'] .login-modal__overlay,
+:root[data-duo-posture='tabletop'] .modal-overlay,
+:root[data-duo-posture='tabletop'] .session-card__overlay,
+:root[data-duo-posture='tabletop'] .confirm-dialog__backdrop,
+:root[data-duo-posture='tabletop'] .ai-chat__overlay,
+:root[data-duo-posture='tabletop'] .sol-dialog-backdrop {
+  align-items: flex-start;
+  padding-top: calc(var(--duo-seg-0-h) + var(--duo-hinge-h) + 0.75rem);
+  padding-bottom: max(0.75rem, var(--safe-bottom));
+}
+
+:root[data-duo-posture='tabletop'] .login-modal__overlay > *,
+:root[data-duo-posture='tabletop'] .modal-overlay > *,
+:root[data-duo-posture='tabletop'] .session-card__overlay > *,
+:root[data-duo-posture='tabletop'] .confirm-dialog__backdrop > *,
+:root[data-duo-posture='tabletop'] .ai-chat__overlay > *,
+:root[data-duo-posture='tabletop'] .sol-dialog-backdrop > * {
+  margin-top: auto;
+  margin-bottom: auto;
+  max-height: calc(var(--duo-seg-1-h) - 1.5rem);
+  overflow-y: auto;
+}
+
+/* Hinge-safe single-card routes (Login, Register, EditProfile, NoPage) */
+@media (horizontal-viewport-segments: 2) {
+  .login-container,
+  .register-container,
+  .edit-profile-container,
+  .no-page-container {
+    justify-content: flex-start;
+    padding-left: calc(var(--duo-seg-0-w) + var(--duo-hinge-w) + 1rem);
+    padding-right: max(1rem, var(--safe-right));
+  }
+
+  .login-container > *,
+  .register-container > *,
+  .edit-profile-container > * {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: min(440px, calc(var(--duo-seg-1-w) - 2rem));
+  }
+}
+
+:root[data-duo-posture='book'] .login-container,
+:root[data-duo-posture='book'] .register-container,
+:root[data-duo-posture='book'] .edit-profile-container,
+:root[data-duo-posture='book'] .no-page-container {
+  justify-content: flex-start;
+  padding-left: calc(var(--duo-seg-0-w) + var(--duo-hinge-w) + 1rem);
+  padding-right: max(1rem, var(--safe-right));
+}
+
+:root[data-duo-posture='book'] .login-container > *,
+:root[data-duo-posture='book'] .register-container > *,
+:root[data-duo-posture='book'] .edit-profile-container > * {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: min(440px, calc(var(--duo-seg-1-w) - 2rem));
+}
+
+@media (vertical-viewport-segments: 2) {
+  .login-container,
+  .register-container,
+  .edit-profile-container,
+  .no-page-container {
+    align-items: flex-start;
+    padding-top: calc(var(--duo-seg-0-h) - var(--navbar-height) + var(--duo-hinge-h) + 0.75rem);
+    padding-bottom: max(0.75rem, var(--safe-bottom));
+  }
+}
+
+:root[data-duo-posture='tabletop'] .login-container,
+:root[data-duo-posture='tabletop'] .register-container,
+:root[data-duo-posture='tabletop'] .edit-profile-container,
+:root[data-duo-posture='tabletop'] .no-page-container {
+  align-items: flex-start;
+  padding-top: calc(var(--duo-seg-0-h) - var(--navbar-height) + var(--duo-hinge-h) + 0.75rem);
+  padding-bottom: max(0.75rem, var(--safe-bottom));
+}

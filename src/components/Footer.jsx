@@ -10,11 +10,10 @@ function Footer() {
   // instead of guessing (mirrors how Navbar publishes --navbar-height).
   useLayoutEffect(() => {
     const updateFooterHeight = () => {
-      const height = footerRef.current?.getBoundingClientRect().height;
-
-      if (height) {
-        document.documentElement.style.setProperty('--footer-height', `${Math.ceil(height)}px`);
-      }
+      const el = footerRef.current;
+      if (!el) return;
+      const height = el.getBoundingClientRect().height;
+      document.documentElement.style.setProperty('--footer-height', `${Math.ceil(height)}px`);
     };
 
     updateFooterHeight();

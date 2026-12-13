@@ -91,20 +91,24 @@ export default function StatusDashboard() {
 
   return (
     <div className="status-dashboard">
-      <h1>API Status Dashboard</h1>
+      <div className="status-dashboard__primary">
+        <h1>API Status Dashboard</h1>
 
-      {error && (
-        <div className="error-banner">
-          <p>Error loading statuses: {error}</p>
+        {error && (
+          <div className="error-banner">
+            <p>Error loading statuses: {error}</p>
+          </div>
+        )}
+
+        <ArchitectureGraph apiStatuses={apiStatuses} />
+      </div>
+
+      <div className="status-dashboard__secondary">
+        <EnrollmentTokenPanel />
+
+        <div id="ai-worker-nodes">
+          <AiNodesGraph />
         </div>
-      )}
-
-      <ArchitectureGraph apiStatuses={apiStatuses} />
-
-      <EnrollmentTokenPanel />
-
-      <div id="ai-worker-nodes">
-        <AiNodesGraph />
       </div>
     </div>
   );
