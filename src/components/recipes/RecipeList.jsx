@@ -18,7 +18,7 @@ const EMPTY_CATEGORIES = [];
  * grid of recipe cards. The search lives in the URL (`?q=&ingredient=egg&ingredient=flour&category=<id>`)
  * so it can be shared and survives a reload.
  */
-export default function RecipeList({ bookState, version, groceryPlan, onToggleGroceryRecipe }) {
+export default function RecipeList({ bookState, version, groceryPlan, onToggleGroceryRecipe, onBatchesChange }) {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') || '';
   const legacyCategory = params.get('chapter');
@@ -162,7 +162,9 @@ export default function RecipeList({ bookState, version, groceryPlan, onToggleGr
                       categories={recipe.categoryIds.map((id) => categoriesById.get(id)).filter(Boolean)}
                       searched={ingredients}
                       selected={groceryPlan?.has(recipe.id)}
+                      batches={groceryPlan?.get(recipe.id)?.batches}
                       onToggleGroceryRecipe={onToggleGroceryRecipe}
+                      onBatchesChange={onBatchesChange}
                     />
                   </li>
                 ))}

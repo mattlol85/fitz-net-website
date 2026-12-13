@@ -43,6 +43,13 @@
   position: relative;
 }
 
+.recipe-card__plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 /* The whole card is the link: the title's ::after stretches over it. */
 .recipe-card__link {
   color: inherit;

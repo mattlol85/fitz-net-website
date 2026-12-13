@@ -639,3 +639,7 @@
   overscroll-behavior-y: contain;
   min-height: 0;
 }
+
+.recipe-detail__ingredients .batch-stepper {
+  margin: 0.5rem 0 0.25rem;
+}

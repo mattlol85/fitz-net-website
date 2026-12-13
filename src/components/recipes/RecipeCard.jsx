@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatAdded, formatMinutes, totalMinutes } from '../../utils/recipeFormat';
 import { ingredientTerms, normalizeIngredient } from '../../utils/ingredientNormalizer';
+import BatchStepper from './BatchStepper';
 import CategoryPill from './CategoryPill';
 import RecipePhoto from './RecipePhoto';
 import StarRating from './StarRating';
@@ -21,9 +22,11 @@ export function matchedIngredients(recipe, searched) {
 /**
  * One recipe in the grid: photo, title (the card's link), its stars once rated, categories,
  * servings and total time chips, and the date it was added. While ingredient chips are active it lists the matching
- * ingredients, highlighted.
+ * ingredients, highlighted. With a grocery list it has a batch stepper and the Add button: the
+ * batches go with the recipe when it's added, and change the list's batches once it's on it.
  */
-export default function RecipeCard({ recipe, categories = [], searched, selected, onToggleGroceryRecipe }) {
+export default function RecipeCard({ recipe, categories = [], searched, selected, batches, onToggleGroceryRecipe, onBatchesChange }) {
+  const [draftBatches, setDraftBatches] = useState('1');
   const total = totalMinutes(recipe);
   const matches = matchedIngredients(recipe, searched);
   const added = formatAdded(recipe.createdAt);
@@ -75,15 +78,27 @@ export default function RecipeCard({ recipe, categories = [], searched, selected
         )}
         {added && <p className="recipe-card__added">Added {added}</p>}
         {onToggleGroceryRecipe && (
-          <button
-            type="button"
-            className={`rb-button recipe-card__grocery${selected ? ' rb-button--primary' : ''}`}
-            aria-label={`Plan ${recipe.title} for the grocery list`}
-            aria-pressed={selected}
-            onClick={() => onToggleGroceryRecipe(recipe)}
-          >
-            {selected ? 'On grocery list' : 'Add to grocery list'}
-          </button>
+          <div className="recipe-card__plan">
+            <BatchStepper
+              size="sm"
+              recipeTitle={recipe.title}
+              value={selected ? batches : draftBatches}
+              onChange={(next) => (selected && onBatchesChange ? onBatchesChange(recipe.id, next) : setDraftBatches(next))}
+            />
+            <button
+              type="button"
+              className={`rb-button recipe-card__grocery${selected ? ' rb-button--primary' : ''}`}
+              aria-label={`Plan ${recipe.title} for the grocery list`}
+              aria-pressed={selected}
+              onClick={() => {
+                // Taking it off the list keeps the batches it had on the stepper.
+                if (selected && batches) setDraftBatches(batches);
+                onToggleGroceryRecipe(recipe, draftBatches);
+              }}
+            >
+              {selected ? 'On grocery list' : 'Add to grocery list'}
+            </button>
+          </div>
         )}
       </div>
     </article>
