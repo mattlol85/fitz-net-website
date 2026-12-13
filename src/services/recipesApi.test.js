@@ -49,6 +49,10 @@ describe('recipesApi', () => {
     expect(last(f)).toMatchObject({ url: '/recipes/r1', method: 'PUT' });
     await api.deleteRecipe('jwt', 'r1');
     expect(last(f)).toMatchObject({ url: '/recipes/r1', method: 'DELETE' });
+    await api.rateRecipe('jwt', 'r1', 2.5);
+    expect(last(f)).toMatchObject({ url: '/recipes/r1/rating', method: 'PUT', body: { rating: 2.5 } });
+    await api.rateRecipe('jwt', 'r1', null);
+    expect(last(f).body).toEqual({ rating: null });
   });
 
   it('should fetch photo bytes as a blob', async () => {

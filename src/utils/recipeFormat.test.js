@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countLabel, formatAdded, formatMinutes, totalMinutes } from './recipeFormat';
+import { countLabel, formatAdded, formatMinutes, formatOvenTemp, totalMinutes } from './recipeFormat';
 
 describe('recipeFormat', () => {
   it('should format minutes as hours and minutes', () => {
@@ -21,6 +21,13 @@ describe('recipeFormat', () => {
     expect(formatAdded('2026-11-20T12:00:00.000Z')).toBe('Nov 20, 2026');
     expect(formatAdded('nonsense')).toBe('');
     expect(formatAdded(undefined)).toBe('');
+  });
+
+  it('should format the oven temperature with its unit', () => {
+    expect(formatOvenTemp({ ovenTemp: 350, ovenTempUnit: 'F' })).toBe('350°F');
+    expect(formatOvenTemp({ ovenTemp: 180, ovenTempUnit: 'C' })).toBe('180°C');
+    expect(formatOvenTemp({ ovenTemp: 400 })).toBe('400°F');
+    expect(formatOvenTemp({ ovenTemp: null })).toBe('');
   });
 
   it('should pluralise counts', () => {

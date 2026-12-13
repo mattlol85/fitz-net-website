@@ -33,6 +33,20 @@ describe('RecipeDetail', () => {
     expect(facts).toHaveTextContent('Total 30 min');
   });
 
+  it('should show the oven temperature beside the cook time', async () => {
+    const api = await import('../../services/recipesApi');
+    const { items } = await api.listRecipes(tokenFor('lori'), { q: 'Banana' });
+    renderBox(<RecipeBox />, `/recipes/${items[0].id}`);
+    await screen.findByRole('heading', { level: 1, name: "Grandma's Banana Bread" });
+    const facts = within(screen.getByRole('list', { name: 'Quick facts' })).getAllByRole('listitem').map((li) => li.textContent);
+    expect(facts.slice(2, 4)).toEqual(['Cook 1 h', 'Oven 175°C']);
+  });
+
+  it('should leave the oven out when a recipe has no oven temperature', async () => {
+    await openPancakes();
+    expect(screen.getByRole('list', { name: 'Quick facts' })).not.toHaveTextContent('Oven');
+  });
+
   it('should show ingredients as a checklist and the steps as a numbered list', async () => {
     await openPancakes();
     const ingredients = within(screen.getByRole('region', { name: 'Ingredients' }));
@@ -81,5 +95,43 @@ describe('RecipeDetail', () => {
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/recipes$/));
     expect(await screen.findByText('7 recipes · 7 categories')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Sunday Buttermilk Pancakes' })).not.toBeInTheDocument();
+  });
+
+  it('should show the saved rating and change it with a half star', async () => {
+    const recipe = await openPancakes();
+    const stars = screen.getByRole('radiogroup', { name: 'Rate Sunday Buttermilk Pancakes' });
+    expect(within(stars).getByRole('radio', { name: '3 stars' })).toBeChecked();
+    expect(screen.getByText('3 of 3')).toBeInTheDocument();
+
+    await userEvent.click(within(stars).getByRole('radio', { name: '1.5 stars' }));
+    expect(within(stars).getByRole('radio', { name: '1.5 stars' })).toBeChecked();
+    expect(await screen.findByText('Rating saved')).toBeInTheDocument();
+    const api = await import('../../services/recipesApi');
+    expect((await api.getRecipe(tokenFor('lori'), recipe.id)).rating).toBe(1.5);
+  });
+
+  it('should clear the rating with the Clear button or by clicking the same star again', async () => {
+    const recipe = await openPancakes();
+    const api = await import('../../services/recipesApi');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(await screen.findByText('Rating cleared')).toBeInTheDocument();
+    expect(screen.getByText('Rate it')).toBeInTheDocument();
+    expect((await api.getRecipe(tokenFor('lori'), recipe.id)).rating).toBeNull();
+
+    const half = screen.getByRole('radio', { name: '0.5 stars' });
+    await userEvent.click(half);
+    await waitFor(async () => expect((await api.getRecipe(tokenFor('lori'), recipe.id)).rating).toBe(0.5));
+    await userEvent.click(half);
+    await waitFor(async () => expect((await api.getRecipe(tokenFor('lori'), recipe.id)).rating).toBeNull());
+    expect(half).not.toBeChecked();
+  });
+
+  it('should put the stars back and say why when the rating cannot be saved', async () => {
+    const recipe = await openPancakes();
+    const api = await import('../../services/recipesApi');
+    await api.deleteRecipe(tokenFor('lori'), recipe.id);
+    await userEvent.click(screen.getByRole('radio', { name: '1 star' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Recipe not found');
+    expect(screen.getByRole('radio', { name: '3 stars' })).toBeChecked();
   });
 });

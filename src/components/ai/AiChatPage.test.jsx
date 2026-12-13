@@ -633,8 +633,9 @@ describe('AiChatPage sidebar', () => {
 
     await waitFor(() => expect(api.deleteConversation).toHaveBeenCalledWith('jwt', 'r1'));
     await waitFor(() => expect(screen.getByTestId('search')).toHaveTextContent(/^$/));
-    expect(screen.queryByText('Body of r1')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Recent chat' })).not.toBeInTheDocument();
+    // The URL clears first; the open chat is reset by an effect on the next render, so wait for it.
+    await waitFor(() => expect(screen.queryByText('Body of r1')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Recent chat' })).not.toBeInTheDocument());
     expect(screen.getByText(/how can i help/i)).toBeInTheDocument();
   });
 

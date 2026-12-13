@@ -61,6 +61,67 @@
   gap: 0.5rem;
 }
 
+.recipe-rating {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 0.6rem;
+  padding: 0.35rem 0.9rem;
+  background: var(--rb-soft);
+  border: 1.5px solid var(--rb-line);
+  border-radius: 999px;
+}
+
+.recipe-rating__label {
+  min-width: 4.2em;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--rb-muted);
+}
+
+.recipe-rating__clear {
+  padding: 0.15rem 0.5rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--rb-muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.recipe-rating__clear:hover {
+  color: var(--accent);
+}
+
+.recipe-rating__clear:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.recipe-rating__status {
+  font-size: 0.82rem;
+  color: var(--rb-muted);
+}
+
+/* Kept in the accessibility tree (a live region), but out of the row while it has nothing to say. */
+.recipe-rating__status:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.recipe-rating__status--error {
+  font-weight: 600;
+  color: var(--rb-danger-text);
+}
+
 .added-badge {
   display: inline-flex;
   align-items: center;

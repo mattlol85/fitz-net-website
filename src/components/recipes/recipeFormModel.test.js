@@ -27,6 +27,8 @@ describe('recipeFormModel', () => {
       servings: null,
       prepMinutes: null,
       cookMinutes: null,
+      ovenTemp: null,
+      ovenTempUnit: null,
       ingredients: [{ quantity: '2', unit: 'cups', name: 'flour', note: '' }],
       instructions: ['Mix.'],
       imageId: null,
@@ -40,13 +42,15 @@ describe('recipeFormModel', () => {
       servings: 4,
       prepMinutes: 0,
       cookMinutes: 30,
+      ovenTemp: 180,
+      ovenTempUnit: 'C',
       ingredients: [{ quantity: '1', unit: '', name: 'onion', note: 'diced' }],
       instructions: ['Cook it.'],
       imageId: 'img1',
     };
     const { body, errors } = toRequest(toForm(recipe));
     expect(errors).toEqual({});
-    expect(body).toMatchObject({ title: 'Soup', categoryIds: [], servings: 4, prepMinutes: 0, cookMinutes: 30, imageId: 'img1' });
+    expect(body).toMatchObject({ title: 'Soup', categoryIds: [], servings: 4, prepMinutes: 0, cookMinutes: 30, ovenTemp: 180, ovenTempUnit: 'C', imageId: 'img1' });
     expect(body.ingredients).toEqual(recipe.ingredients);
   });
 
@@ -72,6 +76,7 @@ describe('recipeFormModel', () => {
     form.servings = '0';
     form.prepMinutes = '1441';
     form.cookMinutes = '2.5';
+    form.ovenTemp = '700';
     const { errors } = toRequest(form);
     expect(errors.title).toBeTruthy();
     expect(errors.rows[form.ingredients[0].key]).toMatch(/80/);
@@ -79,5 +84,6 @@ describe('recipeFormModel', () => {
     expect(errors.servings).toMatch(/1 to 100/);
     expect(errors.prepMinutes).toMatch(/0 to 1440/);
     expect(errors.cookMinutes).toMatch(/whole number/);
+    expect(errors.ovenTemp).toMatch(/50 to 600/);
   });
 });

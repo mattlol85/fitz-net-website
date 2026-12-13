@@ -13,7 +13,11 @@ export const LIMITS = {
   maxSteps: 50,
   servings: [1, 100],
   minutes: [0, 1440],
+  ovenTemp: [50, 600],
 };
+
+/** Oven temperatures are whole degrees in one of these units. */
+export const OVEN_UNITS = ['F', 'C'];
 
 let nextKey = 1;
 const newKey = () => `row-${nextKey++}`;
@@ -32,6 +36,8 @@ export function toForm(recipe, categoryIds = []) {
       servings: '',
       prepMinutes: '',
       cookMinutes: '',
+      ovenTemp: '',
+      ovenTempUnit: 'F',
       ingredients: [blankIngredient(), blankIngredient(), blankIngredient()],
       steps: [blankStep(), blankStep()],
       imageId: null,
@@ -43,6 +49,8 @@ export function toForm(recipe, categoryIds = []) {
     servings: str(recipe.servings),
     prepMinutes: str(recipe.prepMinutes),
     cookMinutes: str(recipe.cookMinutes),
+    ovenTemp: str(recipe.ovenTemp),
+    ovenTempUnit: OVEN_UNITS.includes(recipe.ovenTempUnit) ? recipe.ovenTempUnit : 'F',
     ingredients: recipe.ingredients.map((row) => ({
       key: newKey(),
       quantity: str(row.quantity),
@@ -108,9 +116,12 @@ export function toRequest(form) {
   const servings = checkNumber(form.servings, LIMITS.servings, 'Servings');
   const prep = checkNumber(form.prepMinutes, LIMITS.minutes, 'Prep time');
   const cook = checkNumber(form.cookMinutes, LIMITS.minutes, 'Cook time');
+  const oven = checkNumber(form.ovenTemp ?? '', LIMITS.ovenTemp, 'Oven temperature');
   if (servings) errors.servings = servings;
   if (prep) errors.prepMinutes = prep;
   if (cook) errors.cookMinutes = cook;
+  if (oven) errors.ovenTemp = oven;
+  const ovenTemp = optionalNumber(form.ovenTemp ?? '');
   if (Object.keys(rows).length) errors.rows = rows;
 
   return {
@@ -121,6 +132,8 @@ export function toRequest(form) {
       servings: optionalNumber(form.servings),
       prepMinutes: optionalNumber(form.prepMinutes),
       cookMinutes: optionalNumber(form.cookMinutes),
+      ovenTemp,
+      ovenTempUnit: ovenTemp === null ? null : form.ovenTempUnit || 'F',
       ingredients: ingredients.map(({ quantity, unit, name, note }) => ({ quantity, unit, name, note })),
       instructions: steps.map((s) => s.text),
       imageId: form.imageId || null,

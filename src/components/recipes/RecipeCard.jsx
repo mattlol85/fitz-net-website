@@ -4,6 +4,7 @@ import { formatAdded, formatMinutes, totalMinutes } from '../../utils/recipeForm
 import { ingredientTerms, normalizeIngredient } from '../../utils/ingredientNormalizer';
 import CategoryPill from './CategoryPill';
 import RecipePhoto from './RecipePhoto';
+import StarRating from './StarRating';
 import { ClockIcon, PeopleIcon } from './doodles';
 import '../../css/recipes/RecipeCard.css';
 
@@ -18,8 +19,8 @@ export function matchedIngredients(recipe, searched) {
 }
 
 /**
- * One recipe in the grid: photo, title (the card's link), categories, servings and total time
- * chips, and the date it was added. While ingredient chips are active it lists the matching
+ * One recipe in the grid: photo, title (the card's link), its stars once rated, categories,
+ * servings and total time chips, and the date it was added. While ingredient chips are active it lists the matching
  * ingredients, highlighted.
  */
 export default function RecipeCard({ recipe, categories = [], searched, selected, onToggleGroceryRecipe }) {
@@ -39,6 +40,7 @@ export default function RecipeCard({ recipe, categories = [], searched, selected
             {recipe.title}
           </Link>
         </h3>
+        {recipe.rating ? <StarRating value={recipe.rating} size="sm" /> : null}
         {(recipe.servings || total) && (
           <ul className="recipe-card__chips" aria-label="Quick facts">
             {recipe.servings ? (

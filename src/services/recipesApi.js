@@ -54,7 +54,7 @@ export const updateRecipeBook = (token, { title, coverColor, categories }, { sig
 /**
  * GET /recipes?ingredient=&ingredient=&q=&categoryId= -> RecipeListDto `{ items[RecipeSummaryDto], total }`.
  * Several ingredients are ANDed ("what can I make with egg and flour"). Newest first.
- * Summary: `{ id, title, categoryIds, imageId, servings, prepMinutes, cookMinutes, ingredientNames, createdAt }`.
+ * Summary: `{ id, title, categoryIds, imageId, servings, prepMinutes, cookMinutes, ingredientNames, rating, createdAt }`.
  */
 export const listRecipes = (token, { ingredients, q, categoryId, signal } = {}) =>
   call('GET', '/recipes', { token, query: { ingredient: ingredients, q, categoryId }, signal });
@@ -63,13 +63,17 @@ export const listRecipes = (token, { ingredients, q, categoryId, signal } = {}) 
 export const getIngredientIndex = (token, { signal } = {}) =>
   call('GET', '/recipes/ingredients', { token, signal });
 
-/** GET /recipes/{id} -> RecipeDto (summary fields plus `ingredients[]`, `instructions[]`, `updatedAt`). */
+/**
+ * GET /recipes/{id} -> RecipeDto (summary fields plus `ovenTemp`, `ovenTempUnit`, `ingredients[]`,
+ * `instructions[]`, `updatedAt`). `ovenTemp` is whole degrees (50 to 600) in `ovenTempUnit`
+ * ('F' or 'C'); both are null when the recipe needs no oven.
+ */
 export const getRecipe = (token, recipeId, { signal } = {}) =>
   call('GET', `/recipes/${id(recipeId)}`, { token, signal });
 
 /**
  * POST /recipes RecipeRequestDto -> RecipeDto. Request:
- * `{ title, categoryIds, servings?, prepMinutes?, cookMinutes?,
+ * `{ title, categoryIds, servings?, prepMinutes?, cookMinutes?, ovenTemp?, ovenTempUnit?,
  *    ingredients[{ quantity?, unit?, name, note? }], instructions[], imageId? }`.
  */
 export const createRecipe = (token, recipe, { signal } = {}) =>
@@ -78,6 +82,14 @@ export const createRecipe = (token, recipe, { signal } = {}) =>
 /** PUT /recipes/{id} RecipeRequestDto -> RecipeDto. `createdAt` (the date added) never changes. */
 export const updateRecipe = (token, recipeId, recipe, { signal } = {}) =>
   call('PUT', `/recipes/${id(recipeId)}`, { token, body: recipe, signal });
+
+/**
+ * PUT /recipes/{id}/rating `{ rating }` -> `{ id, rating }`. `rating` is 0.5 to 3 in steps of 0.5,
+ * or null to clear it. Summaries and RecipeDto carry the same `rating` (null when unrated).
+ * Editing a recipe (PUT /recipes/{id}) never changes its rating.
+ */
+export const rateRecipe = (token, recipeId, rating, { signal } = {}) =>
+  call('PUT', `/recipes/${id(recipeId)}/rating`, { token, body: { rating }, signal });
 
 /** DELETE /recipes/{id} -> `{ id, deleted }`. The recipe's photo goes with it. */
 export const deleteRecipe = (token, recipeId, { signal } = {}) =>

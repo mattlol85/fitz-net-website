@@ -38,8 +38,45 @@
 
 .form-card__numbers {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
+}
+
+@media (min-width: 520px) {
+  .form-card__numbers {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.35fr);
+  }
+}
+
+/* Oven temperature: the number and its °F / °C unit read as one control. */
+.oven-field__inputs {
+  display: flex;
+  min-width: 0;
+}
+
+.recipe-box .oven-field__inputs input {
+  min-width: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.oven-field__inputs select {
+  flex: none;
+  min-height: var(--tap-target, 44px);
+  padding: 0 0.5rem;
+  font: inherit;
+  color: var(--rb-ink);
+  background: var(--rb-soft);
+  border: 1.5px solid var(--rb-line);
+  border-left: 0;
+  border-radius: 0 var(--rb-radius-sm) var(--rb-radius-sm) 0;
+  cursor: pointer;
+}
+
+.oven-field__inputs select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .form-card__numbers .form-error {

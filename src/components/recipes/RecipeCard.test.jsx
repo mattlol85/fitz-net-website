@@ -34,6 +34,16 @@ describe('RecipeCard', () => {
     stubObjectUrls();
   });
 
+  it('should show the rating as stars once the recipe is rated', () => {
+    show({ recipe: { ...recipe, rating: 2.5 } });
+    expect(screen.getByRole('img', { name: 'Rated 2.5 out of 3 stars' })).toBeInTheDocument();
+  });
+
+  it('should show no stars for an unrated recipe', () => {
+    show({ recipe: { ...recipe, rating: null } });
+    expect(screen.queryByRole('img', { name: /Rated/ })).not.toBeInTheDocument();
+  });
+
   it('should link the title to the recipe and show its facts', () => {
     show();
     expect(screen.getByRole('link', { name: 'Pancakes' })).toHaveAttribute('href', '/recipes/r%201');

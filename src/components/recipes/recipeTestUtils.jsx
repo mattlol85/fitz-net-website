@@ -44,6 +44,7 @@ export async function recipesApiModule() {
     createRecipe: async (token, body) => call('POST', '/recipes', { token, body }),
     updateRecipe: async (token, id, body) => call('PUT', `/recipes/${encodeURIComponent(id)}`, { token, body }),
     deleteRecipe: async (token, id) => call('DELETE', `/recipes/${encodeURIComponent(id)}`, { token }),
+    rateRecipe: async (token, id, rating) => call('PUT', `/recipes/${encodeURIComponent(id)}/rating`, { token, body: { rating } }),
     fetchRecipeImage: async (token, id) => mock.getImageBlob(token, id),
     // The real one shrinks the picture on a canvas, which jsdom does not have.
     uploadRecipePhoto: async (token) => {

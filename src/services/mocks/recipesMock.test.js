@@ -59,7 +59,7 @@ describe('recipesMock', () => {
     const all = (await call('GET', '/recipes')).items;
     expect(all[0].title).toBe('Pink Lemonade');
     expect(Object.keys(all[0]).sort()).toEqual(
-      ['categoryIds', 'cookMinutes', 'createdAt', 'id', 'imageId', 'ingredientNames', 'prepMinutes', 'servings', 'title'].sort()
+      ['categoryIds', 'cookMinutes', 'createdAt', 'id', 'imageId', 'ingredientNames', 'prepMinutes', 'rating', 'servings', 'title'].sort()
     );
   });
 
@@ -126,5 +126,39 @@ describe('recipesMock', () => {
     await expect(call('POST', '/recipe-images', LORI, { body: { mimeType: 'image/png', dataBase64: btoa('hello') } })).rejects.toMatchObject({ status: 400 });
     const theirs = await call('POST', '/recipe-images', CHANGMIN, { body: { mimeType: 'image/png', dataBase64: PNG } });
     await expect(call('POST', '/recipes', LORI, { body: recipe({ imageId: theirs.id }) })).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('should save half-star ratings out of 3, show them in lists and keep them through edits', async () => {
+    const created = await call('POST', '/recipes', LORI, { body: recipe() });
+    expect(created.rating).toBeNull();
+    expect(await call('PUT', `/recipes/${created.id}/rating`, LORI, { body: { rating: 2.5 } })).toEqual({ id: created.id, rating: 2.5 });
+    expect((await call('GET', `/recipes/${created.id}`)).rating).toBe(2.5);
+    const { items } = await call('GET', '/recipes', LORI, { query: { q: 'Test toast' } });
+    expect(items[0].rating).toBe(2.5);
+
+    const edited = await call('PUT', `/recipes/${created.id}`, LORI, { body: recipe({ title: 'Better toast' }) });
+    expect(edited.rating).toBe(2.5);
+
+    expect(await call('PUT', `/recipes/${created.id}/rating`, LORI, { body: { rating: null } })).toEqual({ id: created.id, rating: null });
+    expect((await call('GET', `/recipes/${created.id}`)).rating).toBeNull();
+  });
+
+  it('should refuse ratings outside 0.5 to 3 in half steps, and other users\' recipes', async () => {
+    const created = await call('POST', '/recipes', LORI, { body: recipe() });
+    for (const rating of [0, 3.5, 1.25, -1, '2']) {
+      await expect(call('PUT', `/recipes/${created.id}/rating`, LORI, { body: { rating } })).rejects.toMatchObject({ status: 400 });
+    }
+    await expect(call('PUT', `/recipes/${created.id}/rating`, CHANGMIN, { body: { rating: 1 } })).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('should store an oven temperature with its unit, defaulting to F, and drop the unit without one', async () => {
+    const hot = await call('POST', '/recipes', LORI, { body: recipe({ ovenTemp: 180, ovenTempUnit: 'C' }) });
+    expect(hot).toMatchObject({ ovenTemp: 180, ovenTempUnit: 'C' });
+    const plain = await call('POST', '/recipes', LORI, { body: recipe({ ovenTemp: 350 }) });
+    expect(plain).toMatchObject({ ovenTemp: 350, ovenTempUnit: 'F' });
+    const cold = await call('PUT', `/recipes/${hot.id}`, LORI, { body: recipe({ ovenTemp: null, ovenTempUnit: 'C' }) });
+    expect(cold).toMatchObject({ ovenTemp: null, ovenTempUnit: null });
+    await expect(call('POST', '/recipes', LORI, { body: recipe({ ovenTemp: 700 }) })).rejects.toMatchObject({ status: 400 });
+    await expect(call('POST', '/recipes', LORI, { body: recipe({ ovenTemp: 200, ovenTempUnit: 'K' }) })).rejects.toMatchObject({ status: 400 });
   });
 });
