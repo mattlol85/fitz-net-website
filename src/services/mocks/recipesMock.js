@@ -6,8 +6,8 @@
  * It follows the API contract: one private book per user (created lazily with the default
  * categories), 404 for anything that isn't the caller's, ingredient names normalized and
  * plural-folded the same way the server does, ANDed ingredient search, the A-to-Z ingredient
- * index, removed category assignments, and photo uploads that are claimed by the recipe
- * that saves them.
+ * index, removed category assignments, photo uploads that are claimed by the recipe
+ * that saves them, and half-star ratings out of 3 that survive edits.
  *
  * Seeded users: `lori` (eight recipes with photos) and `changmin` (two recipes), so per-user
  * isolation is visible. Anyone else starts with an empty book.
@@ -96,6 +96,9 @@ function seedRecipe(owner, categoryName, data, createdAt, photoKey) {
     servings: null,
     prepMinutes: null,
     cookMinutes: null,
+    ovenTemp: null,
+    ovenTempUnit: null,
+    rating: null,
     ...data,
     imageId,
     ...deriveIngredientFields(data.ingredients),
@@ -114,6 +117,7 @@ export function resetMock() {
   createBook('lori', { title: "Lori's Recipe Book", coverColor: 'rose', createdAt: '2026-01-04T10:00:00.000Z' });
   seedRecipe('lori', 'Breakfast', {
     title: 'Sunday Buttermilk Pancakes',
+    rating: 3,
     servings: 4,
     prepMinutes: 10,
     cookMinutes: 20,
@@ -162,6 +166,9 @@ export function resetMock() {
   }, '2026-05-17T08:15:00.000Z');
   seedRecipe('lori', 'Soups & Salads', {
     title: 'Roasted Tomato & Basil Soup',
+    ovenTemp: 200,
+    ovenTempUnit: 'C',
+    rating: 2.5,
     servings: 6,
     prepMinutes: 15,
     cookMinutes: 50,
@@ -184,6 +191,9 @@ export function resetMock() {
   }, '2026-03-02T18:00:00.000Z', 'soup');
   seedRecipe('lori', 'Mains', {
     title: 'Lemon & Herb Roast Chicken',
+    ovenTemp: 220,
+    ovenTempUnit: 'C',
+    rating: 3,
     servings: 4,
     prepMinutes: 20,
     cookMinutes: 80,
@@ -225,6 +235,9 @@ export function resetMock() {
   }, '2026-06-21T12:10:00.000Z');
   seedRecipe('lori', 'Baking', {
     title: "Grandma's Banana Bread",
+    ovenTemp: 175,
+    ovenTempUnit: 'C',
+    rating: 2,
     servings: 10,
     prepMinutes: 15,
     cookMinutes: 60,
@@ -248,6 +261,9 @@ export function resetMock() {
   }, '2026-01-19T15:00:00.000Z', 'bread');
   seedRecipe('lori', 'Desserts', {
     title: 'Strawberry Shortcake',
+    ovenTemp: 210,
+    ovenTempUnit: 'C',
+    rating: 1.5,
     servings: 6,
     prepMinutes: 25,
     cookMinutes: 18,
@@ -357,6 +373,7 @@ function summaryDto(r) {
     prepMinutes: r.prepMinutes,
     cookMinutes: r.cookMinutes,
     ingredientNames: [...r.ingredientNames],
+    rating: r.rating ?? null,
     createdAt: r.createdAt,
   };
 }
@@ -364,6 +381,8 @@ function summaryDto(r) {
 function recipeDto(r) {
   return {
     ...summaryDto(r),
+    ovenTemp: r.ovenTemp ?? null,
+    ovenTempUnit: r.ovenTemp ? r.ovenTempUnit : null,
     ingredients: r.ingredients.map((i) => ({ ...i })),
     instructions: [...r.instructions],
     updatedAt: r.updatedAt,
@@ -376,6 +395,16 @@ const optionalInt = (value, label, min, max) => {
   if (!Number.isInteger(n) || n < min || n > max) throw bad(`${label} must be a whole number from ${min} to ${max}.`);
   return n;
 };
+
+/** 0.5 to 3 in half-star steps, or null to clear. */
+function validateRating(value) {
+  if (value === null || value === undefined) return null;
+  const n = Number(value);
+  if (typeof value !== 'number' || !Number.isFinite(n) || n < 0.5 || n > 3 || (n * 2) % 1 !== 0) {
+    throw bad('A rating must be 0.5 to 3 stars in half-star steps.');
+  }
+  return n;
+}
 
 const trimTo = (value, max, label) => {
   const s = String(value ?? '').trim();
@@ -419,12 +448,18 @@ function validateRecipe(owner, body, existing) {
     if (image.recipeId && image.recipeId !== existing?.id) throw bad('That photo belongs to another recipe.');
   }
 
+  const ovenTemp = optionalInt(body.ovenTemp, 'Oven temperature', 50, 600);
+  const ovenTempUnit = ovenTemp === null ? null : body.ovenTempUnit ?? 'F';
+  if (ovenTemp !== null && !['F', 'C'].includes(ovenTempUnit)) throw bad('The oven temperature unit must be F or C.');
+
   return {
     title,
     categoryIds,
     servings: optionalInt(body.servings, 'Servings', 1, 100),
     prepMinutes: optionalInt(body.prepMinutes, 'Prep time', 0, 1440),
     cookMinutes: optionalInt(body.cookMinutes, 'Cook time', 0, 1440),
+    ovenTemp,
+    ovenTempUnit,
     ingredients,
     instructions: steps,
     imageId,
@@ -559,6 +594,7 @@ const ROUTES = [
         bookId: bookFor(owner).id,
         ...fields,
         ...deriveIngredientFields(fields.ingredients),
+        rating: null,
         createdAt: now,
         updatedAt: now,
       };
@@ -580,6 +616,16 @@ const ROUTES = [
       });
       claimImage(recipe, previousImageId);
       return recipeDto(recipe);
+    },
+  ],
+  [
+    'PUT',
+    /^\/recipes\/([^/]+)\/rating$/,
+    (owner, [, id], { body }) => {
+      const recipe = recipes.get(decodeURIComponent(id));
+      if (!recipe || recipe.ownerUsername !== owner) throw notFound('Recipe');
+      recipe.rating = validateRating(body?.rating);
+      return { id: recipe.id, rating: recipe.rating };
     },
   ],
   [

@@ -1,0 +1,126 @@
+/* Half-star ratings out of three. Each star is an outline with a filled copy clipped on top. */
+.star-rating {
+  --star-size: 26px;
+  --star-on: var(--accent);
+  --star-off: color-mix(in srgb, var(--rb-muted, currentColor) 55%, transparent);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+.star-rating--sm {
+  --star-size: 16px;
+  gap: 0.05rem;
+}
+
+.star-rating--lg {
+  --star-size: 34px;
+}
+
+.star-rating__star,
+.star-rating__slot {
+  position: relative;
+  display: inline-block;
+  width: var(--star-size);
+  height: var(--star-size);
+  flex: none;
+}
+
+.star-rating svg {
+  display: block;
+  width: var(--star-size);
+  height: var(--star-size);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.star-rating__outline {
+  fill: none;
+  stroke: var(--star-off);
+}
+
+.star-rating__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  overflow: hidden;
+}
+
+.star-rating__fill svg {
+  fill: var(--star-on);
+  stroke: var(--star-on);
+}
+
+.star-rating__star--half .star-rating__fill {
+  width: 50%;
+}
+
+.star-rating__star--full .star-rating__fill {
+  width: 100%;
+}
+
+.star-rating__star--full .star-rating__outline,
+.star-rating__star--half .star-rating__outline {
+  stroke: var(--star-on);
+}
+
+/* The input: each star has a left (x.5) and right (whole) half to click. */
+.star-rating__half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  cursor: pointer;
+}
+
+.star-rating__half--left {
+  left: 0;
+}
+
+.star-rating__half--right {
+  right: 0;
+}
+
+.star-rating__half input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.star-rating--input .star-rating__star {
+  transition: transform 0.18s var(--rb-ease, ease);
+}
+
+.star-rating--input .star-rating__slot:hover .star-rating__star {
+  transform: scale(1.12);
+}
+
+.star-rating__slot:has(input:focus-visible) {
+  border-radius: 6px;
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.star-rating--disabled .star-rating__half {
+  cursor: default;
+}
+
+.star-rating--disabled {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-rating--input .star-rating__star {
+    transition: none;
+  }
+
+  .star-rating--input .star-rating__slot:hover .star-rating__star {
+    transform: none;
+  }
+}

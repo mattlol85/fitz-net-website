@@ -29,6 +29,15 @@ export const HeartIcon = ({ filled = false, ...props }) => (
   </Icon>
 );
 
+export const OvenIcon = (props) => (
+  <Icon {...props}>
+    <rect x="3.5" y="4" width="17" height="16" rx="2.5" />
+    <path d="M3.5 8.5h17" />
+    <rect x="7" y="11.5" width="10" height="5.5" rx="1.2" />
+    <path d="M7 6.3h.01M10 6.3h.01M17 6.3h-3" />
+  </Icon>
+);
+
 export const ClockIcon = (props) => (
   <Icon {...props}>
     <circle cx="12" cy="12" r="8.5" />

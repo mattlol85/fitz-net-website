@@ -1,15 +1,16 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useRecipe } from '../../hooks/useRecipes';
-import { deleteRecipe } from '../../services/recipesApi';
+import { deleteRecipe, rateRecipe } from '../../services/recipesApi';
 import { scaleQuantity, validBatches } from '../../utils/groceryQuantities';
-import { formatAdded, formatMinutes, totalMinutes } from '../../utils/recipeFormat';
+import { formatAdded, formatMinutes, formatOvenTemp, totalMinutes } from '../../utils/recipeFormat';
 import { PencilIcon, TrashIcon } from '../icons';
 import CategoryPill from './CategoryPill';
 import ConfirmDialog from './ConfirmDialog';
 import RecipePhoto from './RecipePhoto';
-import { ArrowLeftIcon, ClockIcon, HeartIcon, PeopleIcon, SpoonIcon, WhiskIcon } from './doodles';
+import StarRating, { RATING_MAX } from './StarRating';
+import { ArrowLeftIcon, ClockIcon, HeartIcon, OvenIcon, PeopleIcon, SpoonIcon, WhiskIcon } from './doodles';
 import '../../css/recipes/RecipeDetail.css';
 
 function Fact({ icon, label, value }) {
@@ -36,7 +37,56 @@ function IngredientLine({ row, batches }) {
 }
 
 /**
- * /recipes/:id. The photo, title and facts; ingredients as a checklist to tick while cooking
+ * The recipe's own rating, saved as soon as a star is picked. The stars move at once; if the save
+ * fails they go back to the last saved rating and say why. Mounted per recipe (keyed by id).
+ */
+function RecipeRating({ recipe, onChanged }) {
+  const { token } = useAuth();
+  const [rating, setRating] = useState(recipe.rating ?? null);
+  const [status, setStatus] = useState({ kind: 'idle', message: '' });
+  const saved = useRef(recipe.rating ?? null);
+  const latest = useRef(0);
+
+  const change = async (next) => {
+    const request = ++latest.current;
+    setRating(next);
+    setStatus({ kind: 'saving', message: '' });
+    try {
+      const result = await rateRecipe(token, recipe.id, next);
+      saved.current = result?.rating ?? next;
+      if (request !== latest.current) return;
+      setStatus({ kind: 'saved', message: next ? 'Rating saved' : 'Rating cleared' });
+      onChanged?.();
+    } catch (err) {
+      if (request !== latest.current) return;
+      setRating(saved.current);
+      setStatus({ kind: 'error', message: err.message || 'The rating could not be saved.' });
+    }
+  };
+
+  return (
+    <div className="recipe-rating">
+      <span className="recipe-rating__label">
+        {rating ? `${rating} of ${RATING_MAX}` : 'Rate it'}
+      </span>
+      <StarRating value={rating} onChange={change} label={`Rate ${recipe.title}`} size="lg" />
+      {rating ? (
+        <button type="button" className="recipe-rating__clear" onClick={() => change(null)}>
+          Clear
+        </button>
+      ) : null}
+      <span
+        className={`recipe-rating__status${status.kind === 'error' ? ' recipe-rating__status--error' : ''}`}
+        role={status.kind === 'error' ? 'alert' : 'status'}
+      >
+        {status.message}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * /recipes/:id. The photo, title, facts and rating; ingredients as a checklist to tick while cooking
  * (kept for this visit only); the numbered method; Edit and Delete (which asks first).
  * One column on a phone, ingredients beside the steps on a wide screen.
  */
@@ -158,10 +208,12 @@ export default function RecipeDetail({ book, version, onChanged, groceryPlan, on
               />
               <Fact icon={<WhiskIcon size={18} />} label="Prep" value={formatMinutes(recipe.prepMinutes)} />
               <Fact icon={<SpoonIcon size={18} />} label="Cook" value={formatMinutes(recipe.cookMinutes)} />
+              <Fact icon={<OvenIcon size={18} />} label="Oven" value={formatOvenTemp(recipe)} />
               {total && recipe.prepMinutes && recipe.cookMinutes ? (
                 <Fact icon={<ClockIcon size={18} />} label="Total" value={formatMinutes(total)} />
               ) : null}
             </ul>
+            <RecipeRating key={recipe.id} recipe={recipe} onChanged={onChanged} />
           </div>
         </header>
 

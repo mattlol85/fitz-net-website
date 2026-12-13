@@ -7,7 +7,7 @@ import { CloseIcon, PlusIcon } from '../icons';
 import CategoryPill from './CategoryPill';
 import PhotoPicker from './PhotoPicker';
 import { ArrowLeftIcon, ChevronDownIcon, ChevronUpIcon } from './doodles';
-import { LIMITS, blankIngredient, blankStep, toForm, toRequest } from './recipeFormModel';
+import { LIMITS, OVEN_UNITS, blankIngredient, blankStep, toForm, toRequest } from './recipeFormModel';
 import '../../css/recipes/RecipeForm.css';
 
 function FieldError({ id, message }) {
@@ -64,8 +64,8 @@ const moveItem = (list, index, delta) => {
 };
 
 /**
- * /recipes/new and /recipes/:id/edit: one practical form. Title, category pills, servings and
- * times, structured ingredient rows (quantity, unit, name, note; Enter adds a row), numbered
+ * /recipes/new and /recipes/:id/edit: one practical form. Title, category pills, servings,
+ * times and oven temperature (°F or °C), structured ingredient rows (quantity, unit, name, note; Enter adds a row), numbered
  * steps, one optional photo, and inline validation that mirrors the API's limits.
  */
 export default function RecipeForm({ book, version, onChanged }) {
@@ -285,8 +285,38 @@ export default function RecipeForm({ book, version, onChanged }) {
                   />
                 </div>
               ))}
-              {['servings', 'prepMinutes', 'cookMinutes'].map((field, i) => (
-                <FieldError key={field} id={`${ids}-${['serves', 'prep', 'cook'][i]}-error`} message={errors[field]} />
+              <div className="field oven-field">
+                <label htmlFor={`${ids}-oven`}>Oven temp</label>
+                <div className="oven-field__inputs">
+                  <input
+                    id={`${ids}-oven`}
+                    type="number"
+                    inputMode="numeric"
+                    min={LIMITS.ovenTemp[0]}
+                    max={LIMITS.ovenTemp[1]}
+                    value={form.ovenTemp}
+                    aria-invalid={errors.ovenTemp ? 'true' : undefined}
+                    aria-describedby={errors.ovenTemp ? `${ids}-oven-error` : undefined}
+                    onChange={(e) => {
+                      set({ ovenTemp: e.target.value });
+                      clearError('ovenTemp');
+                    }}
+                  />
+                  <select
+                    aria-label="Oven temperature unit"
+                    value={form.ovenTempUnit}
+                    onChange={(e) => set({ ovenTempUnit: e.target.value })}
+                  >
+                    {OVEN_UNITS.map((unit) => (
+                      <option key={unit} value={unit}>
+                        °{unit}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              {['servings', 'prepMinutes', 'cookMinutes', 'ovenTemp'].map((field, i) => (
+                <FieldError key={field} id={`${ids}-${['serves', 'prep', 'cook', 'oven'][i]}-error`} message={errors[field]} />
               ))}
             </div>
           </div>

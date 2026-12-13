@@ -95,6 +95,7 @@ describe('RecipeForm', () => {
     await userEvent.type(screen.getByLabelText('Servings'), '8');
     await userEvent.type(screen.getByLabelText('Prep (min)'), '30');
     await userEvent.type(screen.getByLabelText('Cook (min)'), '35');
+    await userEvent.type(screen.getByLabelText('Oven temp'), '375');
     await userEvent.type(screen.getByLabelText('Ingredient 1 quantity'), '200');
     await userEvent.type(screen.getByLabelText('Ingredient 1 unit'), 'g');
     await userEvent.type(screen.getByLabelText('Ingredient 1 name'), 'blueberries');
@@ -105,6 +106,7 @@ describe('RecipeForm', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Tart' })).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Quick facts' })).toHaveTextContent('Serves 8');
+    expect(screen.getByRole('list', { name: 'Quick facts' })).toHaveTextContent('Oven 375°F');
     expect(screen.getByText('200 g')).toBeInTheDocument();
 
     const api = await import('../../services/recipesApi');
@@ -132,12 +134,18 @@ describe('RecipeForm', () => {
     const title = await screen.findByLabelText('Recipe name');
     await waitFor(() => expect(title).toHaveValue("Grandma's Banana Bread"));
     expect(screen.getAllByLabelText(/^Ingredient \d+ name$/)).toHaveLength(original.ingredients.length);
+    expect(screen.getByLabelText('Oven temp')).toHaveValue(175);
+    expect(screen.getByLabelText('Oven temperature unit')).toHaveValue('C');
     await userEvent.clear(title);
     await userEvent.type(title, 'Banana Loaf');
+    await userEvent.selectOptions(screen.getByLabelText('Oven temperature unit'), 'F');
+    await userEvent.clear(screen.getByLabelText('Oven temp'));
+    await userEvent.type(screen.getByLabelText('Oven temp'), '350');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Banana Loaf' })).toBeInTheDocument();
     const saved = await api.getRecipe(token, original.id);
     expect(saved.createdAt).toBe(original.createdAt);
+    expect(saved).toMatchObject({ ovenTemp: 350, ovenTempUnit: 'F', rating: original.rating });
   });
 
   it('should show the server message when saving fails', async () => {
