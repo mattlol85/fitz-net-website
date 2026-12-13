@@ -6,6 +6,7 @@ import { deleteRecipe, rateRecipe } from '../../services/recipesApi';
 import { scaleQuantity, validBatches } from '../../utils/groceryQuantities';
 import { formatAdded, formatMinutes, formatOvenTemp, totalMinutes } from '../../utils/recipeFormat';
 import { PencilIcon, TrashIcon } from '../icons';
+import BatchStepper from './BatchStepper';
 import CategoryPill from './CategoryPill';
 import ConfirmDialog from './ConfirmDialog';
 import RecipePhoto from './RecipePhoto';
@@ -90,7 +91,7 @@ function RecipeRating({ recipe, onChanged }) {
  * (kept for this visit only); the numbered method; Edit and Delete (which asks first).
  * One column on a phone, ingredients beside the steps on a wide screen.
  */
-export default function RecipeDetail({ book, version, onChanged, groceryPlan, onToggleGroceryRecipe, onRemoveGroceryRecipe }) {
+export default function RecipeDetail({ book, version, onChanged, groceryPlan, onToggleGroceryRecipe, onRemoveGroceryRecipe, onBatchesChange }) {
   const { id } = useParams();
   const { token } = useAuth();
   const navigate = useNavigate();
@@ -105,7 +106,13 @@ export default function RecipeDetail({ book, version, onChanged, groceryPlan, on
 
   const categories = recipe ? book.categories.filter((category) => recipe.categoryIds.includes(category.id)) : [];
   const planned = groceryPlan?.get(id);
-  const batches = validBatches(planned?.batches) ? Number(planned.batches) : 1;
+  // Batches for this visit until the recipe is on the grocery list; then the list's batches.
+  const [draft, setDraft] = useState({ id, batches: '1' });
+  const draftBatches = draft.id === id ? draft.batches : '1';
+  const setDraftBatches = (next) => setDraft({ id, batches: next });
+  const batchValue = planned ? planned.batches : draftBatches;
+  const batches = validBatches(batchValue) ? Number(batchValue) : 1;
+  const changeBatches = (next) => (planned && onBatchesChange ? onBatchesChange(id, next) : setDraftBatches(next));
 
   const toggle = (index) =>
     setTicked((prev) => {
@@ -167,7 +174,11 @@ export default function RecipeDetail({ book, version, onChanged, groceryPlan, on
               type="button"
               className={`rb-button${planned ? ' rb-button--primary' : ''}`}
               aria-pressed={Boolean(planned)}
-              onClick={() => onToggleGroceryRecipe(recipe)}
+              onClick={() => {
+                // Taking it off the list keeps the batches it had on the stepper.
+                if (planned) setDraftBatches(planned.batches);
+                onToggleGroceryRecipe(recipe, draftBatches);
+              }}
             >
               {planned ? 'On grocery list' : 'Add to grocery list'}
             </button>
@@ -220,6 +231,7 @@ export default function RecipeDetail({ book, version, onChanged, groceryPlan, on
         <div className="recipe-detail__body">
           <section className="recipe-detail__ingredients" aria-labelledby="ingredients-heading">
             <h2 id="ingredients-heading">Ingredients</h2>
+            <BatchStepper recipeTitle={recipe.title} value={batchValue} onChange={changeBatches} />
             {batches !== 1 && <p className="recipe-detail__progress">Amounts for {batches}× this recipe.</p>}
             <p className="recipe-detail__progress" aria-live="polite">
               {tickedCount === 0 ? 'Tick things off as you cook.' : `${tickedCount} of ${recipe.ingredients.length} ready`}

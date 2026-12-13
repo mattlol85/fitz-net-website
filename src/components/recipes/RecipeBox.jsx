@@ -73,10 +73,11 @@ function RecipeBoxRoutes({ storageKey }) {
     }
   }, [groceryPlan, storageKey]);
 
-  const toggleGroceryRecipe = (recipe) => setGroceryPlan((plan) => {
+  // `batches` is what the card or recipe page was set to before the recipe was added.
+  const toggleGroceryRecipe = (recipe, batches = '1') => setGroceryPlan((plan) => {
     const next = new Map(plan);
     if (next.has(recipe.id)) next.delete(recipe.id);
-    else next.set(recipe.id, { title: recipe.title, batches: '1' });
+    else next.set(recipe.id, { title: recipe.title, batches: String(batches) });
     return next;
   });
 
@@ -95,12 +96,12 @@ function RecipeBoxRoutes({ storageKey }) {
   return (
     <div className="recipe-box">
       <Routes>
-        <Route index element={<RecipeList bookState={bookState} version={version} groceryPlan={groceryPlan} onToggleGroceryRecipe={toggleGroceryRecipe} />} />
+        <Route index element={<RecipeList bookState={bookState} version={version} groceryPlan={groceryPlan} onToggleGroceryRecipe={toggleGroceryRecipe} onBatchesChange={changeBatches} />} />
         <Route path="grocery-list" element={<GroceryList plan={groceryPlan} version={version} onBatchesChange={changeBatches} onRemove={removeGroceryRecipe} />} />
         <Route path="new" element={<NeedsBook bookState={bookState}>{(book) => <RecipeForm book={book} {...shared} />}</NeedsBook>} />
         <Route path="settings" element={<NeedsBook bookState={bookState}>{(book) => <RecipeSettings book={book} {...shared} />}</NeedsBook>} />
         <Route path=":id" element={<NeedsBook bookState={bookState}>{(book) => (
-          <RecipeDetail book={book} {...shared} groceryPlan={groceryPlan} onToggleGroceryRecipe={toggleGroceryRecipe} onRemoveGroceryRecipe={removeGroceryRecipe} />
+          <RecipeDetail book={book} {...shared} groceryPlan={groceryPlan} onToggleGroceryRecipe={toggleGroceryRecipe} onRemoveGroceryRecipe={removeGroceryRecipe} onBatchesChange={changeBatches} />
         )}</NeedsBook>} />
         <Route path=":id/edit" element={<NeedsBook bookState={bookState}>{(book) => <RecipeForm book={book} {...shared} />}</NeedsBook>} />
         <Route
