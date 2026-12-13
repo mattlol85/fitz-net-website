@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { usePosture } from '../contexts/DevicePostureContext';
 import {
   init,
   disconnect,
@@ -28,8 +29,11 @@ const OWN_TRAIL_KEY         = '__self__'; // reserved key for own cursor in snak
 
 function LiveBoard() {
   const { user, token, isAuthenticated } = useAuth();
+  const { isTabletop } = usePosture();
   const canvasRef     = useRef(null);  // outer div
   const trailCanvasRef = useRef(null); // <canvas> overlay for snake trails
+  const deckTextareaRef = useRef(null);
+  const [deckDraft, setDeckDraft] = useState('');
 
   const [cursors, setCursors]       = useState({});
   const [messages, setMessages]     = useState([]);
@@ -408,6 +412,58 @@ function LiveBoard() {
             maxLength={500}
           />
           <MarkdownToolbar textareaRef={composeRef} />
+        </div>
+      )}
+
+      {/* Tabletop posture bottom-screen composer & presence deck */}
+      {isTabletop && (
+        <div
+          className="liveboard-tabletop-deck"
+          onClick={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.stopPropagation()}
+          onContextMenu={(e) => e.stopPropagation()}
+        >
+          <div className="liveboard-tabletop-deck__meta">
+            <span className="liveboard-tabletop-deck__dot" style={{ background: ownColor }} />
+            <span>
+              {Object.keys(cursors).length + 1} active on board
+            </span>
+          </div>
+          <div className="liveboard-tabletop-deck__row">
+            <textarea
+              ref={deckTextareaRef}
+              className="liveboard-tabletop-deck__input"
+              aria-label="Board message"
+              placeholder="Post a note onto the board above…"
+              rows={2}
+              maxLength={500}
+              value={deckDraft}
+              onChange={(e) => setDeckDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  const text = deckDraft.trim();
+                  if (!text) return;
+                  sendMessage(text, lastCursor.current.xRatio || 0.5, lastCursor.current.yRatio || 0.5);
+                  setDeckDraft('');
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="liveboard-tabletop-deck__send"
+              disabled={!deckDraft.trim()}
+              onClick={() => {
+                const text = deckDraft.trim();
+                if (!text) return;
+                sendMessage(text, lastCursor.current.xRatio || 0.5, lastCursor.current.yRatio || 0.5);
+                setDeckDraft('');
+              }}
+            >
+              Post
+            </button>
+          </div>
+          <MarkdownToolbar textareaRef={deckTextareaRef} />
         </div>
       )}
     </div>

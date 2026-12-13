@@ -21,3 +21,59 @@
     font-size: 3rem;
   }
 }
+
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+/* Book posture: frame the BoxLogo cleanly inside the left screen so it never straddles the hinge */
+@media (horizontal-viewport-segments: 2) {
+  .homepage-container {
+    justify-content: flex-start;
+    padding-left: max(1rem, var(--safe-left));
+    padding-right: calc(var(--duo-seg-1-w) + var(--duo-hinge-w) + 1rem);
+  }
+
+  .homepage-title {
+    margin: 0 auto;
+    font-size: 3rem;
+  }
+}
+
+:root[data-duo-posture='book'] .homepage-container {
+  justify-content: flex-start;
+  padding-left: max(1rem, var(--safe-left));
+  padding-right: calc(var(--duo-seg-1-w) + var(--duo-hinge-w) + 1rem);
+}
+
+:root[data-duo-posture='book'] .homepage-title {
+  margin: 0 auto;
+  font-size: 3rem;
+}
+
+/* Tabletop posture: showcase the animated logo on the top angled screen */
+@media (vertical-viewport-segments: 2) {
+  .homepage-container {
+    align-items: flex-start;
+    padding-top: 1rem;
+    padding-bottom: calc(var(--duo-seg-1-h) + var(--duo-hinge-h));
+  }
+
+  .homepage-title {
+    margin: auto;
+    font-size: 2.75rem;
+  }
+}
+
+:root[data-duo-posture='tabletop'] .homepage-container {
+  align-items: flex-start;
+  padding-top: 1rem;
+  padding-bottom: calc(var(--duo-seg-1-h) + var(--duo-hinge-h));
+}
+
+:root[data-duo-posture='tabletop'] .homepage-title {
+  margin: auto;
+  font-size: 2.75rem;
+}
+
+:root[data-duo-posture='cover'] .homepage-title {
+  font-size: 2.6rem;
+}

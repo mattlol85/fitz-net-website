@@ -106,11 +106,14 @@ export default function AiNodesGraph() {
       if (!container) return;
       const w = container.clientWidth;
       const h = container.clientHeight;
+      if (!w || !h) return;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', handleResize);
+    const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+    resizeObserver?.observe(container);
 
     const unbindPointerEvents = bindPointerEvents(renderer.domElement, camera, nodesRef);
 
@@ -120,6 +123,7 @@ export default function AiNodesGraph() {
     return () => {
       cancelAnimationFrame(animationId);
       window.removeEventListener('resize', handleResize);
+      resizeObserver?.disconnect();
       unbindPointerEvents();
       nodesRef.current.forEach(({ mesh }) => {
         mesh.geometry.dispose();

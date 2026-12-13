@@ -388,3 +388,33 @@
     transform: none !important;
   }
 }
+
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+@media (horizontal-viewport-segments: 2) {
+  .recipe-box {
+    max-width: none;
+    padding: 0;
+  }
+}
+
+:root[data-duo-posture='book'] .recipe-box {
+  max-width: none;
+  padding: 0;
+}
+
+@media (vertical-viewport-segments: 2) {
+  .recipe-box {
+    max-width: none;
+    padding: 0;
+  }
+}
+
+:root[data-duo-posture='tabletop'] .recipe-box {
+  max-width: none;
+  padding: 0;
+}
+
+:root[data-duo-posture='cover'] .recipe-box {
+  padding: 0.75rem 0.75rem 2rem;
+}

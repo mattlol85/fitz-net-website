@@ -242,3 +242,339 @@
     border-radius: var(--rb-radius);
   }
 }
+
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+/* Book posture — True Cookbook Spread:
+   Left screen = Recipe Hero + interactive Ingredients checklist
+   Right screen = Action bar + numbered Method steps (independently scrollable) */
+@media (horizontal-viewport-segments: 2) {
+  .recipe-detail {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
+    overflow: hidden;
+  }
+
+  .recipe-detail__bar {
+    display: grid;
+    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+    gap: 0;
+    margin-bottom: 0;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--rb-line);
+    background: var(--bg-primary);
+    flex: none;
+  }
+
+  .recipe-detail__bar > .recipe-back {
+    grid-column: 1;
+    padding-left: max(1rem, var(--safe-left));
+  }
+
+  .recipe-detail__bar > .recipe-detail__actions {
+    grid-column: 3;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding-right: max(0.5rem, var(--safe-right));
+  }
+
+  .recipe-detail__actions .rb-button {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.78rem;
+    min-height: 34px;
+  }
+
+  .recipe-detail__card {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    display: grid;
+    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+  }
+
+  .recipe-detail__hero {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.75rem 0.85rem 0.75rem max(0.85rem, var(--safe-left));
+    background: var(--rb-surface);
+    border-bottom: 2px dotted var(--rb-line);
+  }
+
+  .recipe-detail__hero .recipe-photo--hero {
+    width: 88px;
+    height: 88px;
+    flex: none;
+    border-radius: 16px;
+  }
+
+  .recipe-detail__heading {
+    align-items: flex-start;
+    text-align: left;
+    gap: 0.35rem;
+  }
+
+  .recipe-detail__badges,
+  .recipe-detail__facts {
+    justify-content: flex-start;
+    gap: 0.3rem;
+  }
+
+  .recipe-box .recipe-detail__title {
+    font-size: 1.4rem;
+  }
+
+  .recipe-detail__body {
+    display: contents;
+  }
+
+  .recipe-detail__ingredients {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 1rem 1rem 1.5rem max(1rem, var(--safe-left));
+    background: var(--rb-soft);
+    border-radius: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    min-height: 0;
+  }
+
+  .recipe-detail__steps {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    padding: 1rem max(1rem, var(--safe-right)) 1.5rem 1rem;
+    background: var(--rb-surface);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    min-height: 0;
+  }
+}
+
+:root[data-duo-posture='book'] .recipe-detail {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
+  overflow: hidden;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__bar {
+  display: grid;
+  grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+  gap: 0;
+  margin-bottom: 0;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--rb-line);
+  background: var(--bg-primary);
+  flex: none;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__bar > .recipe-back {
+  grid-column: 1;
+  padding-left: max(1rem, var(--safe-left));
+}
+
+:root[data-duo-posture='book'] .recipe-detail__bar > .recipe-detail__actions {
+  grid-column: 3;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding-right: max(0.5rem, var(--safe-right));
+}
+
+:root[data-duo-posture='book'] .recipe-detail__actions .rb-button {
+  padding: 0.3rem 0.55rem;
+  font-size: 0.78rem;
+  min-height: 34px;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__card {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  display: grid;
+  grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__hero {
+  grid-column: 1;
+  grid-row: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 0.85rem 0.75rem max(0.85rem, var(--safe-left));
+  background: var(--rb-surface);
+  border-bottom: 2px dotted var(--rb-line);
+}
+
+:root[data-duo-posture='book'] .recipe-detail__hero .recipe-photo--hero {
+  width: 88px;
+  height: 88px;
+  flex: none;
+  border-radius: 16px;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__heading {
+  align-items: flex-start;
+  text-align: left;
+  gap: 0.35rem;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__badges,
+:root[data-duo-posture='book'] .recipe-detail__facts {
+  justify-content: flex-start;
+  gap: 0.3rem;
+}
+
+:root[data-duo-posture='book'] .recipe-box .recipe-detail__title {
+  font-size: 1.4rem;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__body {
+  display: contents;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__ingredients {
+  grid-column: 1;
+  grid-row: 2;
+  padding: 1rem 1rem 1.5rem max(1rem, var(--safe-left));
+  background: var(--rb-soft);
+  border-radius: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  min-height: 0;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__steps {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  padding: 1rem max(1rem, var(--safe-right)) 1.5rem 1rem;
+  background: var(--rb-surface);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  min-height: 0;
+}
+
+/* Tabletop posture — Hands-Free Kitchen Cooking Stand:
+   Top angled screen = Recipe title + Method steps
+   Bottom flat screen = Interactive Ingredients checklist */
+@media (vertical-viewport-segments: 2) {
+  .recipe-detail {
+    height: calc(100dvh - var(--navbar-height));
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .recipe-detail__bar {
+    padding: 0.25rem 1rem;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--rb-line);
+    flex: none;
+  }
+
+  .recipe-detail__card {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    display: grid;
+    grid-template-rows: 1fr var(--duo-hinge-h) var(--duo-seg-1-h);
+    overflow: hidden;
+  }
+
+  .recipe-detail__hero {
+    display: none;
+  }
+
+  .recipe-detail__body {
+    display: contents;
+  }
+
+  .recipe-detail__steps {
+    grid-row: 1;
+    padding: 0.75rem 1rem;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    min-height: 0;
+  }
+
+  .recipe-detail__ingredients {
+    grid-row: 3;
+    padding: 0.75rem 1rem max(0.75rem, var(--safe-bottom));
+    background: var(--rb-soft);
+    border-radius: 0;
+    border-top: 1px solid var(--rb-line);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    min-height: 0;
+  }
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail {
+  height: calc(100dvh - var(--navbar-height));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__bar {
+  padding: 0.25rem 1rem;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--rb-line);
+  flex: none;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__card {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  display: grid;
+  grid-template-rows: 1fr var(--duo-hinge-h) var(--duo-seg-1-h);
+  overflow: hidden;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__hero {
+  display: none;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__body {
+  display: contents;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__steps {
+  grid-row: 1;
+  padding: 0.75rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  min-height: 0;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__ingredients {
+  grid-row: 3;
+  padding: 0.75rem 1rem max(0.75rem, var(--safe-bottom));
+  background: var(--rb-soft);
+  border-radius: 0;
+  border-top: 1px solid var(--rb-line);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  min-height: 0;
+}

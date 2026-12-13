@@ -211,3 +211,19 @@
     grid-column: 2 / -1;
   }
 }
+
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+@media (horizontal-viewport-segments: 2) {
+  .recipe-form {
+    padding: 0.85rem max(1rem, var(--safe-right)) 2rem calc(var(--duo-seg-0-w) + var(--duo-hinge-w) + 1rem);
+  }
+}
+
+:root[data-duo-posture='book'] .recipe-form {
+  padding: 0.85rem max(1rem, var(--safe-right)) 2rem calc(var(--duo-seg-0-w) + var(--duo-hinge-w) + 1rem);
+}
+
+:root[data-duo-posture='tabletop'] .recipe-form {
+  padding: 0.75rem 1rem 2rem;
+}

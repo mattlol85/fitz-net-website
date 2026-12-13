@@ -261,3 +261,149 @@
   box-shadow: 0 6px 16px rgba(33, 150, 243, 0.4);
 }
 
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+.websocket-pane {
+  display: contents;
+}
+
+/* Book posture: LED & output screen on left pane, physical bell button on right pane */
+@media (horizontal-viewport-segments: 2) {
+  .websocket-container {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .websocket-card {
+    max-width: none;
+    width: 100%;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+    align-items: center;
+  }
+
+  .websocket-pane--display {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    grid-column: 1;
+    padding: 1.25rem;
+  }
+
+  .websocket-pane--controls {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    grid-column: 3;
+    padding: 1.25rem;
+  }
+}
+
+:root[data-duo-posture='book'] .websocket-container {
+  padding: 0;
+  align-items: stretch;
+}
+
+:root[data-duo-posture='book'] .websocket-card {
+  max-width: none;
+  width: 100%;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+  align-items: center;
+}
+
+:root[data-duo-posture='book'] .websocket-pane--display {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  grid-column: 1;
+  padding: 1.25rem;
+}
+
+:root[data-duo-posture='book'] .websocket-pane--controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  grid-column: 3;
+  padding: 1.25rem;
+}
+
+/* Tabletop posture: LED + screen on top display, giant tactile button on bottom deck */
+@media (vertical-viewport-segments: 2) {
+  .websocket-container {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .websocket-card {
+    max-width: none;
+    width: 100%;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    display: grid;
+    grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
+  }
+
+  .websocket-pane--display {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    grid-row: 1;
+    padding: 0.75rem 1.25rem;
+    overflow-y: auto;
+  }
+
+  .websocket-pane--controls {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    grid-row: 3;
+    padding: 0.75rem 1.25rem max(0.75rem, var(--safe-bottom));
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+:root[data-duo-posture='tabletop'] .websocket-container {
+  padding: 0;
+  align-items: stretch;
+}
+
+:root[data-duo-posture='tabletop'] .websocket-card {
+  max-width: none;
+  width: 100%;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  display: grid;
+  grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
+}
+
+:root[data-duo-posture='tabletop'] .websocket-pane--display {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  grid-row: 1;
+  padding: 0.75rem 1.25rem;
+  overflow-y: auto;
+}
+
+:root[data-duo-posture='tabletop'] .websocket-pane--controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  grid-row: 3;
+  padding: 0.75rem 1.25rem max(0.75rem, var(--safe-bottom));
+  border-top: 1px solid var(--border-color);
+}
+

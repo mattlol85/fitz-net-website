@@ -307,3 +307,135 @@
   );
 }
 
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+.liveboard-tabletop-deck {
+  display: none;
+}
+
+/* Book posture: keep hint pill inside right segment so it never straddles the vertical hinge */
+@media (horizontal-viewport-segments: 2) {
+  .liveboard-hint {
+    left: calc(var(--duo-seg-0-w) + var(--duo-hinge-w) + (var(--duo-seg-1-w) / 2));
+    max-width: calc(var(--duo-seg-1-w) - 2rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+:root[data-duo-posture='book'] .liveboard-hint {
+  left: calc(var(--duo-seg-0-w) + var(--duo-hinge-w) + (var(--duo-seg-1-w) / 2));
+  max-width: calc(var(--duo-seg-1-w) - 2rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tabletop posture: live canvas on top screen, docked message composer on bottom screen */
+@media (vertical-viewport-segments: 2) {
+  .liveboard-canvas {
+    height: calc(var(--duo-seg-0-h) - var(--navbar-height));
+  }
+
+  .liveboard-hint {
+    bottom: 10px;
+    font-size: 0.68rem;
+    padding: 5px 14px;
+  }
+
+  .liveboard-tabletop-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: calc(var(--duo-seg-0-h) + var(--duo-hinge-h));
+    height: var(--duo-seg-1-h);
+    padding: 0.75rem max(1rem, var(--safe-right)) max(0.75rem, var(--safe-bottom)) max(1rem, var(--safe-left));
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    z-index: 25;
+    cursor: default;
+    user-select: auto;
+    overflow-y: auto;
+  }
+}
+
+:root[data-duo-posture='tabletop'] .liveboard-canvas {
+  height: calc(var(--duo-seg-0-h) - var(--navbar-height));
+}
+
+:root[data-duo-posture='tabletop'] .liveboard-hint {
+  bottom: 10px;
+  font-size: 0.68rem;
+  padding: 5px 14px;
+}
+
+:root[data-duo-posture='tabletop'] .liveboard-tabletop-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--duo-seg-0-h) + var(--duo-hinge-h));
+  height: var(--duo-seg-1-h);
+  padding: 0.75rem max(1rem, var(--safe-right)) max(0.75rem, var(--safe-bottom)) max(1rem, var(--safe-left));
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  z-index: 25;
+  cursor: default;
+  user-select: auto;
+  overflow-y: auto;
+}
+
+.liveboard-tabletop-deck__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.liveboard-tabletop-deck__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.liveboard-tabletop-deck__row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.liveboard-tabletop-deck__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font: inherit;
+  resize: none;
+}
+
+.liveboard-tabletop-deck__send {
+  padding: 0 1.25rem;
+  min-height: var(--tap-target, 44px);
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.liveboard-tabletop-deck__send:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+

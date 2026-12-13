@@ -1,0 +1,130 @@
+/* Dev-only iPhone Duo posture simulator HUD & visual hinge guide. */
+
+.duo-sim-hinge {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(0, 119, 182, 0.14),
+    rgba(0, 119, 182, 0.14) 6px,
+    rgba(0, 119, 182, 0.04) 6px,
+    rgba(0, 119, 182, 0.04) 12px
+  );
+  border: 1px dashed rgba(0, 119, 182, 0.45);
+}
+
+:root[data-site='lori'] .duo-sim-hinge {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(230, 0, 126, 0.14),
+    rgba(230, 0, 126, 0.14) 6px,
+    rgba(230, 0, 126, 0.04) 6px,
+    rgba(230, 0, 126, 0.04) 12px
+  );
+  border-color: rgba(230, 0, 126, 0.45);
+}
+
+.duo-sim-hinge--vertical {
+  top: 0;
+  bottom: 0;
+  left: var(--duo-seg-0-w, 50%);
+  width: var(--duo-hinge-w, 28px);
+}
+
+.duo-sim-hinge--horizontal {
+  left: 0;
+  right: 0;
+  top: var(--duo-seg-0-h, 50%);
+  height: var(--duo-hinge-h, 28px);
+}
+
+.duo-sim-hinge__label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent, #0077b6);
+  background: var(--bg-primary, #fff);
+  padding: 2px 5px;
+  border-radius: 4px;
+  opacity: 0.85;
+}
+
+.duo-sim-hinge--vertical .duo-sim-hinge__label {
+  writing-mode: vertical-rl;
+}
+
+.duo-sim-bar {
+  position: fixed;
+  right: max(12px, var(--safe-right, 0px));
+  bottom: max(12px, var(--safe-bottom, 0px));
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-bg, #ffffff) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.15));
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  color: var(--text-primary, #222);
+}
+
+.duo-sim-bar__badge {
+  font-weight: 700;
+  padding: 0 4px;
+  color: var(--accent, #0077b6);
+  white-space: nowrap;
+}
+
+.duo-sim-bar__buttons {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.duo-sim-bar__btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary, #222);
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.duo-sim-bar__btn:hover {
+  background: var(--bg-secondary, #f0f0f0);
+}
+
+.duo-sim-bar__btn--active {
+  background: var(--accent, #0077b6);
+  color: var(--accent-contrast, #ffffff);
+}
+
+.duo-sim-bar__close {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary, #666);
+  font-size: 16px;
+  line-height: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duo-sim-bar__close:hover {
+  background: var(--bg-secondary, #f0f0f0);
+  color: var(--text-primary, #222);
+}

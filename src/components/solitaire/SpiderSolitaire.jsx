@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { usePosture } from '../../contexts/DevicePostureContext';
 import {
   COLUMNS, DIFFICULTIES, availableMoves, bestMoveFor, canMove, canPickUp, cardName, deal, dealRow,
   dealsLeft, hasEmptyColumn, isValidState, moveCards, runStart, undoTo,
@@ -72,16 +73,51 @@ const prefersReducedMotion = () => typeof window !== 'undefined'
   && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Card size, fan offsets and pile positions for a felt of `w` x `h` CSS px. */
-export function computeLayout(w, h, game) {
+export function computeLayout(w, h, game, duoLayout = null) {
   const gap = Math.max(3, Math.min(12, Math.round(w * 0.009)));
-  let cardW = Math.floor((w - 2 * gap - (COLUMNS - 1) * gap) / COLUMNS);
-  cardW = Math.min(cardW, 96, Math.floor(h * 0.2 * (71 / 96)));
-  cardW = Math.max(cardW, 26);
+  const isBookSplit = Boolean(duoLayout?.isBook && duoLayout.segments?.length >= 2);
+  let cardW;
+  let totalW;
+  let left;
+  let colX;
+  let hingeLeft = null;
+  let hingeRight = null;
+
+  if (isBookSplit) {
+    const [seg0, seg1] = duoLayout.segments;
+    const rawHingeW = duoLayout.hinge?.width ?? 28;
+    const totalSegW = seg0.width + rawHingeW + seg1.width;
+    const scale = totalSegW > 0 ? w / totalSegW : 1;
+    const leftPaneW = Math.floor(seg0.width * scale);
+    const hingePaneW = Math.ceil(rawHingeW * scale);
+    const rightPaneW = Math.max(0, w - leftPaneW - hingePaneW);
+    const halfCols = COLUMNS / 2;
+    const minPaneW = Math.min(leftPaneW, rightPaneW);
+
+    cardW = Math.floor((minPaneW - 2 * gap - (halfCols - 1) * gap) / halfCols);
+    cardW = Math.min(cardW, 96, Math.floor(h * 0.2 * (71 / 96)));
+    cardW = Math.max(cardW, 26);
+
+    const halfTotalW = halfCols * cardW + (halfCols - 1) * gap;
+    const leftStart = Math.max(gap, Math.floor((leftPaneW - halfTotalW) / 2));
+    const rightStart = leftPaneW + hingePaneW + Math.max(gap, Math.floor((rightPaneW - halfTotalW) / 2));
+
+    left = leftStart;
+    totalW = rightStart + halfTotalW - leftStart;
+    hingeLeft = leftPaneW;
+    hingeRight = leftPaneW + hingePaneW;
+    colX = (i) => (i < halfCols ? leftStart + i * (cardW + gap) : rightStart + (i - halfCols) * (cardW + gap));
+  } else {
+    cardW = Math.floor((w - 2 * gap - (COLUMNS - 1) * gap) / COLUMNS);
+    cardW = Math.min(cardW, 96, Math.floor(h * 0.2 * (71 / 96)));
+    cardW = Math.max(cardW, 26);
+    totalW = COLUMNS * cardW + (COLUMNS - 1) * gap;
+    left = Math.max(gap, Math.floor((w - totalW) / 2));
+    colX = (i) => left + i * (cardW + gap);
+  }
+
   const cardH = Math.round((cardW * 96) / 71);
   const compact = cardW < 58;
-  const totalW = COLUMNS * cardW + (COLUMNS - 1) * gap;
-  const left = Math.max(gap, Math.floor((w - totalW) / 2));
-  const colX = (i) => left + i * (cardW + gap);
   const topY = gap;
   const downOff = Math.round(cardH * (compact ? 0.12 : 0.09));
   const upMax = Math.round(cardH * (compact ? 0.34 : 0.24));
@@ -123,6 +159,8 @@ export function computeLayout(w, h, game) {
     stockFan: Math.round(cardW * 0.22),
     left,
     totalW,
+    hingeLeft,
+    hingeRight,
   };
 }
 
@@ -368,9 +406,13 @@ function SpiderSolitaire() {
   const stopFireworksRef = useRef(null);
   const countedRef = useRef(null);
 
+  const posture = usePosture();
   const measured = useElementSize(feltRef);
   const size = measured && measured.w > 0 && measured.h > 0 ? measured : FALLBACK_SIZE;
-  const layout = useMemo(() => computeLayout(size.w, size.h, game), [size.w, size.h, game]);
+  const layout = useMemo(
+    () => computeLayout(size.w, size.h, game, posture),
+    [size.w, size.h, game, posture]
+  );
   const variant = layout.compact ? 'compact' : 'classic';
 
   // ----- state changes --------------------------------------------------------------------------
@@ -743,11 +785,16 @@ function SpiderSolitaire() {
     highlight = <div className="sol-target" style={{ left: r.x, top: r.y, width: r.w, height: r.h }} />;
   }
 
-  // The score box sits between the finished runs and the stock.
+  // The score box sits between the finished runs and the stock — or inside the left segment in Book mode
+  // so it never straddles the vertical hinge.
   const leftEdge = colX(0) + Math.max(0, game.completed.length - 1) * doneFan + cardW + gap;
-  const rightEdge = colX(COLUMNS - 1) - Math.max(0, deals - 1) * stockFan - gap;
-  const boxW = Math.max(70, Math.min(cardW * 2.4, rightEdge - leftEdge));
-  const centred = layout.left + layout.totalW / 2 - boxW / 2;
+  const rightEdge = layout.hingeLeft !== null
+    ? layout.hingeLeft - gap
+    : colX(COLUMNS - 1) - Math.max(0, deals - 1) * stockFan - gap;
+  const boxW = Math.max(70, Math.min(cardW * 2.4, Math.max(70, rightEdge - leftEdge)));
+  const centred = layout.hingeLeft !== null
+    ? rightEdge - boxW
+    : layout.left + layout.totalW / 2 - boxW / 2;
   const boxLeft = Math.max(leftEdge, Math.min(centred, rightEdge - boxW));
 
   const noHistory = !history.length || game.won;
@@ -845,6 +892,44 @@ function SpiderSolitaire() {
             aria-label={celebrating ? 'You won! Tap to skip.' : undefined}
           />
         </div>
+
+        {posture.isTabletop && (
+          <div className="sol-tabletop-deck" role="region" aria-label="Spider Solitaire controls">
+            <div className="sol-tabletop-deck__stats">
+              <div className="sol-tabletop-stat">
+                <span className="sol-tabletop-stat__label">Score</span>
+                <strong className="sol-tabletop-stat__val">{game.score}</strong>
+              </div>
+              <div className="sol-tabletop-stat">
+                <span className="sol-tabletop-stat__label">Moves</span>
+                <strong className="sol-tabletop-stat__val">{game.moves}</strong>
+              </div>
+              <div className="sol-tabletop-stat">
+                <span className="sol-tabletop-stat__label">Completed</span>
+                <strong className="sol-tabletop-stat__val">{game.completed.length} / 8</strong>
+              </div>
+            </div>
+            <div className="sol-tabletop-deck__actions">
+              <button
+                type="button"
+                className="sol-deck-btn sol-deck-btn--primary"
+                onClick={tryDeal}
+                disabled={!game.stock.length || game.won}
+              >
+                Deal Row ({deals})
+              </button>
+              <button type="button" className="sol-deck-btn" onClick={undo} disabled={noHistory}>
+                Undo
+              </button>
+              <button type="button" className="sol-deck-btn" onClick={showHint} disabled={game.won}>
+                Hint
+              </button>
+              <button type="button" className="sol-deck-btn" onClick={() => newGame()}>
+                New Game
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {dialog === 'difficulty' && (

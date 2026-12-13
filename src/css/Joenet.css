@@ -298,3 +298,127 @@
     flex: 1 1 100%;
   }
 }
+
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+.joenet-pane {
+  min-width: 0;
+}
+
+/* Book posture: Joenet title & section nav on left screen, active panel on right screen */
+@media (horizontal-viewport-segments: 2) {
+  .joenet-container {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+    height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
+    overflow: hidden;
+  }
+
+  .joenet-pane--nav {
+    grid-column: 1;
+    padding: 1rem 0.85rem 1rem max(1rem, var(--safe-left));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+  }
+
+  .joenet-pane--nav .joenet-tabs {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .joenet-pane--content {
+    grid-column: 3;
+    padding: 1rem max(1rem, var(--safe-right)) 1rem 0.85rem;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+}
+
+:root[data-duo-posture='book'] .joenet-container {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+  height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
+  overflow: hidden;
+}
+
+:root[data-duo-posture='book'] .joenet-pane--nav {
+  grid-column: 1;
+  padding: 1rem 0.85rem 1rem max(1rem, var(--safe-left));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-color);
+}
+
+:root[data-duo-posture='book'] .joenet-pane--nav .joenet-tabs {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+:root[data-duo-posture='book'] .joenet-pane--content {
+  grid-column: 3;
+  padding: 1rem max(1rem, var(--safe-right)) 1rem 0.85rem;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+/* Tabletop posture: active content on top screen, section tabs & header on bottom screen */
+@media (vertical-viewport-segments: 2) {
+  .joenet-container {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
+    height: calc(100dvh - var(--navbar-height));
+    overflow: hidden;
+  }
+
+  .joenet-pane--content {
+    grid-row: 1;
+    padding: 0.75rem 1rem;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .joenet-pane--nav {
+    grid-row: 3;
+    padding: 0.75rem 1rem max(0.75rem, var(--safe-bottom));
+    overflow-y: auto;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+  }
+}
+
+:root[data-duo-posture='tabletop'] .joenet-container {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
+  height: calc(100dvh - var(--navbar-height));
+  overflow: hidden;
+}
+
+:root[data-duo-posture='tabletop'] .joenet-pane--content {
+  grid-row: 1;
+  padding: 0.75rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-duo-posture='tabletop'] .joenet-pane--nav {
+  grid-row: 3;
+  padding: 0.75rem 1rem max(0.75rem, var(--safe-bottom));
+  overflow-y: auto;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+}

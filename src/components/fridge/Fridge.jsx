@@ -144,65 +144,68 @@ export default function Fridge() {
 
   return (
     <div className="recipe-box fridge">
-      <header className="fridge__header">
-        <h1>Pantry</h1>
-        {list.items && list.items.length > 0 && (
-          <p className="fridge__summary" role="status">
-            {list.items.length} {list.items.length === 1 ? 'item' : 'items'}
-            {counts.expired > 0 && <span className="fridge__pill fridge__pill--expired">{counts.expired} expired</span>}
-            {counts.soon > 0 && <span className="fridge__pill fridge__pill--soon">{counts.soon} expiring soon</span>}
-          </p>
-        )}
-      </header>
+      <div className="fridge__controls-pane">
+        <header className="fridge__header">
+          <h1>Pantry</h1>
+          {list.items && list.items.length > 0 && (
+            <p className="fridge__summary" role="status">
+              {list.items.length} {list.items.length === 1 ? 'item' : 'items'}
+              {counts.expired > 0 && <span className="fridge__pill fridge__pill--expired">{counts.expired} expired</span>}
+              {counts.soon > 0 && <span className="fridge__pill fridge__pill--soon">{counts.soon} expiring soon</span>}
+            </p>
+          )}
+        </header>
 
-      <form className="fridge__add" onSubmit={onAdd} aria-label="Add to the pantry">
-        <label className="fridge__field fridge__field--name">
-          <span>Item</span>
-          <input
-            ref={nameRef}
-            value={draft.name}
-            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-            maxLength={80}
-            placeholder="Milk"
-            required
-          />
-        </label>
-        <label className="fridge__field">
-          <span>Quantity</span>
-          <input
-            value={draft.quantity}
-            onChange={(e) => setDraft({ ...draft, quantity: e.target.value })}
-            maxLength={40}
-            placeholder="1 carton"
-          />
-        </label>
-        <label className="fridge__field">
-          <span>Expires</span>
-          <input
-            type="date"
-            value={draft.expiresOn}
-            onChange={(e) => setDraft({ ...draft, expiresOn: e.target.value })}
-            required
-          />
-        </label>
-        <button type="submit" className="rb-button rb-button--primary fridge__add-button" disabled={adding.busy}>
-          {adding.busy ? 'Adding…' : 'Add'}
-        </button>
-        {adding.error && (
-          <p className="form-error" role="alert">
-            {adding.error}
-          </p>
-        )}
-      </form>
-
-      {list.error && (
-        <div className="rb-notice" role="alert">
-          <p>{list.error}</p>
-          <button type="button" className="rb-button" onClick={() => load()}>
-            Try again
+        <form className="fridge__add" onSubmit={onAdd} aria-label="Add to the pantry">
+          <label className="fridge__field fridge__field--name">
+            <span>Item</span>
+            <input
+              ref={nameRef}
+              value={draft.name}
+              onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+              maxLength={80}
+              placeholder="Milk"
+              required
+            />
+          </label>
+          <label className="fridge__field">
+            <span>Quantity</span>
+            <input
+              value={draft.quantity}
+              onChange={(e) => setDraft({ ...draft, quantity: e.target.value })}
+              maxLength={40}
+              placeholder="1 carton"
+            />
+          </label>
+          <label className="fridge__field">
+            <span>Expires</span>
+            <input
+              type="date"
+              value={draft.expiresOn}
+              onChange={(e) => setDraft({ ...draft, expiresOn: e.target.value })}
+              required
+            />
+          </label>
+          <button type="submit" className="rb-button rb-button--primary fridge__add-button" disabled={adding.busy}>
+            {adding.busy ? 'Adding…' : 'Add'}
           </button>
-        </div>
-      )}
+          {adding.error && (
+            <p className="form-error" role="alert">
+              {adding.error}
+            </p>
+          )}
+        </form>
+      </div>
+
+      <div className="fridge__list-pane">
+        {list.error && (
+          <div className="rb-notice" role="alert">
+            <p>{list.error}</p>
+            <button type="button" className="rb-button" onClick={() => load()}>
+              Try again
+            </button>
+          </div>
+        )}
 
       {list.loading && !list.items && (
         <p className="rb-loading" role="status">
@@ -335,6 +338,7 @@ export default function Fridge() {
           </table>
         </form>
       )}
+      </div>
 
       {deleting && (
         <ConfirmDialog

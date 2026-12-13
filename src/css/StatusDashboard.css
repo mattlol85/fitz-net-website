@@ -217,3 +217,144 @@
   }
 }
 
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+.status-dashboard__primary,
+.status-dashboard__secondary {
+  min-width: 0;
+}
+
+/* Book posture: Architecture 3D graph on left screen, Enrollment + AI Nodes on right screen */
+@media (horizontal-viewport-segments: 2) {
+  .status-dashboard {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+    height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
+    overflow: hidden;
+  }
+
+  .status-dashboard__primary {
+    grid-column: 1;
+    padding: 0.75rem 0.75rem 1rem max(0.75rem, var(--safe-left));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .status-dashboard__secondary {
+    grid-column: 3;
+    padding: 0.75rem max(0.75rem, var(--safe-right)) 1rem 0.75rem;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .status-dashboard h1 {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+}
+
+:root[data-duo-posture='book'] .status-dashboard {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+  height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
+  overflow: hidden;
+}
+
+:root[data-duo-posture='book'] .status-dashboard__primary {
+  grid-column: 1;
+  padding: 0.75rem 0.75rem 1rem max(0.75rem, var(--safe-left));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-duo-posture='book'] .status-dashboard__secondary {
+  grid-column: 3;
+  padding: 0.75rem max(0.75rem, var(--safe-right)) 1rem 0.75rem;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-duo-posture='book'] .status-dashboard h1 {
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Tabletop posture: 3D Architecture stage on top screen, Enrollment + AI Nodes on bottom screen */
+@media (vertical-viewport-segments: 2) {
+  .status-dashboard {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
+    height: calc(100dvh - var(--navbar-height));
+    overflow: hidden;
+  }
+
+  .status-dashboard__primary {
+    grid-row: 1;
+    padding: 0.5rem 1rem;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .status-dashboard__secondary {
+    grid-row: 3;
+    padding: 0.5rem 1rem max(0.75rem, var(--safe-bottom));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .status-dashboard h1 {
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+  }
+}
+
+:root[data-duo-posture='tabletop'] .status-dashboard {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
+  height: calc(100dvh - var(--navbar-height));
+  overflow: hidden;
+}
+
+:root[data-duo-posture='tabletop'] .status-dashboard__primary {
+  grid-row: 1;
+  padding: 0.5rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-duo-posture='tabletop'] .status-dashboard__secondary {
+  grid-row: 3;
+  padding: 0.5rem 1rem max(0.75rem, var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  border-top: 1px solid var(--border-color);
+}
+
+:root[data-duo-posture='tabletop'] .status-dashboard h1 {
+  font-size: 1.3rem;
+  margin-bottom: 0.5rem;
+}
+
+:root[data-duo-posture='cover'] .status-dashboard {
+  margin: 0.5rem auto;
+  padding: 0.75rem;
+}
+
+:root[data-duo-posture='cover'] .status-dashboard h1 {
+  font-size: 1.6rem;
+  margin-bottom: 1rem;
+}
+

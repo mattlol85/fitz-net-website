@@ -175,4 +175,23 @@ describe('computeLayout', () => {
     expect(layout.compact).toBe(false);
     expect(layout.cardW).toBeGreaterThanOrEqual(80);
   });
+
+  it('should split columns 5+5 across the vertical hinge in iPhone Duo Book posture', () => {
+    const duoLayout = {
+      isBook: true,
+      segments: [
+        { left: 0, top: 0, width: 431, height: 626, right: 431, bottom: 626 },
+        { left: 459, top: 0, width: 431, height: 626, right: 890, bottom: 626 },
+      ],
+      hinge: { x: 431, y: 0, width: 28, height: 626 },
+    };
+    const layout = computeLayout(890, 560, deal({ seed: 1 }), duoLayout);
+    // Columns 0..4 strictly inside left segment (<= 431)
+    expect(layout.colX(4) + layout.cardW).toBeLessThanOrEqual(431);
+    // Columns 5..9 strictly inside right segment (>= 459) and within 890
+    expect(layout.colX(5)).toBeGreaterThanOrEqual(459);
+    expect(layout.colX(9) + layout.cardW).toBeLessThanOrEqual(890);
+    expect(layout.hingeLeft).toBe(431);
+    expect(layout.hingeRight).toBe(459);
+  });
 });

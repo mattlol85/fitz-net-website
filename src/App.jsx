@@ -1,8 +1,10 @@
 import './css/App.css';
 import React, { useState, useEffect, Suspense, lazy } from 'react';
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { JoenetKeyProvider } from './contexts/JoenetKeyContext';
+import { DevicePostureProvider } from './contexts/DevicePostureContext';
+import DuoDevSimulator from './components/DuoDevSimulator.jsx';
 import Homepage from './components/Homepage.jsx';
 import NoPage from './components/NoPage.jsx';
 import Navbar from './components/Navbar.jsx';
@@ -34,6 +36,95 @@ const SpiderSolitaire = lazy(() => import('./components/solitaire/SpiderSolitair
 // Marine Park's Unity web build, framed with the player's username as their in-game name.
 const MarinePark = lazy(() => import('./components/MarinePark.jsx'));
 
+const IMMERSIVE_PREFIXES = ['/ai', '/liveboard', '/spider', '/marine-park'];
+
+function AppShell({ site, theme, toggleTheme }) {
+  const { pathname } = useLocation();
+  const isImmersive = IMMERSIVE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+
+  return (
+    <div className="app" data-app-surface={isImmersive ? 'immersive' : 'standard'}>
+      <Navbar theme={theme} toggleTheme={toggleTheme} />
+      <main className="app-main">
+        {site.id === 'lori' ? (
+          <SiteGate site={site}>
+            <Suspense fallback={null}>
+              <Routes>
+                <Route index element={<Homepage />} />
+                <Route path="/home" element={<Homepage />} />
+                <Route path="/recipes/*" element={<RecipeBox />} />
+                <Route path="/pantry" element={<Fridge />} />
+                {/* The page was first called Fridge; keep old links and bookmarks working. */}
+                <Route path="/fridge" element={<Navigate to="/pantry" replace />} />
+                <Route path="/spider" element={<SpiderSolitaire />} />
+                {/* Signing in happens in the gate's dialog, so /login just lands on home. */}
+                <Route path="/login" element={<Navigate to="/" replace />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/profile" element={<EditProfile />} />
+                <Route path="*" element={<NoPage />} />
+              </Routes>
+            </Suspense>
+          </SiteGate>
+        ) : (
+          <Suspense fallback={null}>
+            <Routes>
+              <Route path="/home" element={<Homepage />} />
+              <Route index element={<Homepage />} />
+              <Route path="/status" element={<StatusDashboard />} />
+              <Route path="/websocket" element={<WebSocketButton />} />
+              <Route path="/liveboard" element={<LiveBoard />} />
+              <Route
+                path="/ai"
+                element={
+                  <RequirePermission permission="AI_USER">
+                    <AiChat />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <RequirePermission permission="ADMIN">
+                    <AdminUsers />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/joenet"
+                element={
+                  <RequirePermission permission="JOENET_USER">
+                    <Joenet />
+                  </RequirePermission>
+                }
+              >
+                <Route index element={<JoenetComingSoon />} />
+                <Route path="admin" element={<JoenetAdminPanel />} />
+              </Route>
+              <Route
+                path="/marine-park"
+                element={
+                  <RequirePermission permission="MARINE_PARK_GAME">
+                    <MarinePark />
+                  </RequirePermission>
+                }
+              />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/profile" element={<EditProfile />} />
+              <Route path="*" element={<NoPage />} />
+            </Routes>
+          </Suspense>
+        )}
+      </main>
+      <Footer />
+      <Outlet />
+      {import.meta.env.DEV && <DuoDevSimulator />}
+    </div>
+  );
+}
+
 function App() {
   useVisualViewport();
   const site = getSite();
@@ -61,88 +152,15 @@ function App() {
   };
 
   return (
-    <div className="app">
+    <DevicePostureProvider>
       <AuthProvider>
         <JoenetKeyProvider>
           <BrowserRouter>
-            <Navbar theme={theme} toggleTheme={toggleTheme} />
-            <main className="app-main">
-              {site.id === 'lori' ? (
-                <SiteGate site={site}>
-                  <Suspense fallback={null}>
-                    <Routes>
-                      <Route index element={<Homepage />} />
-                      <Route path="/home" element={<Homepage />} />
-                      <Route path="/recipes/*" element={<RecipeBox />} />
-                      <Route path="/pantry" element={<Fridge />} />
-                      {/* The page was first called Fridge; keep old links and bookmarks working. */}
-                      <Route path="/fridge" element={<Navigate to="/pantry" replace />} />
-                      <Route path="/spider" element={<SpiderSolitaire />} />
-                      {/* Signing in happens in the gate's dialog, so /login just lands on home. */}
-                      <Route path="/login" element={<Navigate to="/" replace />} />
-                      <Route path="/register" element={<Register />} />
-                      <Route path="/profile" element={<EditProfile />} />
-                      <Route path="*" element={<NoPage />} />
-                    </Routes>
-                  </Suspense>
-                </SiteGate>
-              ) : (
-                <Suspense fallback={null}>
-                  <Routes>
-                    <Route path="/home" element={<Homepage />} />
-                    <Route index element={<Homepage />} />
-                    <Route path="/status" element={<StatusDashboard />} />
-                    <Route path="/websocket" element={<WebSocketButton />} />
-                    <Route path="/liveboard" element={<LiveBoard />} />
-                    <Route
-                      path="/ai"
-                      element={
-                        <RequirePermission permission="AI_USER">
-                          <AiChat />
-                        </RequirePermission>
-                      }
-                    />
-                    <Route
-                      path="/admin"
-                      element={
-                        <RequirePermission permission="ADMIN">
-                          <AdminUsers />
-                        </RequirePermission>
-                      }
-                    />
-                    <Route
-                      path="/joenet"
-                      element={
-                        <RequirePermission permission="JOENET_USER">
-                          <Joenet />
-                        </RequirePermission>
-                      }
-                    >
-                      <Route index element={<JoenetComingSoon />} />
-                      <Route path="admin" element={<JoenetAdminPanel />} />
-                    </Route>
-                    <Route
-                      path="/marine-park"
-                      element={
-                        <RequirePermission permission="MARINE_PARK_GAME">
-                          <MarinePark />
-                        </RequirePermission>
-                      }
-                    />
-                    <Route path="/login" element={<Login />} />
-                    <Route path="/register" element={<Register />} />
-                    <Route path="/profile" element={<EditProfile />} />
-                    <Route path="*" element={<NoPage />} />
-                  </Routes>
-                </Suspense>
-              )}
-            </main>
-            <Footer />
-            <Outlet />
+            <AppShell site={site} theme={theme} toggleTheme={toggleTheme} />
           </BrowserRouter>
         </JoenetKeyProvider>
       </AuthProvider>
-    </div>
+    </DevicePostureProvider>
   );
 }
 

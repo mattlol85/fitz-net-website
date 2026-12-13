@@ -1,6 +1,7 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { usePosture } from '../../contexts/DevicePostureContext';
 import useAiChat from '../../hooks/useAiChat';
 import usePresets from '../../hooks/usePresets';
 import useTurnAnnouncement from '../../hooks/useTurnAnnouncement';
@@ -39,10 +40,18 @@ function readSidebarPreference() {
  */
 export default function AiChatPage() {
   const { token, hasPermission } = useAuth();
+  const { isBook, isTabletop } = usePosture();
   const [searchParams, setSearchParams] = useSearchParams();
   const conversationId = searchParams.get('c');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(readSidebarPreference);
+
+  // In iPhone Duo Book posture the left physical screen is dedicated to conversations;
+  // in Tabletop posture keep the drawer closed by default so top=messages and bottom=composer.
+  useEffect(() => {
+    if (isBook) setSidebarOpen(true);
+    else if (isTabletop) setSidebarOpen(false);
+  }, [isBook, isTabletop]);
 
   const setConversationId = useCallback(
     (id, { replace = false } = {}) => setSearchParams(id ? { c: id } : {}, { replace }),
@@ -74,7 +83,7 @@ export default function AiChatPage() {
   };
 
   const closeDrawer = () => {
-    if (!isDesktop()) setSidebarOpen(false);
+    if (!isDesktop() && !isBook) setSidebarOpen(false);
   };
 
   const handleSelect = (id) => {
@@ -148,8 +157,9 @@ export default function AiChatPage() {
 
       <section className="ai-chat__main" aria-label="Chat">
         <div className="ai-chat__column">
-          {/* A div, not <header>: App.css styles the bare header and nav elements for the site chrome. */}
-          <div className="ai-chat__header">
+          <div className="ai-chat__stage">
+            {/* A div, not <header>: App.css styles the bare header and nav elements for the site chrome. */}
+            <div className="ai-chat__header">
             <button
               type="button"
               className="ai-chat__icon-button"
@@ -225,6 +235,7 @@ export default function AiChatPage() {
                 onRefreshModels={models.refresh}
               />
             )}
+          </div>
           </div>
 
           <div className="ai-chat__dock">
