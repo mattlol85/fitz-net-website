@@ -1,0 +1,32 @@
+name: Sync Marine Park
+on:
+  schedule:
+    - cron: '8,23,38,53 * * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['🚀 Deploy fitz-net-website to Proxmox (Docker)']
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marine-park-production
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: [self-hosted, proxmox]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Install latest stable WebGL release
+        env:
+          MARINE_PARK_TOKEN: ${{ secrets.MARINE_PARK_TOKEN }}
+        run: python3 scripts/sync_marine_park.py

@@ -53,6 +53,21 @@ Then edit `.env` with your configuration (see Environment Variables section belo
 
 ## 🐳 Docker Deployment
 
+### Marine Park releases
+
+Publish a stable `vX.Y.Z` release in `mattlol85/Marine-Park` with the matching
+`MarinePark-X.Y.Z-web.zip`. **Sync Marine Park** checks every 15 minutes and
+after website deployments. Run it manually from Actions for an immediate refresh.
+GitHub can delay scheduled jobs. Reopen the game to load an update.
+
+The Proxmox runner uses Python 3, Docker and the existing read-only
+`MARINE_PARK_TOKEN`. It verifies the GitHub SHA-256 digest and Unity files before
+switching the entry page in the running container. The previous build stays
+available for downloads already in progress. The image still includes the
+`marine-park.version` fallback. Recreating the container restores that build
+until the next sync. To roll back, pause the sync workflow and redeploy the
+known-good website image. Resume sync after publishing a corrected release.
+
 ### Quick Start with Docker
 
 Run the website in a Docker container:
