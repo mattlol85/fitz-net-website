@@ -224,7 +224,7 @@
   min-width: 0;
 }
 
-/* Book posture: Architecture 3D graph on left screen, Enrollment + AI Nodes on right screen */
+/* Book posture: verdict + impact map on the left screen, enrollment + AI fleet on the right */
 @media (horizontal-viewport-segments: 2) {
   .status-dashboard {
     max-width: none;
@@ -285,7 +285,7 @@
   margin-bottom: 0.75rem;
 }
 
-/* Tabletop posture: 3D Architecture stage on top screen, Enrollment + AI Nodes on bottom screen */
+/* Tabletop posture: verdict + impact map on the top screen, enrollment + AI fleet on the bottom */
 @media (vertical-viewport-segments: 2) {
   .status-dashboard {
     max-width: none;
@@ -358,3 +358,25 @@
   margin-bottom: 1rem;
 }
 
+
+/* Health colours for the impact map, verdict and fleet. Status colours stay
+   green/amber/red on both sites so an outage never reads as decoration. */
+.status-dashboard {
+  --health-up: #059669;
+  --health-degraded: #d97706;
+  --health-down: #dc2626;
+  --health-impacted: #ea580c;
+  --health-unknown: #94a3b8;
+  --health-unmonitored: #a8a29e;
+  --health-external: #a78bfa;
+}
+
+[data-theme='dark'] .status-dashboard {
+  --health-up: #34d399;
+  --health-degraded: #fbbf24;
+  --health-down: #f87171;
+  --health-impacted: #fb923c;
+  --health-unknown: #94a3b8;
+  --health-unmonitored: #78716c;
+  --health-external: #a78bfa;
+}

@@ -13,7 +13,6 @@
     "recharts": "^3.11.3",
     "rehype-highlight": "^7.0.2",
     "remark-gfm": "^4.0.1",
-    "three": "^0.187.0",
     "web-vitals": "^6.2.3"
   },
   "devDependencies": {

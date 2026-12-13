@@ -1,0 +1,317 @@
+.ai-fleet {
+  container-type: inline-size;
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+}
+
+.ai-fleet h2 {
+  margin: 0 0 0.9rem;
+  font-size: 1.25rem;
+}
+
+.ai-fleet__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.ai-fleet__error {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--health-down, #dc2626) 12%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--health-down, #dc2626) 40%, var(--border-color));
+}
+
+.ai-fleet__empty,
+.ai-fleet__muted {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.ai-fleet__empty {
+  padding: 1.25rem;
+  border: 1px dashed var(--border-color);
+  border-radius: 10px;
+  text-align: center;
+}
+
+/* ---- summary ---- */
+.ai-fleet__summary {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) minmax(12rem, 1fr) minmax(12rem, 1.3fr);
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.ai-fleet__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  min-width: 0;
+}
+
+.ai-fleet__stat-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-fleet__stat-value small {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ai-fleet__stat-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.ai-fleet__capacity {
+  display: block;
+  height: 8px;
+  margin-top: 0.35rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text-secondary) 22%, transparent);
+  overflow: hidden;
+}
+
+.ai-fleet__capacity span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--health-up, #059669);
+  transition: width 0.6s ease;
+}
+
+.ai-fleet__model-status {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+}
+
+.ai-fleet__model-status li {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.ai-fleet__model-status .is-servable {
+  background: color-mix(in srgb, var(--health-up, #059669) 16%, transparent);
+  color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--health-up, #059669) 45%, transparent);
+}
+
+.ai-fleet__model-status .is-unavailable {
+  color: var(--text-secondary);
+  border: 1px dashed var(--border-color);
+  text-decoration: line-through;
+}
+
+/* ---- worker cards ---- */
+.ai-fleet__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+
+.ai-fleet__card {
+  --c: var(--health-up, #059669);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--border-color);
+  border-top: 4px solid var(--c);
+  border-radius: 12px;
+  background: var(--card-bg);
+  box-shadow: 0 2px 10px -6px var(--shadow-color);
+}
+
+.ai-fleet__card.is-busy {
+  --c: var(--health-degraded, #d97706);
+}
+
+.ai-fleet__card.is-offline {
+  --c: var(--health-down, #dc2626);
+  background: var(--bg-secondary);
+}
+
+.ai-fleet__card.is-offline .ai-fleet__vram,
+.ai-fleet__card.is-offline .ai-fleet__models {
+  opacity: 0.55;
+}
+
+.ai-fleet__card.is-late {
+  --c: var(--health-degraded, #d97706);
+}
+
+.ai-fleet__card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ai-fleet__ring {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.ai-fleet__ring-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text-secondary) 22%, transparent);
+  stroke-width: 3.5;
+}
+
+.ai-fleet__ring-fill {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+
+.ai-fleet__card-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ai-fleet__name {
+  font-weight: 700;
+  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-fleet__state {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ai-fleet__state i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.ai-fleet__os {
+  font-weight: 400;
+}
+
+.ai-fleet__beat {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.ai-fleet__late {
+  color: var(--health-degraded, #d97706);
+  font-weight: 600;
+}
+
+.ai-fleet__vram-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.ai-fleet__vram-label span:last-child {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bar width is the card's VRAM relative to the biggest card, so cards compare at a glance */
+.ai-fleet__vram-bar {
+  height: 10px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--text-secondary) 12%, transparent);
+  overflow: hidden;
+}
+
+.ai-fleet__vram-cap {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--c) 45%, transparent);
+}
+
+.ai-fleet__vram-used {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: var(--c);
+}
+
+.ai-fleet__models {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+}
+
+.ai-fleet__models li {
+  padding: 0.12rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+}
+
+.ai-fleet__models li.is-shared {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border-color));
+}
+
+@container (max-width: 560px) {
+  .ai-fleet__summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ai-fleet__stat--models {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-fleet__ring-fill,
+  .ai-fleet__capacity span {
+    transition: none;
+  }
+}

@@ -1,20 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import StatusDashboard from './StatusDashboard';
 import packageJson from '../../package.json';
 
-// AiNodesGraph and ArchitectureGraph each have their own fetch/WebGL
-// lifecycle covered by their own test files; stub them here so they don't
-// consume this file's mocked global.fetch responses. ArchitectureGraph's
-// stub renders the apiStatuses prop as JSON so this file can still assert
-// StatusDashboard's fetch/polling behavior fed it the right data.
-vi.mock('./AiNodesGraph', () => ({
-  default: () => <div data-testid="ai-nodes-graph-stub" />,
+// The impact map, verdict and fleet have their own test files; stub them here
+// so this file can focus on StatusDashboard's fetch/polling behaviour. The
+// ImpactMap stub renders the apiStatuses prop as JSON so assertions can check
+// what the dashboard fed it. The fleet hook is stubbed so it doesn't consume
+// this file's mocked global.fetch responses.
+vi.mock('./status/AiFleet', () => ({
+  default: () => <div data-testid="ai-fleet-stub" />,
 }));
-vi.mock('./ArchitectureGraph', () => ({
-  default: ({ apiStatuses }) => (
-    <div data-testid="architecture-graph-stub">{JSON.stringify(apiStatuses)}</div>
-  ),
+vi.mock('./status/ImpactMap', () => ({
+  default: ({ apiStatuses }) => <div data-testid="impact-map-stub">{JSON.stringify(apiStatuses)}</div>,
+}));
+vi.mock('../hooks/useAiFleet', () => ({
+  useAiFleet: () => ({ nodes: [], error: null, loaded: true }),
 }));
 
 // EnrollmentTokenPanel needs an AuthProvider (via useAuth()) that this file's
@@ -53,7 +55,7 @@ describe('StatusDashboard', () => {
     render(<StatusDashboard />);
 
     await waitFor(() => {
-      expect(screen.getByText(/API Status Dashboard/i)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Fitz-Net Status' })).toBeInTheDocument();
     });
   });
 
@@ -97,14 +99,14 @@ describe('StatusDashboard', () => {
     render(<StatusDashboard />);
 
     await waitFor(() => {
-      // fitz-net-api's fetched health/build info should reach ArchitectureGraph as a prop
-      expect(screen.getByTestId('architecture-graph-stub')).toHaveTextContent('"name":"fitz-net-api"');
-      expect(screen.getByTestId('architecture-graph-stub')).toHaveTextContent('"online":true');
+      // fitz-net-api's fetched health/build info should reach the impact map as a prop
+      expect(screen.getByTestId('impact-map-stub')).toHaveTextContent('"name":"fitz-net-api"');
+      expect(screen.getByTestId('impact-map-stub')).toHaveTextContent('"online":true');
     });
 
     await waitFor(() => {
       // Check for the website version from embedded actuator (dynamically from package.json)
-      expect(screen.getByTestId('architecture-graph-stub')).toHaveTextContent(packageJson.version);
+      expect(screen.getByTestId('impact-map-stub')).toHaveTextContent(packageJson.version);
     });
   });
 
@@ -114,7 +116,7 @@ describe('StatusDashboard', () => {
     render(<StatusDashboard />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('architecture-graph-stub')).toHaveTextContent('"online":false');
+      expect(screen.getByTestId('impact-map-stub')).toHaveTextContent('"online":false');
     });
   });
 });
@@ -152,8 +154,8 @@ describe('StatusDashboard endpoint handling', () => {
 
     render(<StatusDashboard />);
 
-    await waitFor(() => expect(screen.getByTestId('architecture-graph-stub').textContent).toContain('"health":null'));
-    expect(screen.getByTestId('architecture-graph-stub').textContent).toContain('"info":{"build":{"version":"1.0.0"}}');
+    await waitFor(() => expect(screen.getByTestId('impact-map-stub').textContent).toContain('"health":null'));
+    expect(screen.getByTestId('impact-map-stub').textContent).toContain('"info":{"build":{"version":"1.0.0"}}');
   });
 
   it('should record a service as having no info when its info endpoint errors', async () => {
@@ -165,7 +167,53 @@ describe('StatusDashboard endpoint handling', () => {
 
     render(<StatusDashboard />);
 
-    await waitFor(() => expect(screen.getByTestId('architecture-graph-stub').textContent).toContain('"info":null'));
+    await waitFor(() => expect(screen.getByTestId('impact-map-stub').textContent).toContain('"info":null'));
+  });
+});
+
+describe('StatusDashboard verdict', () => {
+  beforeEach(() => {
+    fetch.mockReset();
+  });
+
+  it('should report every system operational when all checks pass', async () => {
+    fetch.mockImplementation(async (url) => ({
+      ok: true,
+      json: async () =>
+        url.endsWith('/info') ? { build: { version: '1.0.0' } } : { status: 'UP', components: { mongo: { status: 'UP' } } },
+    }));
+
+    render(<StatusDashboard />);
+
+    expect(await screen.findByRole('heading', { name: 'All systems operational' })).toBeInTheDocument();
+  });
+
+  it('should name what is down and what it takes with it', async () => {
+    fetch.mockImplementation(async (url) => {
+      if (url.includes('gamerbell')) throw new Error('connection refused');
+      return {
+        ok: true,
+        json: async () =>
+          url.endsWith('/info') ? { build: { version: '1.0.0' } } : { status: 'UP', components: { mongo: { status: 'UP' } } },
+      };
+    });
+
+    render(<StatusDashboard />);
+
+    expect(await screen.findByRole('heading', { name: 'GamerBell is down' })).toBeInTheDocument();
+    expect(screen.getByText('(the live bell button)')).toBeInTheDocument();
+  });
+
+  it('should check again when Check now is pressed', async () => {
+    const user = userEvent.setup();
+    fetch.mockImplementation(async () => ({ ok: true, json: async () => ({ status: 'UP' }) }));
+
+    render(<StatusDashboard />);
+    const button = await screen.findByRole('button', { name: 'Check now' });
+    const before = fetch.mock.calls.length;
+    await user.click(button);
+
+    await waitFor(() => expect(fetch.mock.calls.length).toBeGreaterThan(before));
   });
 });
 
@@ -180,8 +228,8 @@ describe('StatusDashboard unexpected failures', () => {
     vi.doMock('../constants', () => ({
       API_CONFIGS: { map: () => { throw new Error('config exploded'); } },
     }));
-    vi.doMock('./AiNodesGraph', () => ({ default: () => null }));
-    vi.doMock('./ArchitectureGraph', () => ({ default: () => null }));
+    vi.doMock('./status/AiFleet', () => ({ default: () => null }));
+    vi.doMock('./status/ImpactMap', () => ({ default: () => null }));
     vi.doMock('./EnrollmentTokenPanel', () => ({ default: () => null }));
     const { default: Dashboard } = await import('./StatusDashboard');
 
