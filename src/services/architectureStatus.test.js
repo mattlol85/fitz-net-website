@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { deriveNodeStatus, probeGamerBellOta, resolveInferredStatuses } from './architectureStatus';
+import { deriveNodeStatus, fleetStatus, probeGamerBellOta, resolveInferredStatuses } from './architectureStatus';
 import {
   NODE_STATUS,
   ARCHITECTURE_NODES,
@@ -7,6 +7,7 @@ import {
   ALL_NODES,
   ALL_EDGES,
   VM_NODES,
+  VISITORS,
 } from '../constants/architecture';
 
 describe('deriveNodeStatus', () => {
@@ -126,7 +127,7 @@ describe('architecture topology', () => {
   });
 
   it('every edge points at a node that actually exists', () => {
-    const ids = new Set(ALL_NODES.map((n) => n.id));
+    const ids = new Set([...ALL_NODES, VISITORS].map((n) => n.id));
     ALL_EDGES.forEach((edge) => {
       expect(ids.has(edge.from)).toBe(true);
       expect(ids.has(edge.to)).toBe(true);
@@ -229,5 +230,35 @@ describe('architecture status edge cases', () => {
 
     expect(status).toBe(NODE_STATUS.INFERRED_ONLINE);
     expect(fetch.mock.calls[0][0]).toBe('https://gamerbell.example.com/api/firmware/latest');
+  });
+});
+
+describe('fleetStatus', () => {
+  it('should report UNKNOWN until the roster has loaded', () => {
+    expect(fleetStatus({ nodes: [], error: null, loaded: false })).toBe(NODE_STATUS.UNKNOWN);
+  });
+
+  it('should report UNKNOWN when the roster request fails', () => {
+    expect(fleetStatus({ nodes: [{ status: 'ONLINE' }], error: 'boom', loaded: true })).toBe(NODE_STATUS.UNKNOWN);
+  });
+
+  it('should report UNMONITORED when no workers are registered', () => {
+    expect(fleetStatus({ nodes: [], error: null, loaded: true })).toBe(NODE_STATUS.UNMONITORED);
+  });
+
+  it('should report ONLINE while any worker is online or busy', () => {
+    expect(fleetStatus({ nodes: [{ status: 'OFFLINE' }, { status: 'BUSY' }], error: null, loaded: true })).toBe(
+      NODE_STATUS.ONLINE
+    );
+  });
+
+  it('should report OFFLINE when every registered worker is offline', () => {
+    expect(fleetStatus({ nodes: [{ status: 'OFFLINE' }], error: null, loaded: true })).toBe(NODE_STATUS.OFFLINE);
+  });
+
+  it('should read the resolved fleet status for the AI nodes component', () => {
+    const node = ARCHITECTURE_NODES.find((n) => n.id === 'ai-nodes');
+    expect(deriveNodeStatus(node, [], { 'ai-nodes': NODE_STATUS.OFFLINE })).toBe(NODE_STATUS.OFFLINE);
+    expect(deriveNodeStatus(node, [], {})).toBe(NODE_STATUS.UNKNOWN);
   });
 });

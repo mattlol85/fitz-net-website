@@ -1,0 +1,218 @@
+.status-verdict {
+  --c: var(--health-up, #10b981);
+  position: relative;
+  margin-bottom: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, var(--border-color));
+  border-left: 6px solid var(--c);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c) 9%, var(--card-bg));
+  box-shadow: 0 6px 20px -12px var(--shadow-color);
+}
+
+.status-verdict--degraded {
+  --c: var(--health-degraded, #f59e0b);
+}
+
+.status-verdict--outage {
+  --c: var(--health-down, #ef4444);
+}
+
+.status-verdict--checking {
+  --c: var(--health-unknown, #94a3b8);
+}
+
+.status-verdict__main {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.status-verdict__icon {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+}
+
+.status-verdict__icon svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+/* An outage keeps a slow ring rippling out of the icon */
+.status-verdict--outage .status-verdict__icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  animation: status-verdict-ripple 2s ease-out infinite;
+}
+
+@keyframes status-verdict-ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+.status-verdict__text {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.status-verdict__text h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.status-verdict__counts {
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.status-verdict__freshness {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.status-verdict__freshness button {
+  background: var(--card-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.status-verdict__freshness button:hover:not(:disabled) {
+  border-color: var(--c);
+}
+
+.status-verdict__freshness button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.status-verdict__progress {
+  grid-column: 1 / -1;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--border-color);
+  overflow: hidden;
+}
+
+.status-verdict__progress span {
+  display: block;
+  height: 100%;
+  background: var(--c);
+  transform-origin: left;
+  transition: transform 1s linear;
+}
+
+.status-verdict__issues {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0.85rem 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--c) 30%, var(--border-color));
+  display: grid;
+  gap: 0.5rem;
+}
+
+.status-verdict__issue {
+  --c: var(--health-down, #ef4444);
+  position: relative;
+  padding-left: 1.1rem;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.status-verdict__issue.is-degraded {
+  --c: var(--health-degraded, #f59e0b);
+}
+
+.status-verdict__issue::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.status-verdict__issue button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.status-verdict__issue-name {
+  font-weight: 700 !important;
+}
+
+.status-verdict__issue-state {
+  font-weight: 600;
+  color: var(--c);
+}
+
+.status-verdict__issue-affects {
+  color: var(--text-secondary);
+}
+
+.status-verdict__issue-affects button {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.status-verdict__issue em {
+  font-size: 0.88em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-verdict--outage .status-verdict__icon::after {
+    animation: none;
+  }
+
+  .status-verdict__progress span {
+    transition: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .status-verdict__text h2 {
+    font-size: 1.3rem;
+  }
+
+  .status-verdict__freshness {
+    width: 100%;
+    grid-template-columns: 1fr auto;
+  }
+}

@@ -1,98 +1,145 @@
-import React, {useEffect, useState} from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../css/StatusDashboard.css';
-import {API_CONFIGS} from '../constants';
-import {getActuatorHealth, getActuatorInfo} from '../services/actuatorService';
-import AiNodesGraph from './AiNodesGraph';
-import ArchitectureGraph from './ArchitectureGraph';
+import { API_CONFIGS } from '../constants';
+import { ALL_NODES } from '../constants/architecture';
+import { getActuatorHealth, getActuatorInfo } from '../services/actuatorService';
+import { deriveNodeStatus, fleetStatus, resolveInferredStatuses } from '../services/architectureStatus';
+import { computeImpact, computeVerdict } from '../services/impactModel';
+import { useAiFleet } from '../hooks/useAiFleet';
+import StatusVerdict from './status/StatusVerdict';
+import ImpactMap from './status/ImpactMap';
+import AiFleet from './status/AiFleet';
 import EnrollmentTokenPanel from './EnrollmentTokenPanel';
+
+export const STATUS_POLL_MS = 30000;
+/** How many past checks each service keeps for its strip (this page visit only). */
+export const HISTORY_LENGTH = 20;
+
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+async function checkApi(api) {
+  try {
+    if (api.local) {
+      // The website reports on itself; there is no network hop to time
+      return {
+        name: api.name,
+        url: api.url,
+        online: true,
+        info: await getActuatorInfo(),
+        health: await getActuatorHealth(),
+        latencyMs: null,
+        error: null,
+      };
+    }
+
+    // Use proxy paths for development, full URLs for production
+    const proxyPath = api.name === 'fitz-net-api' ? '/actuator-fitz' : '/actuator-gamerbell';
+    const infoUrl = import.meta.env.PROD ? `${api.url}/actuator/info` : `${proxyPath}/info`;
+    const healthUrl = import.meta.env.PROD ? `${api.url}/actuator/health` : `${proxyPath}/health`;
+
+    const infoResponse = await fetch(infoUrl, { headers: { Accept: 'application/json' } });
+    const info = infoResponse.ok ? await infoResponse.json() : null;
+
+    const started = now();
+    const healthResponse = await fetch(healthUrl, { headers: { Accept: 'application/json' } });
+    const latencyMs = now() - started;
+    const health = healthResponse.ok ? await healthResponse.json() : null;
+
+    return { name: api.name, url: api.url, online: true, info, health, latencyMs, error: null };
+  } catch (err) {
+    return { name: api.name, url: api.url, online: false, info: null, health: null, latencyMs: null, error: err.message };
+  }
+}
 
 export default function StatusDashboard() {
   const [apiStatuses, setApiStatuses] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [history, setHistory] = useState({});
+  const [checkedAt, setCheckedAt] = useState(null);
+  const [refreshing, setRefreshing] = useState(true);
   const [error, setError] = useState(null);
+  const [inferredStatuses, setInferredStatuses] = useState({});
+  const [selectedId, setSelectedId] = useState(null);
+  const fleet = useAiFleet();
+  const mapRef = useRef(null);
+  const timerRef = useRef(null);
 
-  useEffect(() => {
-    const fetchApiStatus = async () => {
-      try {
-        // List of APIs to check
-        const statuses = await Promise.all(
-          API_CONFIGS.map(async (api) => {
-            try {
-              let info;
-              let health;
-
-              // Handle local frontend app with simple actuator
-              if (api.local) {
-                info = await getActuatorInfo();
-                health = await getActuatorHealth();
-              } else {
-                // Use proxy paths for development, full URLs for production
-                const proxyPath = api.name === 'fitz-net-api' ? '/actuator-fitz' : '/actuator-gamerbell';
-                const infoUrl = import.meta.env.PROD ? `${api.url}/actuator/info` : `${proxyPath}/info`;
-                const healthUrl = import.meta.env.PROD ? `${api.url}/actuator/health` : `${proxyPath}/health`;
-
-                // Fetch info
-                const infoResponse = await fetch(infoUrl, {
-                  headers: { 'Accept': 'application/json' },
-                });
-                info = infoResponse.ok ? await infoResponse.json() : null;
-
-                // Fetch health
-                const healthResponse = await fetch(healthUrl, {
-                  headers: { 'Accept': 'application/json' },
-                });
-                health = healthResponse.ok ? await healthResponse.json() : null;
-              }
-
-              return {
-                name: api.name,
-                url: api.url,
-                online: true,
-                info: info,
-                health: health,
-                error: null,
-              };
-            } catch (err) {
-              return {
-                name: api.name,
-                url: api.url,
-                online: false,
-                info: null,
-                health: null,
-                error: err.message,
-              };
-            }
-          })
-        );
-
-        setApiStatuses(statuses);
-        setError(null);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchApiStatus();
-    // Refresh every 30 seconds
-    const interval = setInterval(fetchApiStatus, 30000);
-    return () => clearInterval(interval);
+  const runCheck = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const statuses = await Promise.all(API_CONFIGS.map(checkApi));
+      const at = Date.now();
+      setApiStatuses(statuses);
+      setHistory((prev) => {
+        const next = { ...prev };
+        statuses.forEach((s) => {
+          const entry = {
+            at,
+            online: s.online,
+            healthy: s.online && s.health?.status?.toUpperCase() === 'UP',
+            latencyMs: s.latencyMs,
+          };
+          next[s.name] = [...(prev[s.name] ?? []), entry].slice(-HISTORY_LENGTH);
+        });
+        return next;
+      });
+      setCheckedAt(at);
+      setError(null);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setRefreshing(false);
+    }
   }, []);
 
-  if (loading) {
-    return (
-      <div className="status-dashboard">
-        <h1>API Status Dashboard</h1>
-        <div className="loading">Loading API statuses...</div>
-      </div>
-    );
-  }
+  // Poll; a manual "check now" restarts the countdown
+  const scheduleChecks = useCallback(() => {
+    clearInterval(timerRef.current);
+    timerRef.current = setInterval(runCheck, STATUS_POLL_MS);
+  }, [runCheck]);
+
+  useEffect(() => {
+    runCheck();
+    scheduleChecks();
+    return () => clearInterval(timerRef.current);
+  }, [runCheck, scheduleChecks]);
+
+  const checkNow = () => {
+    runCheck();
+    scheduleChecks();
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    resolveInferredStatuses(ALL_NODES, apiStatuses)
+      .then((result) => {
+        if (!cancelled) setInferredStatuses(result);
+      })
+      // An inferred status that can't be resolved just stays unknown
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [apiStatuses]);
+
+  const checking = checkedAt === null;
+  const statuses = useMemo(() => {
+    const resolved = { ...inferredStatuses, 'ai-nodes': fleetStatus(fleet) };
+    return Object.fromEntries(ALL_NODES.map((node) => [node.id, deriveNodeStatus(node, apiStatuses, resolved)]));
+  }, [apiStatuses, inferredStatuses, fleet]);
+  const impact = useMemo(() => computeImpact(statuses, { checking }), [statuses, checking]);
+  const verdict = useMemo(() => computeVerdict(impact, { checking }), [impact, checking]);
+
+  const focusNode = (id) => {
+    setSelectedId(id);
+    mapRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  };
+
+  const jumpToFleet = () => document.getElementById('ai-worker-nodes')?.scrollIntoView({ behavior: 'smooth' });
 
   return (
     <div className="status-dashboard">
       <div className="status-dashboard__primary">
-        <h1>API Status Dashboard</h1>
+        <h1>Fitz-Net Status</h1>
 
         {error && (
           <div className="error-banner">
@@ -100,17 +147,37 @@ export default function StatusDashboard() {
           </div>
         )}
 
-        <ArchitectureGraph apiStatuses={apiStatuses} />
+        <StatusVerdict
+          verdict={verdict}
+          roots={impact.roots}
+          onSelect={focusNode}
+          checkedAt={checkedAt}
+          intervalMs={STATUS_POLL_MS}
+          onRefresh={checkNow}
+          refreshing={refreshing}
+        />
+
+        <div ref={mapRef}>
+          <ImpactMap
+            statuses={statuses}
+            impact={impact}
+            apiStatuses={apiStatuses}
+            history={history}
+            fleet={fleet}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onJumpToFleet={jumpToFleet}
+          />
+        </div>
       </div>
 
       <div className="status-dashboard__secondary">
         <EnrollmentTokenPanel />
 
         <div id="ai-worker-nodes">
-          <AiNodesGraph />
+          <AiFleet nodes={fleet.nodes} error={fleet.error} loaded={fleet.loaded} />
         </div>
       </div>
     </div>
   );
 }
-

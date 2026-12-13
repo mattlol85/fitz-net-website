@@ -1,5 +1,5 @@
 /**
- * Pure(ish) status-derivation logic for the architecture graph. Given the
+ * Pure(ish) status-derivation logic for the Status page's impact map. Given the
  * `apiStatuses` array StatusDashboard already fetches (name/online/health/info
  * per configured API), work out a NODE_STATUS for every ARCHITECTURE_NODES
  * entry — including the three that have no dedicated health endpoint today.
@@ -73,6 +73,9 @@ export function deriveNodeStatus(node, apiStatuses, inferredStatuses = {}) {
       return nestedHealthStatus(apiStatuses, statusSource);
     case 'inferred':
       return inferredStatuses[node.id] ?? NODE_STATUS.INFERRED_UNKNOWN;
+    case 'fleet':
+      // Resolved by the caller from the AI worker roster (see fleetStatus)
+      return inferredStatuses[node.id] ?? NODE_STATUS.UNKNOWN;
     case 'external':
       return NODE_STATUS.EXTERNAL;
     case 'unmonitored':
@@ -101,4 +104,17 @@ export async function resolveInferredStatuses(nodes, apiStatuses) {
     })
   );
   return Object.fromEntries(entries);
+}
+
+const LIVE_WORKER = ['ONLINE', 'BUSY'];
+
+/**
+ * Status of the AI worker fleet as one component: healthy while any worker is
+ * online (a home PC being switched off is normal), offline when workers are
+ * registered but none is up, unknown until the roster loads or when it fails.
+ */
+export function fleetStatus({ nodes, error, loaded }) {
+  if (error || !loaded) return NODE_STATUS.UNKNOWN;
+  if (!nodes?.length) return NODE_STATUS.UNMONITORED;
+  return nodes.some((n) => LIVE_WORKER.includes(n.status)) ? NODE_STATUS.ONLINE : NODE_STATUS.OFFLINE;
 }
