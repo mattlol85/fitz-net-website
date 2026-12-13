@@ -17,6 +17,25 @@ import { deriveNodeStatus, resolveInferredStatuses } from '../services/architect
 import { createRendererOrNull } from '../utils/webgl';
 import { useThreeHoverRaycast } from '../hooks/useThreeHoverRaycast';
 import { watchThemeChange } from '../utils/themeColors';
+import {
+  STAGE_COLOR,
+  addDust,
+  addGridFloor,
+  createBloomComposer,
+  createIntro,
+  createLabelRenderer,
+  disposeObject3D,
+  hexToCss,
+  makeHalo,
+  makeHaloTexture,
+  makeLabel,
+  observeVisibility,
+  prefersReducedMotion,
+  removeLabelElements,
+  setLabelStatus,
+  startsVisible,
+  updateDust,
+} from '../utils/cinematicStage';
 import '../css/ArchitectureGraph.css';
 
 /** Shared material palette — deliberately mid-tone so nothing vanishes on a dark page. */
@@ -62,7 +81,7 @@ const LABEL_OFFSET_Y = {
   [NODE_TYPES.RASPBERRY_PI]: -0.85,
   [NODE_TYPES.VM]: -0.55,
   // containers sit on the VM deck, so their label goes above them instead
-  [NODE_TYPES.CONTAINER]: 0.8,
+  [NODE_TYPES.CONTAINER]: 0.62,
 };
 
 const DOT_OFFSET_Y = {
@@ -79,6 +98,39 @@ const DOT_OFFSET_Y = {
   [NODE_TYPES.VM]: 0.35,
   [NODE_TYPES.CONTAINER]: 0.5,
 };
+
+/** Label accent stripe per icon type (third-party nodes carry their own `accent`). */
+const TYPE_ACCENT = {
+  [NODE_TYPES.FRONTEND]: C.react,
+  [NODE_TYPES.API_SERVER]: C.spring,
+  [NODE_TYPES.BELL_RELAY]: C.gold,
+  [NODE_TYPES.FIRMWARE]: C.cyan,
+  [NODE_TYPES.BOT]: C.blurple,
+  [NODE_TYPES.DATABASE]: C.mongo,
+  [NODE_TYPES.AI_NODES]: C.cyan,
+  [NODE_TYPES.PROXMOX_HOST]: C.proxmox,
+  [NODE_TYPES.RASPBERRY_PI]: 0xc51a4a,
+  [NODE_TYPES.VM]: C.cyan,
+  [NODE_TYPES.CONTAINER]: C.docker,
+};
+
+/**
+ * How a status dot's halo behaves. Problems breathe fast and wide so they
+ * jump out of the scene; unmonitored and third-party nodes stay quiet.
+ */
+const ALARM_STATUSES = [NODE_STATUS.OFFLINE, NODE_STATUS.DEGRADED];
+const QUIET_STATUSES = [
+  NODE_STATUS.UNKNOWN,
+  NODE_STATUS.INFERRED_UNKNOWN,
+  NODE_STATUS.UNMONITORED,
+  NODE_STATUS.EXTERNAL,
+];
+
+function haloStyle(status) {
+  if (ALARM_STATUSES.includes(status)) return { pulseRate: 4.2, baseScale: 1.6, amplitude: 0.3, opacity: 0.95 };
+  if (QUIET_STATUSES.includes(status)) return { pulseRate: 0.9, baseScale: 0.75, amplitude: 0.06, opacity: 0.3 };
+  return { pulseRate: 1.4, baseScale: 1.0, amplitude: 0.12, opacity: 0.7 };
+}
 
 const STRUCTURAL_TYPES = [
   NODE_TYPES.PROXMOX_HOST,
@@ -359,11 +411,11 @@ function buildRaspberryPi() {
 
   // USB + Ethernet stack down the right edge
   [0.24, -0.16].forEach((z) => {
-    const usb = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.19, 0.34), std(0x9ca3af, { metalness: 0.75 }));
+    const usb = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.19, 0.34), std(0x8b95a3, { metalness: 0.45, roughness: 0.6 }));
     usb.position.set(0.66, 0.13, z);
     g.add(usb);
   });
-  const eth = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.21, 0.34), std(0x6b7280, { metalness: 0.75 }));
+  const eth = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.21, 0.34), std(0x6b7280, { metalness: 0.45, roughness: 0.6 }));
   eth.position.set(0.66, 0.14, -0.42);
   g.add(eth);
 
@@ -454,46 +506,6 @@ function buildNodeIcon(node) {
 }
 
 // ---------------------------------------------------------------------------
-// Text labels (canvas sprites — always face the camera, readable in both themes)
-// ---------------------------------------------------------------------------
-
-function makeLabelSprite(text, accent = '#94a3b8', { small = false } = {}) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 128;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-
-  ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(6, 26, 500, 76, 26);
-  else ctx.rect(6, 26, 500, 76);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 46px system-ui, -apple-system, Segoe UI, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, 256, 65, 470);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false })
-  );
-  sprite.scale.set(small ? 1.25 : 2.5, small ? 0.31 : 0.62, 1);
-  sprite.renderOrder = 10;
-  return sprite;
-}
-
-function hexToCss(hex) {
-  return `#${hex.toString(16).padStart(6, '0')}`;
-}
-
-// ---------------------------------------------------------------------------
 
 function findApiStatus(apiStatuses, configName) {
   return apiStatuses?.find((api) => api.name === configName) || null;
@@ -569,9 +581,15 @@ export default function ArchitectureGraph({ apiStatuses }) {
     const height = container.clientHeight;
 
     const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(STAGE_COLOR, 24, 48);
     const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 200);
-    camera.position.set(0, 0, 17);
-    camera.lookAt(0, 0, 0);
+    const reducedMotion = prefersReducedMotion();
+    const intro = createIntro(camera, {
+      from: new THREE.Vector3(0, 6, 31),
+      to: new THREE.Vector3(0, 0, 17),
+      duration: 1.8,
+      reducedMotion,
+    });
 
     const renderer = createRendererOrNull({ antialias: true, alpha: true });
     if (!renderer) {
@@ -582,8 +600,17 @@ export default function ArchitectureGraph({ apiStatuses }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.15));
-    const key = new THREE.DirectionalLight(0xffffff, 1.5);
+    const composer = createBloomComposer(renderer, scene, camera, { width, height, threshold: 0.72 });
+    const labelRenderer = createLabelRenderer(container, width, height);
+    // Tier captions live in their own scene, drawn behind the canvas, so icons cover them
+    const backdropScene = new THREE.Scene();
+    const backdropPivot = new THREE.Group();
+    backdropScene.add(backdropPivot);
+    const backdropLabels = createLabelRenderer(container, width, height, { backdrop: true });
+    const haloTexture = makeHaloTexture();
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+    const key = new THREE.DirectionalLight(0xffffff, 1.6);
     key.position.set(5, 8, 10);
     scene.add(key);
     const fill = new THREE.DirectionalLight(0x93c5fd, 0.6);
@@ -592,6 +619,13 @@ export default function ArchitectureGraph({ apiStatuses }) {
     const rim = new THREE.DirectionalLight(0xffffff, 0.45);
     rim.position.set(0, -6, -8);
     scene.add(rim);
+    // Coloured rims catch the icon edges for a lit-stage look
+    const rimCyan = new THREE.DirectionalLight(0x22d3ee, 1.1);
+    rimCyan.position.set(-12, 5, -4);
+    scene.add(rimCyan);
+    const rimViolet = new THREE.DirectionalLight(0xa78bfa, 0.9);
+    rimViolet.position.set(12, 3, -4);
+    scene.add(rimViolet);
 
     const pivot = new THREE.Group();
     pivotRef.current = pivot;
@@ -599,6 +633,9 @@ export default function ArchitectureGraph({ apiStatuses }) {
 
     const offset = new THREE.Vector3(-LAYOUT_CENTER[0], -LAYOUT_CENTER[1], -LAYOUT_CENTER[2]);
     const worldPos = (p) => new THREE.Vector3(p[0], p[1], p[2]).add(offset);
+
+    addGridFloor(pivot, { y: TIER_Y.HOST + offset.y - 0.9, size: 48, divisions: 48 });
+    const dust = addDust(pivot, { count: 360, spread: [34, 16, 18], texture: haloTexture, size: 0.09 });
 
     // Faint tier guides so the storeys read as storeys
     TIERS.forEach((tier) => {
@@ -608,14 +645,13 @@ export default function ArchitectureGraph({ apiStatuses }) {
         new THREE.Vector3(11 + offset.x, y, -2.6),
       ]);
       pivot.add(
-        new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.22 }))
+        new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.18 }))
       );
-      const tierLabel = makeLabelSprite(tier.label, '#475569');
-      if (tierLabel) {
-        tierLabel.scale.set(2.3, 0.58, 1);
-        tierLabel.position.set(-10.1 + offset.x, y, -2.6);
-        pivot.add(tierLabel);
-      }
+      // Left-anchored caption sitting on the start of its guide line
+      const tierLabel = makeLabel({ title: tier.label, variant: 'tier', showDot: false });
+      tierLabel.center.set(0, 1.25);
+      tierLabel.position.set(-8.6 + offset.x, y, -2.6);
+      backdropPivot.add(tierLabel);
     });
 
     nodesRef.current = ALL_NODES.map((node, i) => {
@@ -635,18 +671,32 @@ export default function ArchitectureGraph({ apiStatuses }) {
       group.userData.structural = STRUCTURAL_TYPES.includes(node.type);
       group.visible = isNodeVisible(node, expandedIds);
 
-      const label = makeLabelSprite(node.label, hexToCss(node.accent ?? 0x475569), {
-        small: node.type === NODE_TYPES.CONTAINER,
+      const label = makeLabel({
+        title: node.label,
+        accent: hexToCss(node.accent ?? TYPE_ACCENT[node.type] ?? 0x38bdf8),
+        variant: node.type === NODE_TYPES.CONTAINER ? 'small' : '',
       });
-      if (label) {
-        label.position.y = LABEL_OFFSET_Y[node.type] ?? -1.0;
-        group.add(label);
+      label.position.y = LABEL_OFFSET_Y[node.type] ?? -1.0;
+      // Containers sit shoulder to shoulder; alternate their labels between two rows
+      if (node.isContainer) {
+        const slot = ALL_NODES.filter((n) => n.vmId === node.vmId).indexOf(node);
+        label.position.y += (slot % 2) * 0.4;
       }
+      group.add(label);
 
-      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), glow(0x6b7280, 0.9));
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), glow(0x6b7280, 1.4));
       dot.position.y = DOT_OFFSET_Y[node.type] ?? 0.9;
       group.add(dot);
       group.userData.dot = dot;
+
+      // Status halo: a breathing glow around the dot, faster and wider on problems
+      const halo = makeHalo(haloTexture, 0x6b7280, 1, 0.7);
+      if (halo) {
+        halo.position.copy(dot.position);
+        Object.assign(halo.userData, haloStyle(NODE_STATUS.UNKNOWN));
+        group.add(halo);
+      }
+      group.userData.halo = halo;
 
       pivot.add(group);
       return { group, node, label };
@@ -668,41 +718,63 @@ export default function ArchitectureGraph({ apiStatuses }) {
         mid.add(new THREE.Vector3(-dir.y, dir.x, 0).multiplyScalar(edge.curve));
         curve = new THREE.QuadraticBezierCurve3(from, mid, to);
       }
-      const points = curve ? curve.getPoints(28) : [from, to];
-      const geometry = new THREE.BufferGeometry().setFromPoints(points);
-
-      const material = kind.dashed
-        ? new THREE.LineDashedMaterial({
-            color: kind.color,
-            transparent: true,
-            opacity: 0.7,
-            dashSize: 0.18,
-            gapSize: 0.14,
-          })
-        : new THREE.LineBasicMaterial({ color: kind.color, transparent: true, opacity: 0.8 });
-
-      const line = new THREE.Line(geometry, material);
-      if (kind.dashed) line.computeLineDistances();
-      line.visible = isNodeVisible(nodeById[edge.from], expandedIds) && isNodeVisible(nodeById[edge.to], expandedIds);
-      pivot.add(line);
-
-      // Liveness pulse — only on real protocol links, not structural ones
-      let pulse = null;
-      if (!kind.dashed) {
-        pulse = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), glow(kind.color, 1.4));
-        pulse.visible = false;
-        pivot.add(pulse);
-      }
       // Host-tier machines slide up/down as the infra layer opens, so any link
       // touching one has to track its endpoints instead of baking them in.
       const dynamic =
         !curve &&
         [edge.from, edge.to].some((id) => HOST_TIER_TYPES.includes(nodeById[id]?.type));
 
+      let line;
+      if (!kind.dashed && !dynamic) {
+        // Protocol links are thin glowing tubes so the bloom pass catches them
+        const path = curve ?? new THREE.LineCurve3(from.clone(), to.clone());
+        line = new THREE.Mesh(
+          new THREE.TubeGeometry(path, curve ? 48 : 8, 0.03, 6, false),
+          new THREE.MeshBasicMaterial({ color: kind.color, transparent: true, opacity: 0.85 })
+        );
+        line.raycast = () => {};
+      } else {
+        const points = curve ? curve.getPoints(28) : [from, to];
+        const geometry = new THREE.BufferGeometry().setFromPoints(points);
+        const material = kind.dashed
+          ? new THREE.LineDashedMaterial({
+              color: kind.color,
+              transparent: true,
+              opacity: 0.7,
+              dashSize: 0.18,
+              gapSize: 0.14,
+            })
+          : new THREE.LineBasicMaterial({ color: kind.color, transparent: true, opacity: 0.8 });
+        line = new THREE.Line(geometry, material);
+        if (kind.dashed) line.computeLineDistances();
+      }
+      line.visible = isNodeVisible(nodeById[edge.from], expandedIds) && isNodeVisible(nodeById[edge.to], expandedIds);
+      pivot.add(line);
+
+      // Liveness pulse — only on real protocol links, not structural ones.
+      // A bright head with a fading comet tail.
+      let pulse = null;
+      const trail = [];
+      if (!kind.dashed) {
+        pulse = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), glow(kind.color, 2));
+        pulse.visible = false;
+        const headGlow = makeHalo(haloTexture, kind.color, 0.75, 0.9);
+        if (headGlow) pulse.add(headGlow);
+        pivot.add(pulse);
+        for (let k = 1; k <= 3; k += 1) {
+          const tail = makeHalo(haloTexture, kind.color, 0.5 - k * 0.09, 0.75 - k * 0.18);
+          if (!tail) break;
+          tail.visible = false;
+          pivot.add(tail);
+          trail.push(tail);
+        }
+      }
+
       return {
         edge,
         line,
         pulse,
+        trail,
         curve,
         from,
         to,
@@ -715,12 +787,25 @@ export default function ArchitectureGraph({ apiStatuses }) {
     });
 
     let animationId;
+    let onScreen = startsVisible();
+    let introStart = null;
     const clock = new THREE.Timer();
     const tmpScale = new THREE.Vector3();
+    const pointOnEdge = (e, q, target) => {
+      if (e.curve) return e.curve.getPoint(q, target);
+      return target.lerpVectors(e.from, e.to, q);
+    };
 
     const animate = () => {
+      animationId = requestAnimationFrame(animate);
+      // Two bloom passes on one page: skip the work while scrolled out of view
+      if (!onScreen) return;
       clock.update();
       const t = clock.getElapsed();
+      // Start the fly-in on the first frame that is actually on screen
+      if (introStart === null) introStart = t;
+      intro(t - introStart);
+      updateDust(dust, t, reducedMotion);
 
       pivot.rotation.y += (rotationRef.current.y - pivot.rotation.y) * 0.12;
       pivot.rotation.x += (rotationRef.current.x - pivot.rotation.x) * 0.12;
@@ -734,11 +819,20 @@ export default function ArchitectureGraph({ apiStatuses }) {
         group.position.y = structural ? baseY : baseY + Math.sin(t * 0.75 + phase) * 0.045;
         const s = group.userData.hoverScale;
         group.scale.lerp(tmpScale.set(s, s, s), 0.16);
+
+        const { halo } = group.userData;
+        if (halo) {
+          const { pulseRate, baseScale, amplitude, opacity } = halo.userData;
+          const wave = reducedMotion ? 0 : Math.sin(t * pulseRate + phase);
+          halo.scale.setScalar(baseScale * (1 + amplitude * wave));
+          halo.material.opacity = opacity * (0.75 + 0.25 * wave);
+        }
       });
 
       edgesRef.current.forEach((e) => {
-        const { pulse, curve, from, to, phase } = e;
+        const { pulse, phase } = e;
         if (e.dynamic && e.line.visible && e.fromGroup && e.toGroup) {
+          const { from, to } = e;
           from.copy(e.fromGroup.position);
           to.copy(e.toGroup.position);
           const attr = e.line.geometry.attributes.position;
@@ -749,15 +843,22 @@ export default function ArchitectureGraph({ apiStatuses }) {
         }
         if (pulse?.visible) {
           const p = (t * 0.3 + phase) % 1;
-          if (curve) pulse.position.copy(curve.getPoint(p));
-          else pulse.position.lerpVectors(from, to, p);
+          pointOnEdge(e, p, pulse.position);
+          // The tail collapses onto the head at the start instead of wrapping
+          e.trail.forEach((tail, k) => pointOnEdge(e, Math.max(0, p - (k + 1) * 0.028), tail.position));
         }
       });
 
-      renderer.render(scene, camera);
-      animationId = requestAnimationFrame(animate);
+      if (composer) composer.render();
+      else renderer.render(scene, camera);
+      labelRenderer.render(scene, camera);
+      backdropPivot.rotation.copy(pivot.rotation);
+      backdropLabels.render(backdropScene, camera);
     };
     animate();
+    const unobserveVisibility = observeVisibility(container, (visible) => {
+      onScreen = visible;
+    });
 
     const handleResize = () => {
       const w = container.clientWidth;
@@ -766,6 +867,9 @@ export default function ArchitectureGraph({ apiStatuses }) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      composer?.setSize(w, h);
+      labelRenderer.setSize(w, h);
+      backdropLabels.setSize(w, h);
     };
     window.addEventListener('resize', handleResize);
     const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
@@ -853,40 +957,50 @@ export default function ArchitectureGraph({ apiStatuses }) {
       dom.removeEventListener('pointercancel', onPointerCancel);
       unbindPointerEvents();
       unwatchTheme();
-      pivot.traverse((child) => {
-        if (child.geometry) child.geometry.dispose();
-        if (child.material) {
-          if (child.material.map) child.material.map.dispose();
-          child.material.dispose();
-        }
-      });
+      unobserveVisibility();
+      removeLabelElements(pivot);
+      disposeObject3D(pivot);
+      haloTexture?.dispose();
       nodesRef.current = [];
       edgesRef.current = [];
+      composer?.dispose();
       renderer.dispose();
       if (dom.parentNode === container) container.removeChild(dom);
+      labelRenderer.domElement.remove();
+      removeLabelElements(backdropPivot);
+      backdropLabels.domElement.remove();
     };
   }, []);
 
   // ---- Per-render sync: status colours, visibility, hover/selection --------
   useEffect(() => {
-    nodesRef.current.forEach(({ group, node }) => {
+    nodesRef.current.forEach(({ group, node, label }) => {
       group.visible = isNodeVisible(node, expandedIds);
       group.userData.targetBaseY = expandedIds.has('proxmox')
         ? group.userData.baseYExpanded
         : group.userData.baseYCollapsed;
 
-      const color = statusColor(nodeStatuses[node.id]);
+      const status = nodeStatuses[node.id];
+      const color = statusColor(status);
       const dot = group.userData.dot;
       if (dot) {
         dot.material.color.setHex(color);
         dot.material.emissive.setHex(color);
+        // Unmonitored and third-party dots stay matte so real status glows stand out
+        dot.material.emissiveIntensity = QUIET_STATUSES.includes(status) ? 0.45 : 1.4;
       }
+      const halo = group.userData.halo;
+      if (halo) {
+        halo.material.color.setHex(color);
+        Object.assign(halo.userData, haloStyle(status));
+      }
+      setLabelStatus(label, hexToCss(color));
       const selected = node.id === selectedNodeId;
       const isHovered = hovered?.node?.id === node.id;
       group.userData.hoverScale = selected ? 1.16 : isHovered ? 1.09 : 1;
     });
 
-    edgesRef.current.forEach(({ edge, line, pulse }) => {
+    edgesRef.current.forEach(({ edge, line, pulse, trail }) => {
       const bothVisible =
         isNodeVisible(ALL_NODES.find((n) => n.id === edge.from), expandedIds) &&
         isNodeVisible(ALL_NODES.find((n) => n.id === edge.to), expandedIds);
@@ -894,6 +1008,9 @@ export default function ArchitectureGraph({ apiStatuses }) {
       if (!pulse) return;
       const fromStatus = nodeStatuses[edge.from];
       pulse.visible = bothVisible && isOnlineish(fromStatus);
+      trail.forEach((tail) => {
+        tail.visible = pulse.visible;
+      });
     });
   });
 
@@ -938,7 +1055,7 @@ export default function ArchitectureGraph({ apiStatuses }) {
       )}
 
       <div
-        className="architecture-graph__canvas"
+        className={`architecture-graph__canvas cinematic-stage${webglUnavailable ? ' cinematic-stage--empty' : ''}`}
         ref={containerRef}
         data-testid="architecture-graph-canvas"
       />
@@ -956,7 +1073,12 @@ export default function ArchitectureGraph({ apiStatuses }) {
               NODE_STATUS.EXTERNAL,
             ].map((s) => (
               <span key={s} className="architecture-graph__chip">
-                <i style={{ background: hexToCss(statusColor(s)) }} />
+                <i
+                  style={{
+                    background: hexToCss(statusColor(s)),
+                    boxShadow: `0 0 6px ${hexToCss(statusColor(s))}`,
+                  }}
+                />
                 {STATUS_LABEL[s]}
               </span>
             ))}

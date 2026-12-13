@@ -9,11 +9,8 @@
 
 .ai-nodes-graph__canvas {
   width: 100%;
-  height: 420px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--card-bg);
-  overflow: hidden;
+  height: 460px;
+  border-radius: 12px;
 }
 
 .ai-nodes-graph__error {

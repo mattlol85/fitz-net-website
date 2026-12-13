@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import AiNodesGraph from './AiNodesGraph';
@@ -137,6 +137,13 @@ describe('AiNodesGraph with WebGL', () => {
       return hitIndex === null || !target ? [] : [{ object: target }];
     });
     fetchNodes.mockResolvedValue(sampleNodes);
+
+    // jsdom has no 2D canvas; the glow halos need a fake context to draw into.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+      fillRect: vi.fn(),
+      fillStyle: '',
+    });
   });
 
   afterEach(() => {
@@ -222,6 +229,63 @@ describe('AiNodesGraph with WebGL', () => {
     expect(tooltip.parentElement).not.toHaveTextContent('Last heartbeat:');
   });
 
+  it('should label each node with its name, VRAM and model count', async () => {
+    render(<AiNodesGraph />);
+    await waitFor(() => expect(sphereMeshes()).toHaveLength(3));
+    act(() => runFrame());
+
+    const stage = within(screen.getByTestId('ai-nodes-canvas'));
+    const label = stage.getByText('local-5070ti').parentElement;
+    expect(label).toHaveTextContent('16 GB · 2 models');
+    expect(label.querySelector('.stage-label__dot').style.background).toBe('rgb(16, 185, 129)');
+    expect(stage.getByText('brother-pc').parentElement).toHaveTextContent('24 GB');
+    expect(stage.getByText('laptop').parentElement.querySelector('.stage-label__sub')).toBeNull();
+  });
+
+  it('should glow live nodes and dim offline ones', async () => {
+    render(<AiNodesGraph />);
+    await waitFor(() => expect(sphereMeshes()).toHaveLength(3));
+
+    const [online, busy, unknown] = sphereMeshes();
+    expect(online.material.emissiveIntensity).toBeGreaterThan(unknown.material.emissiveIntensity);
+    expect(busy.material.emissive.getHex()).toBe(0xf59e0b);
+  });
+
+  it('should send data packets only along live links, faster for busy nodes', async () => {
+    render(<AiNodesGraph />);
+    await waitFor(() => expect(sphereMeshes()).toHaveLength(3));
+
+    const packets = sceneOf().children.filter((c) => c.isSprite);
+    expect(packets).toHaveLength(2);
+    const beams = sceneOf().children.filter((c) => c.isLine);
+    expect(beams).toHaveLength(3);
+    expect(beams[2].material.opacity).toBeLessThan(beams[0].material.opacity);
+
+    runFrame();
+    const [onlineMesh] = sphereMeshes();
+    expect(beams[0].geometry.attributes.position.getX(1)).toBeCloseTo(onlineMesh.position.x);
+  });
+
+  it('should remove labels, beams and packets when the node list changes', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    fetchNodes.mockReset().mockResolvedValueOnce(sampleNodes).mockResolvedValue([sampleNodes[2]]);
+    render(<AiNodesGraph />);
+    await waitFor(() => expect(sphereMeshes()).toHaveLength(3));
+    act(() => runFrame());
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30000);
+    });
+    await waitFor(() => expect(sphereMeshes()).toHaveLength(1));
+    act(() => runFrame());
+
+    const stage = within(screen.getByTestId('ai-nodes-canvas'));
+    expect(stage.queryByText('local-5070ti')).not.toBeInTheDocument();
+    expect(stage.getByText('laptop')).toBeInTheDocument();
+    expect(sceneOf().children.filter((c) => c.isLine)).toHaveLength(1);
+    expect(sceneOf().children.filter((c) => c.isSprite)).toHaveLength(0);
+  });
+
   it('should resize the renderer when the window resizes', async () => {
     render(<AiNodesGraph />);
     await waitFor(() => expect(renderer.render).toHaveBeenCalled());
@@ -277,10 +341,12 @@ describe('AiNodesGraph late responses and detached canvases', () => {
     createRendererOrNull.mockReturnValue(null);
     vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   });
 
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 

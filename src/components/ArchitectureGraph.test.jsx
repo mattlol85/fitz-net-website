@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import ArchitectureGraph from './ArchitectureGraph';
@@ -41,6 +41,14 @@ describe('ArchitectureGraph', () => {
 
     ALL_NODES.forEach((node) => {
       expect(screen.getByTestId(`arch-node-${node.id}`)).toBeInTheDocument();
+    });
+  });
+
+  it('should collapse the empty stage when WebGL is unavailable', async () => {
+    render(<ArchitectureGraph apiStatuses={allUp} />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('architecture-graph-canvas')).toHaveClass('cinematic-stage--empty');
     });
   });
 
@@ -144,6 +152,8 @@ function makeCanvasContext() {
     fill: vi.fn(),
     stroke: vi.fn(),
     fillText: vi.fn(),
+    fillRect: vi.fn(),
+    createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
   };
 }
 
@@ -179,7 +189,7 @@ describe('ArchitectureGraph with WebGL', () => {
     hitId = null;
     nodeGroups = [];
 
-    // jsdom has no 2D canvas, so label sprites need a fake context to be drawn.
+    // jsdom has no 2D canvas, so glow halos need a fake context to be drawn.
     fakeCtx = makeCanvasContext();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(fakeCtx);
 
@@ -544,20 +554,69 @@ describe('ArchitectureGraph with WebGL', () => {
     expect(globalThis.cancelAnimationFrame).toHaveBeenCalled();
   });
 
-  it('should draw label text with a plain rectangle when roundRect is unavailable', async () => {
-    delete fakeCtx.roundRect;
+  it('should render node labels over the canvas and tier captions behind it', async () => {
     await mountScene();
 
-    expect(fakeCtx.rect).toHaveBeenCalled();
-    expect(fakeCtx.fillText).toHaveBeenCalledWith('fitz-net-api', 256, 65, 470);
+    const stage = screen.getByTestId('architecture-graph-canvas');
+    const [backdrop, front] = stage.querySelectorAll('.stage-labels');
+    const canvas = stage.querySelector('canvas');
+    expect(backdrop.classList).toContain('stage-labels--backdrop');
+    expect(backdrop.compareDocumentPosition(canvas) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(front.style.pointerEvents).toBe('none');
+    expect(backdrop.style.pointerEvents).toBe('none');
+    expect(within(front).getByText('fitz-net-api')).toBeInTheDocument();
+    expect(within(backdrop).getByText('Applications')).toBeInTheDocument();
   });
 
-  it('should still render the scene when the canvas has no 2D context', async () => {
+  it('should colour each label dot with its node status', async () => {
+    await mountScene();
+
+    const title = within(screen.getByTestId('architecture-graph-canvas')).getByText('fitz-net-api');
+    const dot = title.parentElement.querySelector('.stage-label__dot');
+    expect(dot.style.background).toBe('rgb(16, 185, 129)');
+  });
+
+  it('should only show infrastructure labels once the layer is expanded', async () => {
+    await mountScene();
+    const stage = () => within(screen.getByTestId('architecture-graph-canvas'));
+    expect(stage().queryByText('docker-vm')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show infrastructure' }));
+    act(() => runFrame());
+
+    expect(stage().getByText('docker-vm').parentElement.style.display).toBe('');
+  });
+
+  it('should pulse an offline node halo faster and wider than an online one', async () => {
+    await mountScene({
+      apiStatuses: [
+        ...allUp.filter((a) => a.name !== 'gamerbell'),
+        { name: 'gamerbell', online: false, error: 'down' },
+      ],
+    });
+
+    const haloOf = (id) => nodeGroups[ALL_NODES.findIndex((n) => n.id === id)].userData.halo;
+    await waitFor(() => expect(haloOf('gamerbell').userData.pulseRate).toBeGreaterThan(haloOf('fitz-net-api').userData.pulseRate));
+    expect(haloOf('gamerbell').userData.baseScale).toBeGreaterThan(haloOf('fitz-net-api').userData.baseScale);
+    expect(haloOf('gamerbell').material.color.getHex()).toBe(0xef4444);
+  });
+
+  it('should still render the scene without halos when the canvas has no 2D context', async () => {
     HTMLCanvasElement.prototype.getContext.mockReturnValue(null);
     await mountScene();
 
     expect(renderer.render).toHaveBeenCalled();
-    expect(fakeCtx.fillText).not.toHaveBeenCalled();
+    expect(nodeGroups.every((g) => g.userData.halo === null)).toBe(true);
+    expect(fakeCtx.createRadialGradient).not.toHaveBeenCalled();
+  });
+
+  it('should remove the label layer when unmounted', async () => {
+    const { unmount } = await mountScene();
+
+    unmount();
+
+    expect(document.querySelector('.stage-labels')).toBeNull();
+    expect(document.querySelector('.stage-label')).toBeNull();
   });
 
   it('should keep rendering frames while the scene has live links', async () => {
