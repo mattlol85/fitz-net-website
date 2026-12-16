@@ -127,3 +127,17 @@ export async function uploadRecipePhoto(token, file, { signal } = {}) {
   const image = await uploadRecipeImage(token, { mimeType: 'image/jpeg', dataBase64 }, { signal });
   return { image, preview: shrunk.blob };
 }
+
+/**
+ * Uploads a fresh copy of one of the caller's recipe photos and resolves its RecipeImageDto, for a
+ * duplicated recipe: a photo belongs to one recipe, and deleting that recipe deletes it. A PNG, JPEG
+ * or WebP is sent as it is; anything else is re-encoded as JPEG first.
+ */
+export async function copyRecipePhoto(token, imageId, { signal } = {}) {
+  const blob = await fetchRecipeImage(token, imageId, { signal });
+  const source = PHOTO_TYPES.includes(blob.type)
+    ? { blob, mimeType: blob.type }
+    : { blob: (await downsizeImage(blob, { maxSide: PHOTO_MAX_SIDE })).blob, mimeType: 'image/jpeg' };
+  const dataBase64 = await fileToBase64(source.blob);
+  return uploadRecipeImage(token, { mimeType: source.mimeType, dataBase64 }, { signal });
+}

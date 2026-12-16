@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useRecipe } from '../../hooks/useRecipes';
-import { createRecipe, updateRecipe, uploadRecipePhoto } from '../../services/recipesApi';
+import { copyRecipePhoto, createRecipe, updateRecipe, uploadRecipePhoto } from '../../services/recipesApi';
 import { CloseIcon, PlusIcon } from '../icons';
 import CategoryPill from './CategoryPill';
 import PhotoPicker from './PhotoPicker';
 import { ArrowLeftIcon, ChevronDownIcon, ChevronUpIcon } from './doodles';
-import { LIMITS, OVEN_UNITS, blankIngredient, blankStep, toForm, toRequest } from './recipeFormModel';
+import { LIMITS, OVEN_UNITS, blankIngredient, blankStep, toDuplicateForm, toForm, toRequest } from './recipeFormModel';
 import '../../css/recipes/RecipeForm.css';
 
 function FieldError({ id, message }) {
@@ -64,11 +64,12 @@ const moveItem = (list, index, delta) => {
 };
 
 /**
- * /recipes/new and /recipes/:id/edit: one practical form. Title, category pills, servings,
+ * /recipes/new, /recipes/:id/edit and /recipes/:id/duplicate (`duplicate`: a new recipe that starts
+ * as a copy of :id, photo included, to tweak and save alongside the original): one practical form. Title, category pills, servings,
  * times and oven temperature (°F or °C), structured ingredient rows (quantity, unit, name, note; Enter adds a row), numbered
  * steps, one optional photo, and inline validation that mirrors the API's limits.
  */
-export default function RecipeForm({ book, version, onChanged }) {
+export default function RecipeForm({ book, version, onChanged, duplicate = false }) {
   const { id } = useParams();
   const { token } = useAuth();
   const navigate = useNavigate();
@@ -84,13 +85,14 @@ export default function RecipeForm({ book, version, onChanged }) {
   const focusAfter = useRef(null);
   const ids = useId();
   const categories = book?.categories || [];
+  const editing = Boolean(id) && !duplicate;
 
   useEffect(() => {
     if (id && existing?.id === id && !ready) {
-      setForm(toForm(existing));
+      setForm(duplicate ? toDuplicateForm(existing) : toForm(existing));
       setReady(true);
     }
-  }, [id, existing, ready]);
+  }, [id, existing, ready, duplicate]);
 
   useEffect(
     () => () => {
@@ -175,7 +177,18 @@ export default function RecipeForm({ book, version, onChanged }) {
     setSaving(true);
     setSaveError('');
     try {
-      const saved = id ? await updateRecipe(token, id, body) : await createRecipe(token, body);
+      // A photo belongs to one recipe, so a copy that keeps the original's photo gets its own copy of it.
+      if (duplicate && body.imageId && body.imageId === existing?.imageId) {
+        let copy;
+        try {
+          copy = await copyRecipePhoto(token, body.imageId);
+        } catch (err) {
+          throw new Error(`The photo could not be copied (${err.message || 'unknown error'}). Remove it or pick another, then save again.`, { cause: err });
+        }
+        body.imageId = copy.id;
+        set({ imageId: copy.id });
+      }
+      const saved = editing ? await updateRecipe(token, id, body) : await createRecipe(token, body);
       onChanged();
       navigate(`/recipes/${encodeURIComponent(saved.id)}`, { replace: true, state: { saved: true } });
     } catch (err) {
@@ -185,7 +198,7 @@ export default function RecipeForm({ book, version, onChanged }) {
   };
 
   const cancelTo = id ? `/recipes/${encodeURIComponent(id)}` : '/recipes';
-  const heading = id ? 'Edit recipe' : 'New recipe';
+  const heading = duplicate ? 'Duplicate recipe' : editing ? 'Edit recipe' : 'New recipe';
 
   if (id && !ready) {
     return (
@@ -460,7 +473,7 @@ export default function RecipeForm({ book, version, onChanged }) {
               Cancel
             </Link>
             <button type="submit" className={`rb-button rb-button--primary rb-button--save${saving ? ' is-saving' : ''}`} disabled={saving || photo.uploading}>
-              {saving ? 'Saving…' : id ? 'Save changes' : 'Save recipe'}
+              {saving ? 'Saving…' : editing ? 'Save changes' : duplicate ? 'Save copy' : 'Save recipe'}
             </button>
           </div>
         </footer>

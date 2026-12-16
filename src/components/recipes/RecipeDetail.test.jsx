@@ -60,13 +60,32 @@ describe('RecipeDetail', () => {
   it('should tick ingredients off for this visit and count them', async () => {
     await openPancakes();
     expect(screen.getByText('Tick things off as you cook.')).toBeInTheDocument();
-    const boxes = screen.getAllByRole('checkbox');
+    const boxes = within(screen.getByRole('region', { name: 'Ingredients' })).getAllByRole('checkbox');
     await userEvent.click(boxes[0]);
     await userEvent.click(boxes[3]);
     expect(boxes[0]).toBeChecked();
     expect(screen.getByText('2 of 8 ready')).toBeInTheDocument();
     await userEvent.click(boxes[0]);
     expect(screen.getByText('1 of 8 ready')).toBeInTheDocument();
+  });
+
+  it('should show each method step as a checkbox with its number and count the ones done', async () => {
+    await openPancakes();
+    const method = within(screen.getByRole('region', { name: 'Method' }));
+    const steps = method.getAllByRole('checkbox');
+    expect(steps).toHaveLength(6);
+    expect(steps[0]).toHaveAccessibleName('Step 1');
+    expect(steps[0]).toHaveAccessibleDescription(/Whisk the flour/);
+    expect(method.getByText('Tick each step off when it’s done.')).toBeInTheDocument();
+    await userEvent.click(steps[0]);
+    await userEvent.click(steps[1]);
+    expect(steps[0]).toBeChecked();
+    expect(steps[0].closest('li')).toHaveClass('step--done');
+    expect(method.getByText('2 of 6 steps done')).toBeInTheDocument();
+    await userEvent.click(steps[1]);
+    expect(method.getByText('1 of 6 steps done')).toBeInTheDocument();
+    // Ticking steps leaves the ingredient checklist alone.
+    expect(screen.getByText('Tick things off as you cook.')).toBeInTheDocument();
   });
 
   it('should load the photo with alt text', async () => {
@@ -77,6 +96,11 @@ describe('RecipeDetail', () => {
   it('should link to the editor', async () => {
     const recipe = await openPancakes();
     expect(screen.getByRole('link', { name: /Edit/ })).toHaveAttribute('href', `/recipes/${recipe.id}/edit`);
+  });
+
+  it('should link to a duplicate of the recipe', async () => {
+    const recipe = await openPancakes();
+    expect(screen.getByRole('link', { name: /Duplicate/ })).toHaveAttribute('href', `/recipes/${recipe.id}/duplicate`);
   });
 
   it('should ask before deleting, and keep the recipe when you say no', async () => {

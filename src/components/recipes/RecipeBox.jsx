@@ -40,6 +40,7 @@ function NeedsBook({ bookState, children }) {
  *   /recipes            the box: banner, search, grid
  *   /recipes/new        add a recipe          /recipes/:id/edit   edit one
  *   /recipes/:id        a recipe              /recipes/settings   the book and its categories
+ *   /recipes/:id/duplicate  a new recipe that starts as a copy of one
  */
 export default function RecipeBox() {
   const { user } = useAuth();
@@ -104,6 +105,7 @@ function RecipeBoxRoutes({ storageKey }) {
           <RecipeDetail book={book} {...shared} groceryPlan={groceryPlan} onToggleGroceryRecipe={toggleGroceryRecipe} onRemoveGroceryRecipe={removeGroceryRecipe} onBatchesChange={changeBatches} />
         )}</NeedsBook>} />
         <Route path=":id/edit" element={<NeedsBook bookState={bookState}>{(book) => <RecipeForm book={book} {...shared} />}</NeedsBook>} />
+        <Route path=":id/duplicate" element={<NeedsBook bookState={bookState}>{(book) => <RecipeForm book={book} {...shared} duplicate />}</NeedsBook>} />
         <Route
           path="*"
           element={
