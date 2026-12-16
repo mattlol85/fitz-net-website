@@ -66,6 +66,21 @@ describe('Navbar permission gating', () => {
     expect(screen.queryByRole('link', { name: 'Marine-Park' })).not.toBeInTheDocument();
   });
 
+  it('should show the Christmas Tree link to users with CHRISTMAS_TREE', () => {
+    renderNavbar({ hasPermission: (p) => p === 'CHRISTMAS_TREE' });
+    expect(screen.getByRole('link', { name: 'Christmas Tree' })).toHaveAttribute('href', '/christmas-tree');
+  });
+
+  it('should hide the Christmas Tree link from users without CHRISTMAS_TREE', () => {
+    renderNavbar({ hasPermission: (p) => p === 'MARINE_PARK_GAME' });
+    expect(screen.queryByRole('link', { name: 'Christmas Tree' })).not.toBeInTheDocument();
+  });
+
+  it('should hide the Christmas Tree link from logged-out visitors', () => {
+    renderNavbar({ isAuthenticated: () => false, hasPermission: () => true });
+    expect(screen.queryByRole('link', { name: 'Christmas Tree' })).not.toBeInTheDocument();
+  });
+
   it('should hide the Marine-Park link from logged-out visitors', () => {
     renderNavbar({ isAuthenticated: () => false, hasPermission: () => true });
     expect(screen.queryByRole('link', { name: 'Marine-Park' })).not.toBeInTheDocument();

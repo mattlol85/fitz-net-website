@@ -20,7 +20,7 @@ const MOCK_USERS = {
     password: 'password123',
     email: 'testuser@example.com',
     boardColor: 'hsl(340,72%,50%)',
-    permissions: ['AI_USER', 'MARINE_PARK_GAME'],
+    permissions: ['AI_USER', 'MARINE_PARK_GAME', 'CHRISTMAS_TREE'],
   },
   // An admin reset this one: signing in opens the "Change your password" card.
   resetme: {
