@@ -105,6 +105,11 @@ function Navbar({ theme, toggleTheme }) {
                     <Link to="/marine-park">Marine-Park</Link>
                   </li>
                 )}
+                {authenticated && hasPermission?.('CHRISTMAS_TREE') && (
+                  <li>
+                    <Link to="/christmas-tree">Christmas Tree</Link>
+                  </li>
+                )}
                 {authenticated && hasPermission?.('ADMIN') && (
                   <li>
                     <Link to="/admin">Admin</Link>

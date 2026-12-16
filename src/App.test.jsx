@@ -46,6 +46,10 @@ vi.mock('./components/MarinePark.jsx', async () => {
   const React = await import('react');
   return { default: () => React.createElement('div', null, 'Marine Park page') };
 });
+vi.mock('./components/christmastree/ChristmasTree.jsx', async () => {
+  const React = await import('react');
+  return { default: () => React.createElement('div', null, 'Christmas tree page') };
+});
 vi.mock('./components/AdminUsers.jsx', async () => {
   const React = await import('react');
   return { default: () => React.createElement('div', null, 'Admin page') };
@@ -271,6 +275,39 @@ describe('App Component', () => {
 
     expect(await screen.findByText('404')).toBeInTheDocument();
     expect(screen.queryByText('Marine Park page')).not.toBeInTheDocument();
+  });
+
+  test('should send signed-out visitors from /christmas-tree to the login page', async () => {
+    goTo('/christmas-tree');
+    render(<App />);
+
+    await waitFor(() => expect(window.location.pathname).toBe('/login'));
+    expect(screen.queryByText('Christmas tree page')).not.toBeInTheDocument();
+  });
+
+  test('should show the Christmas tree to users with CHRISTMAS_TREE', async () => {
+    signIn(['CHRISTMAS_TREE']);
+    goTo('/christmas-tree');
+    render(<App />);
+
+    expect(await screen.findByText('Christmas tree page')).toBeInTheDocument();
+  });
+
+  test('should show the Christmas tree to admins', async () => {
+    signIn(['ADMIN']);
+    goTo('/christmas-tree');
+    render(<App />);
+
+    expect(await screen.findByText('Christmas tree page')).toBeInTheDocument();
+  });
+
+  test('should show the 404 page at /christmas-tree to users without CHRISTMAS_TREE', async () => {
+    signIn(['MARINE_PARK_GAME']);
+    goTo('/christmas-tree');
+    render(<App />);
+
+    expect(await screen.findByText('404')).toBeInTheDocument();
+    expect(screen.queryByText('Christmas tree page')).not.toBeInTheDocument();
   });
 
   test('should send signed-out visitors from /joenet to the login page', async () => {

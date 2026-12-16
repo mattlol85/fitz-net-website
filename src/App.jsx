@@ -35,6 +35,7 @@ const Fridge = lazy(() => import('./components/fridge/Fridge.jsx'));
 const SpiderSolitaire = lazy(() => import('./components/solitaire/SpiderSolitaire.jsx'));
 // Marine Park's Unity web build, framed with the player's username as their in-game name.
 const MarinePark = lazy(() => import('./components/MarinePark.jsx'));
+const ChristmasTree = lazy(() => import('./components/christmastree/ChristmasTree.jsx'));
 
 const IMMERSIVE_PREFIXES = ['/ai', '/liveboard', '/spider', '/marine-park'];
 
@@ -107,6 +108,14 @@ function AppShell({ site, theme, toggleTheme }) {
                 element={
                   <RequirePermission permission="MARINE_PARK_GAME">
                     <MarinePark />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="/christmas-tree"
+                element={
+                  <RequirePermission permission="CHRISTMAS_TREE">
+                    <ChristmasTree />
                   </RequirePermission>
                 }
               />
