@@ -193,6 +193,7 @@ function freshState() {
     nodes: freshNodes(),
     conversations: new Map(),
     presets: new Map(),
+    inference: new Map(),
     attachments: new Map(),
     preferences: { lastTarget: { model: 'llama3.1:8b', nodeId: null }, lastPresetId: null, updatedAt: nowIso() },
     inFlight: new Set(),
@@ -686,7 +687,51 @@ function simpleTitle(conv) {
   return words.slice(0, 5).join(' ') || 'New chat';
 }
 
+function inferenceAccess() {
+  if (!state.inference.has(currentUser)) {
+    const reset = new Date();
+    reset.setUTCHours(24, 0, 0, 0);
+    state.inference.set(currentUser, {
+      keys: [], communityOptIn: false, poolIds: ['private'],
+      usedRequests: 0, dailyLimit: 100, resetsAt: reset.toISOString(),
+    });
+  }
+  return state.inference.get(currentUser);
+}
+
 const ROUTES = [
+  ['GET', /^\/ai\/inference$/, async () => clone(inferenceAccess())],
+  [
+    'POST', /^\/ai\/inference\/keys$/,
+    async ({ body }) => {
+      const name = body.name?.trim();
+      if (!name || name.length > 64) throw new ApiError('Enter a key name.', { status: 400 });
+      const key = {
+        id: newId(), name, createdAt: nowIso(), revokedAt: null, scopes: body.scopes || ['models:read', 'chat:write'],
+      };
+      inferenceAccess().keys.unshift(key);
+      return { key: clone(key), secret: 'mock-only-' + newId() };
+    },
+  ],
+  [
+    'DELETE', /^\/ai\/inference\/keys\/([^/]+)$/,
+    async ({ params }) => {
+      const access = inferenceAccess();
+      const key = access.keys.find((entry) => entry.id === params[0]);
+      if (!key) throw new ApiError('Key not found.', { status: 404 });
+      key.revokedAt ??= nowIso();
+      return clone(access);
+    },
+  ],
+  [
+    'PUT', /^\/ai\/inference\/privacy$/,
+    async ({ body }) => {
+      const access = inferenceAccess();
+      access.communityOptIn = body.communityOptIn === true;
+      access.poolIds = access.communityOptIn ? ['private', 'community'] : ['private'];
+      return clone(access);
+    },
+  ],
   ['GET', /^\/ai\/models$/, async () => buildCatalogue(state)],
   [
     'POST', /^\/ai\/warmup$/,

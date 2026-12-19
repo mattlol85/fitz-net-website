@@ -38,6 +38,23 @@ function lastCall(fetchMock) {
 describe('aiChatApi requests', () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it('should use the account token for key management and explicit community consent', async () => {
+    const mock = stubFetch(json({}));
+    await api.getInferenceAccess('jwt');
+    expect(lastCall(mock)).toMatchObject({ method: 'GET', path: '/ai/inference' });
+    await api.createInferenceKey('jwt', 'Laptop');
+    expect(lastCall(mock)).toMatchObject({
+      method: 'POST', path: '/ai/inference/keys', body: { name: 'Laptop', scopes: ['models:read', 'chat:write'] },
+    });
+    await api.setCommunityAccess('jwt', false);
+    expect(lastCall(mock)).toMatchObject({
+      method: 'PUT', path: '/ai/inference/privacy', body: { communityOptIn: false },
+    });
+    await api.revokeInferenceKey('jwt', 'key/one');
+    expect(lastCall(mock)).toMatchObject({ method: 'DELETE', path: '/ai/inference/keys/key%2Fone' });
+    for (const [, options] of mock.mock.calls) expect(options.headers.Authorization).toBe('Bearer jwt');
+  });
+
   it('should GET the catalogue with the bearer token and no body', async () => {
     const fetchMock = stubFetch(json({ nodes: [], models: [] }));
 

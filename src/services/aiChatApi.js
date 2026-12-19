@@ -73,6 +73,20 @@ export const getPreferences = (token, { signal } = {}) => request('GET', '/ai/pr
 export const updatePreferences = (token, preferences, { signal } = {}) =>
   request('PUT', '/ai/preferences', { token, body: preferences, signal });
 
+// --- Personal inference access ---------------------------------------------------------------
+
+export const getInferenceAccess = (token, { signal } = {}) =>
+  request('GET', '/ai/inference', { token, signal });
+
+export const createInferenceKey = (token, name) =>
+  request('POST', '/ai/inference/keys', { token, body: { name, scopes: ['models:read', 'chat:write'] } });
+
+export const revokeInferenceKey = (token, keyId) =>
+  request('DELETE', `/ai/inference/keys/${id(keyId)}`, { token });
+
+export const setCommunityAccess = (token, communityOptIn) =>
+  request('PUT', '/ai/inference/privacy', { token, body: { communityOptIn } });
+
 // --- Conversations (sections 6, 8) -------------------------------------------------------------
 
 /** GET /ai/conversations?q=&limit=&offset= -> { items, hasMore } */
