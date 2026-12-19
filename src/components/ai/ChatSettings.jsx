@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
+import InferenceAccess from './InferenceAccess';
 import Dialog from './Dialog';
 import PresetsManager from './PresetsManager';
 import { MAX_PROMPT_CHARS } from './aiChatUtils';
@@ -17,6 +19,8 @@ export default function ChatSettings({
   onApplyPreset,
   onSavePrompt,
 }) {
+  const { user, token } = useAuth();
+  const [accessOpen, setAccessOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [managing, setManaging] = useState(false);
   const [draft, setDraft] = useState(settings.systemPrompt || '');
@@ -31,7 +35,10 @@ export default function ChatSettings({
     if (open) setDraft(override);
   }, [open, override]);
 
-  const close = () => setOpen(false);
+  const close = () => {
+    setAccessOpen(false);
+    setOpen(false);
+  };
   const tooLong = draft.length > MAX_PROMPT_CHARS;
   const changed = draft !== override;
 
@@ -152,6 +159,17 @@ export default function ChatSettings({
           <button type="button" className="ai-chat__button ai-chat__manage" onClick={() => setManaging(true)}>
             Manage presets
           </button>
+          <button
+            type="button"
+            className="ai-chat__button ai-chat__manage ai-chat__manage-access"
+            aria-haspopup="dialog"
+            onClick={() => setAccessOpen(true)}
+          >
+            API keys, usage &amp; privacy
+          </button>
+          {accessOpen && (
+            <InferenceAccess key={user?.username} token={token} onClose={() => setAccessOpen(false)} />
+          )}
           {managing && (
             <PresetsManager
               presets={presets}
