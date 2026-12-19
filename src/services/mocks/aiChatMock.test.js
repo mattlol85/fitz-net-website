@@ -33,6 +33,7 @@ describe('aiChatMock', () => {
     expect(await request('bob')).toMatchObject({ keys: [], poolIds: ['private'], communityOptIn: false });
     await expect(request('bob', 'DELETE', '/keys/' + key.id)).rejects.toMatchObject({ status: 404 });
     expect((await request('alice', 'DELETE', '/keys/' + key.id)).keys[0].revokedAt).toBeTruthy();
+    await expect(request('alice', 'DELETE', '/keys/' + key.id)).rejects.toMatchObject({ status: 404 });
   });
 
   it('should expose three nodes: loaded, cold and offline, with Auto rows', async () => {

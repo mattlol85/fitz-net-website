@@ -15,6 +15,7 @@ function SetupGuide() {
         <li>Use <code>fitz-auto</code> for chat or <code>fitz-agent</code> for tools when available.
           Allow 6,144 input and 2,048 output tokens. Enable tool calling only for <code>fitz-agent</code>.</li>
       </ol>
+      <p>Other OpenAI-compatible clients send the key as <code>Authorization: Bearer &lt;key&gt;</code>.</p>
       <a href="https://code.visualstudio.com/docs/agent-customization/model-providers" target="_blank" rel="noreferrer">
         VS Code model provider guide
       </a>

@@ -718,8 +718,8 @@ const ROUTES = [
     async ({ params }) => {
       const access = inferenceAccess();
       const key = access.keys.find((entry) => entry.id === params[0]);
-      if (!key) throw new ApiError('Key not found.', { status: 404 });
-      key.revokedAt ??= nowIso();
+      if (!key || key.revokedAt) throw new ApiError('Key not found.', { status: 404 });
+      key.revokedAt = nowIso();
       return clone(access);
     },
   ],

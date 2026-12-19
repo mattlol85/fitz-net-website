@@ -59,6 +59,8 @@ describe('personal API access', () => {
     await user.click(screen.getByText('Connect VS Code Copilot'));
     expect(screen.getByText('https://ai.fitznet.org/v1/chat/completions')).toBeVisible();
     expect(screen.getByText('fitz-auto')).toBeVisible();
+    expect(screen.getAllByText('fitz-agent').length).toBeGreaterThan(0);
+    expect(screen.getByText('Authorization: Bearer <key>')).toBeVisible();
   });
 
   it('should show and copy the secret once without persisting it and require confirmation to revoke', async () => {
