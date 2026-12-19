@@ -63,6 +63,13 @@ export function toForm(recipe, categoryIds = []) {
   };
 }
 
+/** The form for a new recipe that starts as a copy of `recipe`: same everything, "(copy)" on the name. */
+export function toDuplicateForm(recipe) {
+  const form = toForm(recipe);
+  const suffix = ' (copy)';
+  return { ...form, title: `${form.title.slice(0, LIMITS.title - suffix.length).trimEnd()}${suffix}` };
+}
+
 const optionalNumber = (value) => {
   const s = String(value).trim();
   return s === '' ? null : Number(s);

@@ -5,7 +5,7 @@ import { useRecipe } from '../../hooks/useRecipes';
 import { deleteRecipe, rateRecipe } from '../../services/recipesApi';
 import { scaleQuantity, validBatches } from '../../utils/groceryQuantities';
 import { formatAdded, formatMinutes, formatOvenTemp, totalMinutes } from '../../utils/recipeFormat';
-import { PencilIcon, TrashIcon } from '../icons';
+import { CopyIcon, PencilIcon, TrashIcon } from '../icons';
 import BatchStepper from './BatchStepper';
 import CategoryPill from './CategoryPill';
 import ConfirmDialog from './ConfirmDialog';
@@ -86,9 +86,23 @@ function RecipeRating({ recipe, onChanged }) {
   );
 }
 
+/** The ticked rows of one checklist for this visit, starting fresh when another recipe opens. */
+function useTicks(id) {
+  const [ticks, setTicks] = useState({ id, set: new Set() });
+  const ticked = ticks.id === id ? ticks.set : new Set();
+  const toggle = (index) =>
+    setTicks((prev) => {
+      const next = new Set(prev.id === id ? prev.set : []);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return { id, set: next };
+    });
+  return [ticked, toggle];
+}
+
 /**
- * /recipes/:id. The photo, title, facts and rating; ingredients as a checklist to tick while cooking
- * (kept for this visit only); the numbered method; Edit and Delete (which asks first).
+ * /recipes/:id. The photo, title, facts and rating; ingredients and method steps as checklists to
+ * tick while cooking (kept for this visit only); Edit, Duplicate and Delete (which asks first).
  * One column on a phone, ingredients beside the steps on a wide screen.
  */
 export default function RecipeDetail({ book, version, onChanged, groceryPlan, onToggleGroceryRecipe, onRemoveGroceryRecipe, onBatchesChange }) {
@@ -99,7 +113,8 @@ export default function RecipeDetail({ book, version, onChanged, groceryPlan, on
   const { data, error, loading, reload } = useRecipe(id, version);
   // The hook keeps the previous recipe while the next one loads; never show it under another id.
   const recipe = data?.id === id ? data : null;
-  const [ticked, setTicked] = useState(() => new Set());
+  const [ticked, toggle] = useTicks(id);
+  const [stepsDone, toggleStep] = useTicks(id);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -113,14 +128,6 @@ export default function RecipeDetail({ book, version, onChanged, groceryPlan, on
   const batchValue = planned ? planned.batches : draftBatches;
   const batches = validBatches(batchValue) ? Number(batchValue) : 1;
   const changeBatches = (next) => (planned && onBatchesChange ? onBatchesChange(id, next) : setDraftBatches(next));
-
-  const toggle = (index) =>
-    setTicked((prev) => {
-      const next = new Set(prev);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
-      return next;
-    });
 
   const confirmDelete = async () => {
     setDeleting(true);
@@ -186,6 +193,9 @@ export default function RecipeDetail({ book, version, onChanged, groceryPlan, on
           {planned && <Link to="/recipes/grocery-list" className="rb-button">View grocery list</Link>}
           <Link to={`/recipes/${encodeURIComponent(recipe.id)}/edit`} className="rb-button">
             <PencilIcon size={16} /> Edit
+          </Link>
+          <Link to={`/recipes/${encodeURIComponent(recipe.id)}/duplicate`} className="rb-button">
+            <CopyIcon size={16} /> Duplicate
           </Link>
           <button type="button" className="rb-button rb-button--danger-outline" onClick={() => setConfirming(true)}>
             <TrashIcon size={16} /> Delete
@@ -253,15 +263,34 @@ export default function RecipeDetail({ book, version, onChanged, groceryPlan, on
 
           <section className="recipe-detail__steps" aria-labelledby="steps-heading">
             <h2 id="steps-heading">Method</h2>
+            <p className="recipe-detail__progress" aria-live="polite">
+              {stepsDone.size === 0
+                ? 'Tick each step off when it’s done.'
+                : `${stepsDone.size} of ${recipe.instructions.length} steps done`}
+            </p>
             <ol className="step-list">
-              {recipe.instructions.map((text, index) => (
-                <li key={`${index}-${text.slice(0, 12)}`} className="step">
-                  <span className="step__number" aria-hidden="true">
-                    {index + 1}
-                  </span>
-                  <p>{text}</p>
-                </li>
-              ))}
+              {recipe.instructions.map((text, index) => {
+                const done = stepsDone.has(index);
+                return (
+                  <li key={`${index}-${text.slice(0, 12)}`} className={`step${done ? ' step--done' : ''}`}>
+                    <label className="step__label">
+                      <input
+                        type="checkbox"
+                        checked={done}
+                        onChange={() => toggleStep(index)}
+                        aria-label={`Step ${index + 1}`}
+                        aria-describedby={`step-${index}-text`}
+                      />
+                      <span className="step__box" aria-hidden="true">
+                        {index + 1}
+                      </span>
+                      <span id={`step-${index}-text`} className="step__text">
+                        {text}
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
             </ol>
           </section>
         </div>
