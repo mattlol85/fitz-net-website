@@ -1,0 +1,120 @@
+.ai-chat__manage-access {
+  margin-top: 0.5rem;
+}
+
+.ai-access {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ai-access section {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.ai-access h3,
+.ai-access p {
+  margin: 0;
+}
+
+.ai-access h3 {
+  font-size: 0.95rem;
+}
+
+.ai-access p,
+.ai-access__keys span {
+  color: var(--text-secondary);
+  font-size: 0.83rem;
+}
+
+.ai-access progress {
+  display: block;
+  width: 100%;
+  height: 0.65rem;
+  margin: 0.45rem 0;
+  accent-color: var(--button-bg);
+}
+
+.ai-access__row,
+.ai-access__consent,
+.ai-access .ai-chat__button {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.ai-access__row {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.ai-access form {
+  margin: 0.6rem 0;
+  align-items: end;
+}
+
+.ai-access__label {
+  flex: 1 1 13rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.ai-access__consent {
+  margin-top: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ai-access__consent input {
+  margin: 0;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--button-bg);
+}
+
+.ai-access__secret,
+.ai-access__keys {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.ai-access__secret {
+  background: var(--bg-secondary);
+  border-color: var(--link-hover);
+}
+
+.ai-access__secret code {
+  display: block;
+  user-select: all;
+  margin: 0.5rem 0 0.85rem;
+}
+
+.ai-access__keys {
+  list-style: none;
+}
+
+.ai-access__keys li + li {
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.65rem;
+  margin-top: 0.65rem;
+}
+
+.ai-access__guide {
+  margin-top: 0.8rem;
+}
+
+.ai-access__guide summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ai-access__guide ol {
+  padding-left: 1.3rem;
+}
+
+.ai-access__guide a {
+  color: var(--link-hover);
+}

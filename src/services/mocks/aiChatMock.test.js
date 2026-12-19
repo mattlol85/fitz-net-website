@@ -21,6 +21,21 @@ describe('aiChatMock', () => {
     configureMock({ latencyMs: 0, tokenDelayMs: 0, thinkDelayMs: 0, loadDelayMs: 0 });
   });
 
+  it('should isolate key lists, revocation and privacy settings and never return the secret again', async () => {
+    const request = (sub, method = 'GET', path = '', body) =>
+      handleRequest(method, '/ai/inference' + path, { token: 'header.' + btoa(JSON.stringify({ sub })), body });
+    const { key, secret } = await request('alice', 'POST', '/keys', { name: 'Laptop' });
+    expect(secret).toBeTruthy();
+    const access = await request('alice', 'PUT', '/privacy', { communityOptIn: true });
+    expect(access.poolIds).toContain('community');
+    expect(access.keys).toEqual([key]);
+    expect(JSON.stringify(await request('alice'))).not.toContain(secret);
+    expect(await request('bob')).toMatchObject({ keys: [], poolIds: ['private'], communityOptIn: false });
+    await expect(request('bob', 'DELETE', '/keys/' + key.id)).rejects.toMatchObject({ status: 404 });
+    expect((await request('alice', 'DELETE', '/keys/' + key.id)).keys[0].revokedAt).toBeTruthy();
+    await expect(request('alice', 'DELETE', '/keys/' + key.id)).rejects.toMatchObject({ status: 404 });
+  });
+
   it('should expose three nodes: loaded, cold and offline, with Auto rows', async () => {
     const catalogue = await get('/ai/models');
 
