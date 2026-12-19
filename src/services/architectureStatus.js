@@ -37,17 +37,14 @@ function nestedHealthStatus(apiStatuses, { configName, path, fallbackPath }) {
 /**
  * Reachability probe for GamerBell's OTA endpoint. Used to infer the
  * Esp32FitznetBell pipeline is alive without a dedicated firmware health
- * endpoint. Resolves to a NODE_STATUS, never throws.
+ * endpoint. Goes through the site's own proxy, like the GamerBell health check.
+ * Resolves to a NODE_STATUS, never throws.
  */
-export async function probeGamerBellOta(gamerBellUrl, { timeoutMs = 4000 } = {}) {
-  const url = import.meta.env.PROD
-    ? `${gamerBellUrl}/api/firmware/latest`
-    : '/gamerbell-firmware/latest';
-
+export async function probeGamerBellOta({ timeoutMs = 4000 } = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(url, {
+    const response = await fetch('/gamerbell-firmware/latest', {
       headers: { Accept: 'application/json' },
       signal: controller.signal,
     });
@@ -98,7 +95,7 @@ export async function resolveInferredStatuses(nodes, apiStatuses) {
         if (!fromApi?.online || !gamerBellConfig) {
           return [node.id, NODE_STATUS.INFERRED_UNKNOWN];
         }
-        return [node.id, await probeGamerBellOta(gamerBellConfig.url)];
+        return [node.id, await probeGamerBellOta()];
       }
       return [node.id, NODE_STATUS.INFERRED_UNKNOWN];
     })
