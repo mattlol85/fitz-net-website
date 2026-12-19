@@ -448,6 +448,7 @@ export default function useAiChat({
             ...m,
             status: 'cancelled',
             live: null,
+            activity: null,
             generation: m.generation ? { ...m.generation, finishReason: 'cancelled' } : m.generation,
           }));
           return { restoreDraft: false };
@@ -459,6 +460,7 @@ export default function useAiChat({
             ...m,
             status: 'error',
             live: null,
+            activity: null,
             error: { code: err.code || 'CONNECTION_LOST', message: err.message },
           }));
           return { restoreDraft: false };

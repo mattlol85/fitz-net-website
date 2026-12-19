@@ -463,8 +463,15 @@ async function runTurn(conv, { userMessage, target, signal, onEvent, userText })
       },
     });
 
+    const activity = (sequence, state) => events('activity', {
+      requestId: assistant.id, sequence, state,
+      assignments: state === 'queued' || state === 'terminated'
+        ? [] : [{ workerId: node.id, workerName: node.name, model }],
+    });
+    activity(1, 'queued');
     let loadMs = 0;
     if (!node.loaded.includes(model)) {
+      activity(2, 'loading');
       events('status', {
         phase: 'loading_model', nodeId: node.id, model, message: `Loading ${model} on ${node.name}…`,
       });
@@ -475,6 +482,7 @@ async function runTurn(conv, { userMessage, target, signal, onEvent, userText })
       await sleep(mockConfig.thinkDelayMs, signal);
     }
     events('status', { phase: 'generating' });
+    activity(3, 'generating');
 
     if (userText?.startsWith('/fail')) {
       assistant.content = 'The connection to the node dro';
@@ -539,6 +547,7 @@ async function runTurn(conv, { userMessage, target, signal, onEvent, userText })
       messageId: assistant.id, userMessageId: userMessage?.id ?? null, promptTokens, completionTokens,
       contextLength: details.contextLength, finishReason: 'stop', contextOverflow: overflow, stats,
     };
+    activity(4, 'terminated');
     events('done', data);
     return { event: 'done', data };
   } catch (err) {

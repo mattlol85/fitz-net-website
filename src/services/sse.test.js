@@ -56,11 +56,12 @@ describe('readSseStream', () => {
   it('should deliver events in order and resolve with the done event', async () => {
     const { events, terminal } = await collect([
       'event: meta\ndata: {"model":"m"}\n\n',
+      'event: activity\ndata: {"requestId":"a1","state":"queued"}\n\n',
       'event: token\ndata: {"content":"Hi"}\n\n',
       'event: done\ndata: {"promptTokens":3}\n\n',
     ]);
 
-    expect(events.map(([name]) => name)).toEqual(['meta', 'token', 'done']);
+    expect(events.map(([name]) => name)).toEqual(['meta', 'activity', 'token', 'done']);
     expect(terminal).toEqual({ event: 'done', data: { promptTokens: 3 } });
   });
 
