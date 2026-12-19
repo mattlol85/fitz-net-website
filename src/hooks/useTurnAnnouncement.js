@@ -24,7 +24,9 @@ export default function useTurnAnnouncement(messages, streaming, resetKey) {
   useEffect(() => {
     if (streaming) {
       sawTurn.current = true;
-      if (assistant?.live?.text) setText(assistant.live.text);
+      // The activity region announces the phase and worker details together.
+      if (assistant?.activity) setText('');
+      else if (assistant?.live?.text) setText(assistant.live.text);
       else if (hasOutput) setText('Generating');
       else setText('Waiting for the model');
       return;
@@ -38,7 +40,7 @@ export default function useTurnAnnouncement(messages, streaming, resetKey) {
     } else {
       setText('Reply finished');
     }
-  }, [streaming, assistant?.live?.text, assistant?.status, assistant?.error?.message, hasOutput]);
+  }, [streaming, assistant?.activity, assistant?.live?.text, assistant?.status, assistant?.error?.message, hasOutput]);
 
   return text;
 }

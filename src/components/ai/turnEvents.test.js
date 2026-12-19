@@ -68,6 +68,24 @@ describe('applyTurnEvent', () => {
     });
   });
 
+  it('should isolate concurrent prompts by assistant ID and ignore stale events after termination', () => {
+    const first = applyTurnEvent(pending, 'meta', META);
+    const second = applyTurnEvent(pending, 'meta', { ...META, assistantMessageId: 'a2' });
+    const activity = { requestId: 'a1', state: 'loading', sequence: 2, assignments: [{ workerName: 'A', model: 'm' }] };
+    const loading = applyTurnEvent(first, 'activity', activity);
+    expect(loading.activity.state).toBe('loading');
+    expect(applyTurnEvent(second, 'activity', activity)).toBe(second);
+    expect(applyTurnEvent(loading, 'activity', { ...activity, sequence: 1 })).toBe(loading);
+    const ended = applyTurnEvent(loading, 'activity', { ...activity, sequence: 3, state: 'terminated' });
+    expect(ended.activity.assignments).toEqual([]);
+    expect(applyTurnEvent(ended, 'activity', { ...activity, sequence: 4 })).toBe(ended);
+    for (const event of ['done', 'error']) {
+      const closed = applyTurnEvent(loading, event, {});
+      expect(closed.activity).toBeNull();
+      expect(applyTurnEvent(closed, 'activity', activity)).toBe(closed);
+    }
+  });
+
   it('should leave the message untouched for unknown events', () => {
     expect(applyTurnEvent(pending, 'tool_call', { id: '1' })).toBe(pending);
   });

@@ -6,7 +6,7 @@
  */
 
 /** Events the AI chat turn stream defines. Anything else is ignored (the contract allows new ones). */
-export const TURN_EVENTS = ['meta', 'status', 'thinking', 'token', 'done', 'error'];
+export const TURN_EVENTS = ['meta', 'activity', 'status', 'thinking', 'token', 'done', 'error'];
 
 /** Events that end a turn. */
 const TERMINAL_EVENTS = ['done', 'error'];
