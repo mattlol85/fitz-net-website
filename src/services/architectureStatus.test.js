@@ -142,19 +142,19 @@ describe('probeGamerBellOta', () => {
 
   it('resolves INFERRED_ONLINE on a successful response', async () => {
     fetch.mockResolvedValueOnce({ ok: true });
-    const status = await probeGamerBellOta('https://gamerbell.example.com');
+    const status = await probeGamerBellOta();
     expect(status).toBe(NODE_STATUS.INFERRED_ONLINE);
   });
 
   it('resolves INFERRED_UNKNOWN on a failed response', async () => {
     fetch.mockResolvedValueOnce({ ok: false });
-    const status = await probeGamerBellOta('https://gamerbell.example.com');
+    const status = await probeGamerBellOta();
     expect(status).toBe(NODE_STATUS.INFERRED_UNKNOWN);
   });
 
   it('resolves INFERRED_UNKNOWN instead of throwing on a network error', async () => {
     fetch.mockRejectedValueOnce(new Error('network down'));
-    const status = await probeGamerBellOta('https://gamerbell.example.com');
+    const status = await probeGamerBellOta();
     expect(status).toBe(NODE_STATUS.INFERRED_UNKNOWN);
   });
 });
@@ -222,14 +222,14 @@ describe('architecture status edge cases', () => {
     expect(deriveNodeStatus(node, [{ name: 'fitz-net-api', online: true, health: {} }])).toBe(NODE_STATUS.UNKNOWN);
   });
 
-  it('should probe the production GamerBell firmware endpoint in production builds', async () => {
+  it('should probe GamerBell firmware through the same-origin proxy in production builds', async () => {
     vi.stubEnv('PROD', true);
     fetch.mockResolvedValueOnce({ ok: true });
 
-    const status = await probeGamerBellOta('https://gamerbell.example.com');
+    const status = await probeGamerBellOta();
 
     expect(status).toBe(NODE_STATUS.INFERRED_ONLINE);
-    expect(fetch.mock.calls[0][0]).toBe('https://gamerbell.example.com/api/firmware/latest');
+    expect(fetch.mock.calls[0][0]).toBe('/gamerbell-firmware/latest');
   });
 });
 

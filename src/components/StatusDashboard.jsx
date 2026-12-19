@@ -17,6 +17,13 @@ export const HISTORY_LENGTH = 20;
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
+/** A proxy answers 502/504 for a service it can't reach; that is down, not merely unhealthy. */
+function assertReachable(response) {
+  if (response.status === 502 || response.status === 504) {
+    throw new Error(`proxy could not reach it (HTTP ${response.status})`);
+  }
+}
+
 async function checkApi(api) {
   try {
     if (api.local) {
@@ -32,16 +39,19 @@ async function checkApi(api) {
       };
     }
 
-    // Use proxy paths for development, full URLs for production
+    // GamerBell always goes through the site's own proxy (nginx in production, Vite in dev): a
+    // browser or network that blocks its hostname would otherwise report a healthy server as down.
     const proxyPath = api.name === 'fitz-net-api' ? '/actuator-fitz' : '/actuator-gamerbell';
-    const infoUrl = import.meta.env.PROD ? `${api.url}/actuator/info` : `${proxyPath}/info`;
-    const healthUrl = import.meta.env.PROD ? `${api.url}/actuator/health` : `${proxyPath}/health`;
+    const direct = import.meta.env.PROD && api.name !== 'gamerbell';
+    const base = direct ? `${api.url}/actuator` : proxyPath;
 
-    const infoResponse = await fetch(infoUrl, { headers: { Accept: 'application/json' } });
+    const infoResponse = await fetch(`${base}/info`, { headers: { Accept: 'application/json' } });
+    assertReachable(infoResponse);
     const info = infoResponse.ok ? await infoResponse.json() : null;
 
     const started = now();
-    const healthResponse = await fetch(healthUrl, { headers: { Accept: 'application/json' } });
+    const healthResponse = await fetch(`${base}/health`, { headers: { Accept: 'application/json' } });
+    assertReachable(healthResponse);
     const latencyMs = now() - started;
     const health = healthResponse.ok ? await healthResponse.json() : null;
 

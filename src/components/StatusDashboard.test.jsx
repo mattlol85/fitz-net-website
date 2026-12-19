@@ -130,7 +130,7 @@ describe('StatusDashboard endpoint handling', () => {
     vi.unstubAllEnvs();
   });
 
-  it('should call the absolute actuator URLs in production builds', async () => {
+  it('should check the API directly and GamerBell through the same-origin proxy in production builds', async () => {
     vi.stubEnv('PROD', true);
     fetch.mockImplementation(async (url) => ({
       ok: true,
@@ -142,7 +142,20 @@ describe('StatusDashboard endpoint handling', () => {
     await waitFor(() =>
       expect(fetch).toHaveBeenCalledWith('https://api.fitznet.org/actuator/info', expect.anything())
     );
-    expect(fetch).toHaveBeenCalledWith('https://gamerbell.fitznet.org/actuator/health', expect.anything());
+    expect(fetch).toHaveBeenCalledWith('/actuator-gamerbell/health', expect.anything());
+    expect(fetch.mock.calls.some(([url]) => url.startsWith('https://gamerbell.'))).toBe(false);
+  });
+
+  it.each([502, 504])('should report GamerBell down when the proxy answers %i', async (status) => {
+    fetch.mockImplementation(async (url) => (
+      url.includes('gamerbell')
+        ? { ok: false, status }
+        : { ok: true, json: async () => ({ status: 'UP' }) }
+    ));
+
+    render(<StatusDashboard />);
+
+    expect(await screen.findByRole('heading', { name: 'GamerBell is down' })).toBeInTheDocument();
   });
 
   it('should record a service as having no health when its health endpoint errors', async () => {
