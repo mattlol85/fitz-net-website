@@ -163,6 +163,49 @@
 }
 
 /* Live status: loading the model, waiting for the first token */
+.ai-chat__activity,
+.ai-chat__assignment,
+.ai-chat__activity-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ai-chat__activity {
+  margin-bottom: 0.6rem;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.ai-chat__activity-state {
+  margin-right: 0.25rem;
+  font-weight: 600;
+}
+
+.ai-chat__assignment {
+  min-width: 0;
+  padding: 0.15rem 0.55rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+}
+
+.ai-chat__assignment strong {
+  color: var(--text-primary);
+}
+
+.ai-chat__assignment code {
+  font-family: var(--ai-mono);
+  font-size: 0.93em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-chat__activity .ai-chat__spinner {
+    animation: none;
+  }
+}
+
 .ai-chat__phase {
   display: flex;
   align-items: center;

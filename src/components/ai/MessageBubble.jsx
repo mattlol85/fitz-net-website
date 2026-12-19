@@ -7,17 +7,20 @@ import ThinkingBlock from './ThinkingBlock';
 import { MessageControls } from './messageControls';
 import { deriveAlternatives, showsFailover } from './aiChatUtils';
 import AttachmentThumb from './AttachmentThumb';
+import { displayLabel } from './turnEvents';
 import { AlertIcon } from './icons';
 import '../../css/ai/controls.css';
 
 /** "model · node" plus an "auto" chip when Auto routed the reply, then the reply's stats. */
 function GenerationTag({ generation }) {
-  if (!generation?.model) return null;
+  const model = displayLabel(generation?.model);
+  const nodeName = displayLabel(generation?.nodeName);
+  if (!model) return null;
   return (
     <div className="ai-chat__tag" data-testid="generation-tag">
       <span className="ai-chat__chip">
-        {generation.model}
-        {generation.nodeName ? ` · ${generation.nodeName}` : ''}
+        {model}
+        {nodeName ? ` · ${nodeName}` : ''}
       </span>
       {generation.auto && <span className="ai-chat__chip ai-chat__chip--auto">auto</span>}
       {generation.presetName && (
@@ -81,6 +84,25 @@ function ErrorFailover({ message }) {
   );
 }
 
+const phaseLabels = { queued: 'Queued', loading: 'Loading', generating: 'Generating' };
+
+function TurnActivity({ activity }) {
+  return (
+    <div className="ai-chat__activity" role="status" aria-label="Inference activity" aria-atomic="true">
+      <span className="ai-chat__activity-state">
+        <span className="ai-chat__spinner" aria-hidden="true" />
+        {phaseLabels[activity.state]}
+      </span>
+      {activity.assignments.map(({ workerName, model }, index) => (
+        <span className="ai-chat__assignment" key={index}>
+          <strong>{workerName}</strong>
+          <code>{model}</code>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function AssistantMessage({ message, laterCount, isLast }) {
   const { onOpenPicker } = useContext(MessageControls);
   const [picker, setPicker] = useState(null);
@@ -88,7 +110,8 @@ function AssistantMessage({ message, laterCount, isLast }) {
   const overflowed = message.contextOverflow || message.generation?.contextOverflow;
   const streaming = message.status === 'streaming';
   const hasText = Boolean(message.content);
-  const waiting = streaming && !hasText && !message.thinking && !message.live;
+  const activity = streaming && message.activity;
+  const waiting = streaming && !hasText && !message.thinking && !message.live && !activity;
   const interrupted = message.status === 'error' && message.error?.code === 'INTERRUPTED';
   const failed = message.status === 'error' && !interrupted;
   const failoverCode = showsFailover(message);
@@ -101,6 +124,8 @@ function AssistantMessage({ message, laterCount, isLast }) {
     >
       <div className="ai-chat__avatar" aria-hidden="true">M</div>
       <div className="ai-chat__bubble">
+        {activity && activity.state !== 'terminated' && <TurnActivity activity={activity} />}
+
         {message.thinking && (
           <ThinkingBlock
             text={message.thinking}
@@ -176,7 +201,7 @@ function AssistantMessage({ message, laterCount, isLast }) {
           </p>
         )}
 
-        <GenerationTag generation={message.generation} />
+        {!activity && <GenerationTag generation={message.generation} />}
 
         {!streaming && (
           <AssistantActions message={message} laterCount={laterCount} picker={picker} onPickerChange={setPicker} />

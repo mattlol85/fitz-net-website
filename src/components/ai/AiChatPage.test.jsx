@@ -287,6 +287,38 @@ describe('AiChatPage new chat', () => {
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
   });
 
+  it('should show authorized workers and models, replacing assignments until termination', async () => {
+    const user = userEvent.setup();
+    const turn = scriptTurn();
+    renderPage();
+    await waitForReady();
+    await typeAndSend(user, 'Explain streaming');
+    await turn.whenStarted();
+    await turn.emit('meta', { ...META, nodeName: '10.0.0.1' });
+    const update = (sequence, state, assignments = []) =>
+      turn.emit('activity', { requestId: 'a1', sequence, state, assignments });
+    const activity = () => screen.queryByRole('status', { name: 'Inference activity' });
+    await update(1, 'queued');
+    expect(activity()).toHaveTextContent('Queued');
+    const a = { workerId: 'secret-id', workerName: 'Studio', model: 'coder:4b' };
+    const b = { workerId: 'private', workerName: 'Notebook', model: 'writer:2b' };
+    await update(2, 'loading', [a, b]);
+    expect(activity()).toHaveTextContent('Loading');
+    for (const name of ['Studio', 'coder:4b', 'Notebook', 'writer:2b']) {
+      expect(activity()).toHaveTextContent(name);
+    }
+    await update(3, 'generating', [b, { workerId: 'secret-id', workerName: '10.0.0.1', model: 'local' }]);
+    await turn.emit('token', { content: 'Partial' });
+    expect(activity()).toHaveTextContent('Generating');
+    expect(activity()).toHaveTextContent('Notebook');
+    expect(activity()).not.toHaveTextContent(/Studio|coder:4b|secret-id|10\.0\.0\.1/);
+    await update(4, 'terminated');
+    expect(activity()).toBeNull();
+    await turn.emit('done', DONE);
+    await turn.finish('done', DONE);
+    expect(screen.queryByText(/10\.0\.0\.1/)).not.toBeInTheDocument();
+  });
+
   it('should abort the request when Stop is pressed and keep the partial reply', async () => {
     const user = userEvent.setup();
     const turn = scriptTurn();
@@ -295,13 +327,16 @@ describe('AiChatPage new chat', () => {
     await typeAndSend(user, 'Write a long story');
     await turn.whenStarted();
     await turn.emit('meta', META);
+    await turn.emit('activity', { requestId: 'a1', state: 'generating', sequence: 1, assignments: [] });
     await turn.emit('token', { content: 'Once upon' });
+    expect(screen.getByText('Generating')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Stop' }));
 
     expect(turn.signal.aborted).toBe(true);
     expect(await screen.findByText('Stopped')).toBeInTheDocument();
     expect(screen.getByText('Once upon')).toBeInTheDocument();
+    expect(screen.queryByText('Generating')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
@@ -338,7 +373,9 @@ describe('AiChatPage new chat', () => {
     await typeAndSend(user, 'Hi');
     await turn.whenStarted();
     await turn.emit('meta', META);
+    await turn.emit('activity', { requestId: 'a1', state: 'generating', sequence: 1, assignments: [] });
     await turn.emit('token', { content: 'Half a sent' });
+    expect(screen.getByText('Generating')).toBeInTheDocument();
 
     await turn.fail(Object.assign(new Error('The connection closed before the reply finished.'), { code: 'STREAM_CLOSED' }));
 
@@ -346,6 +383,7 @@ describe('AiChatPage new chat', () => {
     expect(alert).toHaveTextContent('The connection closed before the reply finished.');
     expect(alert).toHaveTextContent('STREAM_CLOSED');
     expect(screen.getByText('Half a sent')).toBeInTheDocument();
+    expect(screen.queryByText('Generating')).not.toBeInTheDocument();
   });
 
   it('should undo the optimistic messages and restore the draft when the API rejects the send', async () => {
