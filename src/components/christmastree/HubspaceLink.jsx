@@ -32,8 +32,10 @@ export default function HubspaceLink({ token, status, onStatus }) {
   if (waitingForCode) {
     return (
       <form className="ct-card ct-form" onSubmit={(e) => run(e, () => submitHubspaceCode(token, code.trim()))}>
-        <h2>Enter the code from HubSpace</h2>
-        <p className="ct-muted">HubSpace emailed a one-time code to the account’s address. It expires in a few minutes.</p>
+        <div className="ct-form__intro">
+          <h2>Enter the code from HubSpace</h2>
+          <p className="ct-muted">HubSpace emailed a one-time code to the account’s address. It expires in a few minutes.</p>
+        </div>
         <label className="ct-field">
           <span>Code</span>
           <input
@@ -69,11 +71,13 @@ export default function HubspaceLink({ token, status, onStatus }) {
         })
       }
     >
-      <h2>Link the HubSpace account</h2>
-      <p className="ct-muted">
-        Use the email and password from the HubSpace app, the account the tree was set up with. The password is sent to
-        HubSpace once and never saved.
-      </p>
+      <div className="ct-form__intro">
+        <h2>Link the HubSpace account</h2>
+        <p className="ct-muted">
+          Use the email and password from the HubSpace app, the account the tree was set up with. The password is sent to
+          HubSpace once and never saved.
+        </p>
+      </div>
       <label className="ct-field">
         <span>HubSpace email</span>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" required maxLength={254} />

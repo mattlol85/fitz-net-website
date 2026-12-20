@@ -299,14 +299,45 @@
   border-color: color-mix(in srgb, var(--accent) 45%, var(--border-color));
 }
 
-@container (max-width: 560px) {
+/* Three tiles across while the panel is tablet-wide; a slim row per tile in a phone-width column */
+@container (min-width: 480px) and (max-width: 560px) {
   .ai-fleet__summary {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
   }
 
-  .ai-fleet__stat--models {
-    grid-column: 1 / -1;
+  .ai-fleet__stat-value {
+    font-size: 1.35rem;
   }
+}
+
+@container (max-width: 479px) {
+  .ai-fleet__summary {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .ai-fleet__stat {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.6rem;
+    padding: 0.6rem 0.8rem;
+  }
+
+  .ai-fleet__stat-value {
+    font-size: 1.35rem;
+  }
+
+  .ai-fleet__capacity,
+  .ai-fleet__model-status {
+    flex-basis: 100%;
+  }
+}
+
+/* Duo layouts stack the fleet under the map or beside it, so it needs no gap above */
+:root[data-duo-posture]:not([data-duo-posture='single']) .ai-fleet {
+  margin-top: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

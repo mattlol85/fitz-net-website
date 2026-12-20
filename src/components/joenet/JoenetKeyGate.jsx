@@ -10,6 +10,7 @@ import { JOENET_APPS, JOENET_APP_IDS, verifyKey } from '../../services/joenetSer
 function JoenetKeyGate() {
   const { token } = useAuth();
   const { keys, saveKey, forgetKey, forgetAll } = useJoenetKeys();
+  const allVerified = JOENET_APP_IDS.every((app) => keys[app]);
   const [inputs, setInputs] = useState({});
   const [status, setStatus] = useState({});
   const [busy, setBusy] = useState('');
@@ -36,9 +37,9 @@ function JoenetKeyGate() {
   };
 
   return (
-    <section className="joenet-card" aria-label="API keys">
+    <section className={`joenet-card joenet-keys${allVerified ? ' joenet-keys--done' : ''}`} aria-label="API keys">
       <h2 className="joenet-subtitle">API keys</h2>
-      <p className="joenet-muted">
+      <p className="joenet-muted joenet-keys-note">
         Keys are checked against the service, kept only for this browser session, and cleared when
         you log out or close the tab.
       </p>

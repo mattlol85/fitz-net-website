@@ -63,36 +63,25 @@
   display: none;
 }
 
-/* Tabletop posture: game stage on top screen, companion controls deck on bottom screen */
-@media (vertical-viewport-segments: 2) {
-  .marine-park--playing {
-    position: static;
-    display: grid;
-    grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
-    height: calc(100dvh - var(--navbar-height));
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .marine-park--playing .marine-park__frame {
-    grid-row: 1;
-    height: 100%;
-    min-height: 0;
-  }
-
-  .marine-park__companion {
-    grid-row: 3;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    padding: 1rem max(1rem, var(--safe-right)) max(1rem, var(--safe-bottom)) max(1rem, var(--safe-left));
-    background: var(--bg-secondary);
-    border-top: 1px solid var(--border-color);
-  }
+/* The "not installed" message only takes the height it needs, so the page never runs past the screen.
+   Book keeps it on the left page and tabletop on the top screen, so it doesn't straddle the crease. */
+:root[data-duo-posture='cover'] .marine-park--message,
+:root[data-duo-posture='cover-wide'] .marine-park--message {
+  min-height: 0;
+  padding: 1rem;
 }
 
+:root[data-duo-posture='book'] .marine-park--message {
+  min-height: 0;
+  padding: 1.5rem calc(var(--duo-seg-1-w) + var(--duo-hinge-w) + 1rem) 1.5rem 1rem;
+}
+
+:root[data-duo-posture='tabletop'] .marine-park--message {
+  min-height: 0;
+  padding-bottom: calc(var(--duo-seg-1-h) + var(--duo-hinge-h));
+}
+
+/* Tabletop posture: game stage on top screen, companion controls deck on bottom screen */
 :root[data-duo-posture='tabletop'] .marine-park--playing {
   position: static;
   display: grid;

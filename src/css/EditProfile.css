@@ -30,6 +30,20 @@
   gap: 1.25rem;
 }
 
+/* The fields are grouped so the layouts below can place them side by side: identity (heading,
+   username, email, board colour) and security (password change and the buttons). */
+.edit-profile-identity,
+.edit-profile-security {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* With the heading inside the group, this keeps the old 2rem gap under it. */
+.edit-profile-identity > .edit-profile-title {
+  margin-bottom: 0.75rem;
+}
+
 .form-group {
   display: flex;
   flex-direction: column;
@@ -129,11 +143,197 @@
   --button-secondary-bg: #444;
 }
 
+/* Phones (cover and 402px): one column. The board colour row sits its label beside the swatch so the
+   whole form, Save included, is on screen at 382 x 580. */
+@media (max-width: 480px) {
+  .edit-profile-container {
+    padding: 0.4rem 0.5rem;
+    min-height: 0;
+  }
+
+  .edit-profile-card {
+    max-width: none;
+    padding: 0.85rem 1rem;
+  }
+
+  .edit-profile-form,
+  .edit-profile-identity,
+  .edit-profile-security {
+    gap: 0.5rem;
+  }
+
+  .edit-profile-identity > .edit-profile-title {
+    margin: 0 0 0.25rem;
+    font-size: 1.35rem;
+  }
+
+  .edit-profile-card .form-group {
+    gap: 0.3rem;
+  }
+
+  .edit-profile-card .form-group input {
+    padding: 0.5rem 0.7rem;
+  }
+
+  .edit-profile-identity .form-group:last-child {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .edit-profile-identity .form-group:last-child > label {
+    flex: 0 0 5.5rem;
+  }
+
+  .edit-profile-identity .form-group:last-child .board-color-display {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .edit-profile-card .board-color-hint {
+    margin-left: 0;
+    white-space: normal;
+  }
+
+  .edit-profile-security .form-divider {
+    padding-top: 0.4rem;
+  }
+
+  .edit-profile-actions {
+    gap: 0.75rem;
+  }
+}
+
+/* Cover-wide (594 x 368) and flat: identity on the left column, security on the right. */
+:root[data-duo-posture='cover-wide'] .edit-profile-container {
+  padding: 0.5rem 0.75rem;
+  min-height: 0;
+}
+
+:root[data-duo-posture='cover-wide'] .edit-profile-card {
+  max-width: none;
+  padding: 0.75rem 1rem;
+}
+
+:root[data-duo-posture='cover-wide'] .edit-profile-identity > .edit-profile-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  text-align: left;
+}
+
+:root[data-duo-posture='cover-wide'] .edit-profile-form,
+:root[data-duo-posture='flat'] .edit-profile-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 2rem;
+  align-items: start;
+}
+
+:root[data-duo-posture='cover-wide'] .edit-profile-identity,
+:root[data-duo-posture='cover-wide'] .edit-profile-security {
+  gap: 0.6rem;
+}
+
+:root[data-duo-posture='cover-wide'] .edit-profile-card .form-group input {
+  padding: 0.5rem 0.7rem;
+}
+
+:root[data-duo-posture='flat'] .edit-profile-container {
+  padding: 2rem 1.5rem;
+  min-height: 0;
+}
+
+:root[data-duo-posture='flat'] .edit-profile-card {
+  max-width: 660px;
+  padding: 2rem;
+}
+
+:root[data-duo-posture='flat'] .edit-profile-identity > .edit-profile-title {
+  text-align: left;
+  font-size: 1.6rem;
+}
+
+/* Book: one sheet across both pages. Identity on the left page, password and buttons on the right. */
+:root[data-duo-posture='book'] .edit-profile-container {
+  padding: 0;
+  min-height: 0;
+}
+
+:root[data-duo-posture='book'] .edit-profile-card {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-duo-posture='book'] .edit-profile-form {
+  display: grid;
+  grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
+}
+
+:root[data-duo-posture='book'] .edit-profile-identity {
+  grid-column: 1;
+  padding: 1.5rem 1.25rem 1.5rem max(1.5rem, var(--safe-left));
+}
+
+:root[data-duo-posture='book'] .edit-profile-security {
+  grid-column: 3;
+  padding: 1.5rem max(1.5rem, var(--safe-right)) 1.5rem 1.25rem;
+  border-left: 1px solid var(--border-color, #e0e0e0);
+}
+
+:root[data-duo-posture='book'] .edit-profile-identity > .edit-profile-title {
+  margin-top: 0;
+  text-align: left;
+  font-size: 1.6rem;
+}
+
+/* Tabletop: identity fills the top half, security starts at the crease, in the bottom half. */
+:root[data-duo-posture='tabletop'] .edit-profile-container {
+  padding: 0;
+  min-height: 0;
+}
+
+:root[data-duo-posture='tabletop'] .edit-profile-card {
+  max-width: none;
+  padding: 0 max(1rem, var(--safe-right)) max(1rem, var(--safe-bottom)) max(1rem, var(--safe-left));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-duo-posture='tabletop'] .edit-profile-form {
+  display: grid;
+  grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) auto;
+  gap: 0;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+:root[data-duo-posture='tabletop'] .edit-profile-identity {
+  grid-row: 1;
+  padding-top: 1.25rem;
+}
+
+:root[data-duo-posture='tabletop'] .edit-profile-security {
+  grid-row: 3;
+}
+
+:root[data-duo-posture='tabletop'] .edit-profile-identity > .edit-profile-title {
+  margin-top: 0;
+  text-align: left;
+  font-size: 1.5rem;
+}
+
 
 /* ── Board color swatch ─────────────────────────────────────────────────── */
 
 .board-color-display {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 0.6rem 0.75rem;

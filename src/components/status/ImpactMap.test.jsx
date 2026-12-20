@@ -264,6 +264,34 @@ describe('ImpactMap', () => {
       expect(onJumpToFleet).toHaveBeenCalled();
     });
 
+    it('should scroll the detail into view on a narrow screen', () => {
+      const scrollIntoView = vi.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      window.matchMedia = vi.fn(() => ({ matches: true }));
+      try {
+        renderMap({ selectedId: 'mongo' });
+
+        expect(scrollIntoView).toHaveBeenCalled();
+      } finally {
+        delete window.matchMedia;
+        delete Element.prototype.scrollIntoView;
+      }
+    });
+
+    it('should leave the page alone when the detail opens on a wide screen', () => {
+      const scrollIntoView = vi.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      window.matchMedia = vi.fn(() => ({ matches: false }));
+      try {
+        renderMap({ selectedId: 'mongo' });
+
+        expect(scrollIntoView).not.toHaveBeenCalled();
+      } finally {
+        delete window.matchMedia;
+        delete Element.prototype.scrollIntoView;
+      }
+    });
+
     it('should move to another component from a link in the panel', async () => {
       const user = userEvent.setup();
       const { onSelect } = renderMap({ selectedId: 'mongo' });

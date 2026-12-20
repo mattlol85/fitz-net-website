@@ -1,7 +1,9 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
+import userEvent from '@testing-library/user-event';
+import { mockMatchMedia } from '../utils/mockMatchMedia';
 import Navbar from './Navbar.jsx';
 import * as AuthContext from '../contexts/AuthContext';
 
@@ -124,5 +126,55 @@ describe('Navbar on Lori-Net', () => {
     expect(screen.queryByRole('link', { name: 'Pantry' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Spider' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Home' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Navbar menu on small screens', () => {
+  let restore;
+  afterEach(() => restore?.());
+
+  const renderAt = (width) => {
+    restore = mockMatchMedia({ width, touch: true });
+    renderNavbar({ hasPermission: () => true });
+  };
+
+  it('should fold the links into a menu that closes on Escape and returns focus', async () => {
+    const user = userEvent.setup();
+    renderAt(382);
+    const button = screen.getByRole('button', { name: 'Menu' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
+
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Logout' })).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
+    expect(button).toHaveFocus();
+  });
+
+  it('should close the menu after following a link', async () => {
+    const user = userEvent.setup();
+    renderAt(382);
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(screen.getByRole('link', { name: 'Status' }));
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('should fold a long link list on a tablet but keep a short one in the bar', () => {
+    renderAt(820);
+    expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
+    cleanup();
+    renderNavbar({ hasPermission: () => false });
+    expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Status' })).toBeInTheDocument();
+  });
+
+  it('should keep the links in the bar on a wide screen', () => {
+    renderAt(1200);
+    expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument();
   });
 });

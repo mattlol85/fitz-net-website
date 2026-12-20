@@ -27,6 +27,14 @@
 }
 
 /* Tab bars (route sub-tabs, app switcher, section switcher) */
+/* App.css styles every bare nav (card, shadow, padding) and nav link (uppercase, 18px): undo that here. */
+nav.joenet-tabs {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
 .joenet-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -36,6 +44,9 @@
 }
 
 .joenet-tab {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
   padding: 0.5rem 0.9rem;
   border: 1px solid transparent;
   border-bottom: none;
@@ -43,7 +54,11 @@
   background: transparent;
   color: var(--link-color);
   font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
   text-decoration: none;
+  text-transform: none;
   cursor: pointer;
 }
 
@@ -118,6 +133,39 @@
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.75rem;
+}
+
+
+/* Key card once every key is verified: one slim row (the explanation stays for screen readers) */
+.joenet-keys--done {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.joenet-keys--done > .joenet-subtitle {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.joenet-keys--done .joenet-keys-note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.joenet-keys--done .joenet-key-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
 }
 
 /* Forms and controls */
@@ -299,46 +347,79 @@
   }
 }
 
+/* Touch screens: every control at least 44px tall */
+@media (pointer: coarse) {
+  .joenet-tab,
+  .joenet-button,
+  .joenet-form input,
+  .joenet-form select,
+  .joenet-console textarea {
+    min-height: 2.75rem;
+  }
+
+  .joenet-table input[type='checkbox'] {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
 /* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
 
 .joenet-pane {
   min-width: 0;
 }
 
-/* Book posture: Joenet title & section nav on left screen, active panel on right screen */
-@media (horizontal-viewport-segments: 2) {
-  .joenet-container {
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
-    height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
-    overflow: hidden;
-  }
-
-  .joenet-pane--nav {
-    grid-column: 1;
-    padding: 1rem 0.85rem 1rem max(1rem, var(--safe-left));
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    background: var(--bg-secondary);
-    border-right: 1px solid var(--border-color);
-  }
-
-  .joenet-pane--nav .joenet-tabs {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .joenet-pane--content {
-    grid-column: 3;
-    padding: 1rem max(1rem, var(--safe-right)) 1rem 0.85rem;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-  }
+/* Cover and cover-wide: short screens, so the title shrinks and the section switcher becomes one
+   scrollable row instead of wrapping into a tall block */
+:root[data-duo-posture='cover'] .joenet-container,
+:root[data-duo-posture='cover-wide'] .joenet-container {
+  padding: 0.75rem 0.75rem 1rem;
 }
 
+/* Wide tables must scroll inside their card, not push the whole page sideways */
+:root:not([data-duo-posture='single']) .joenet-container {
+  width: 100%;
+  min-width: 0;
+}
+
+:root:not([data-duo-posture='single']) .joenet-app,
+:root:not([data-duo-posture='single']) .joenet-pane {
+  min-width: 0;
+}
+
+:root[data-duo-posture='cover'] .joenet-title,
+:root[data-duo-posture='cover-wide'] .joenet-title {
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+}
+
+/* The API key card is the first thing on cover: keep it to a few tight lines */
+:root[data-duo-posture='cover'] .joenet-card {
+  padding: 0.75rem;
+}
+
+:root[data-duo-posture='cover'] .joenet-card > .joenet-muted {
+  font-size: 0.85rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+:root[data-duo-posture='cover'] .joenet-key-row {
+  margin-bottom: 0.4rem;
+}
+
+:root[data-duo-posture='cover'] .joenet-tabs--sections,
+:root[data-duo-posture='cover-wide'] .joenet-tabs--sections {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:root[data-duo-posture='cover'] .joenet-tabs--sections .joenet-tab,
+:root[data-duo-posture='cover-wide'] .joenet-tabs--sections .joenet-tab {
+  flex: 0 0 auto;
+}
+
+/* Book posture: Joenet title & section nav on left screen, active panel on right screen */
 :root[data-duo-posture='book'] .joenet-container {
   max-width: none;
   margin: 0;
@@ -358,9 +439,42 @@
   border-right: 1px solid var(--border-color);
 }
 
-:root[data-duo-posture='book'] .joenet-pane--nav .joenet-tabs {
+/* Left page: the title, a slim column of route tabs, then the app and section switchers */
+:root[data-duo-posture='book'] .joenet-tabs--route {
   flex-direction: column;
-  align-items: stretch;
+  border-bottom: none;
+  margin-bottom: 0.75rem;
+}
+
+:root[data-duo-posture='book'] .joenet-tabs--route .joenet-tab,
+:root[data-duo-posture='book'] .joenet-subnav .joenet-tab {
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+:root[data-duo-posture='book'] .joenet-tabs--route .joenet-tab--active,
+:root[data-duo-posture='book'] .joenet-subnav .joenet-tab--active {
+  border-color: var(--border-color);
+}
+
+:root[data-duo-posture='book'] .joenet-keys-slot .joenet-keys--done {
+  margin-top: 0.75rem;
+}
+
+:root[data-duo-posture='book'] .joenet-subnav .joenet-tabs {
+  border-bottom: none;
+  margin-bottom: 0.5rem;
+}
+
+:root[data-duo-posture='book'] .joenet-subnav .joenet-tabs--sections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+}
+
+:root[data-duo-posture='book'] .joenet-subnav .joenet-tabs--sections .joenet-tab {
+  justify-content: center;
+  text-align: center;
 }
 
 :root[data-duo-posture='book'] .joenet-pane--content {
@@ -371,33 +485,6 @@
 }
 
 /* Tabletop posture: active content on top screen, section tabs & header on bottom screen */
-@media (vertical-viewport-segments: 2) {
-  .joenet-container {
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
-    height: calc(100dvh - var(--navbar-height));
-    overflow: hidden;
-  }
-
-  .joenet-pane--content {
-    grid-row: 1;
-    padding: 0.75rem 1rem;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-  }
-
-  .joenet-pane--nav {
-    grid-row: 3;
-    padding: 0.75rem 1rem max(0.75rem, var(--safe-bottom));
-    overflow-y: auto;
-    border-top: 1px solid var(--border-color);
-    background: var(--bg-secondary);
-  }
-}
-
 :root[data-duo-posture='tabletop'] .joenet-container {
   max-width: none;
   margin: 0;
@@ -421,4 +508,25 @@
   overflow-y: auto;
   border-top: 1px solid var(--border-color);
   background: var(--bg-secondary);
+}
+
+:root[data-duo-posture='tabletop'] .joenet-keys-slot .joenet-keys--done {
+  margin-top: 0.5rem;
+}
+
+:root[data-duo-posture='tabletop'] .joenet-subnav .joenet-tabs {
+  border-bottom: none;
+  margin-bottom: 0.5rem;
+}
+
+:root[data-duo-posture='tabletop'] .joenet-subnav .joenet-tabs--sections {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+:root[data-duo-posture='tabletop'] .joenet-subnav .joenet-tabs--sections .joenet-tab {
+  justify-content: center;
+  text-align: center;
+  font-size: 0.9rem;
 }

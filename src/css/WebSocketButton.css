@@ -267,44 +267,162 @@
   display: contents;
 }
 
-/* Book posture: LED & output screen on left pane, physical bell button on right pane */
-@media (horizontal-viewport-segments: 2) {
-  .websocket-container {
-    padding: 0;
-    align-items: stretch;
-  }
-
-  .websocket-card {
-    max-width: none;
-    width: 100%;
-    border-radius: 0;
-    border: none;
-    box-shadow: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
-    align-items: center;
-  }
-
-  .websocket-pane--display {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    grid-column: 1;
-    padding: 1.25rem;
-  }
-
-  .websocket-pane--controls {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    grid-column: 3;
-    padding: 1.25rem;
-  }
+/* Cover (outer screen, upright): the whole bell fits above the fold, with the press button at the
+   bottom where the thumb reaches. */
+:root[data-duo-posture='cover'] .websocket-container {
+  flex: 1 0 0;
+  min-height: 0;
+  padding: 0.5rem 0.75rem;
+  align-items: stretch;
 }
 
+:root[data-duo-posture='cover'] .websocket-card {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  padding: 1rem 1rem 0.75rem;
+  border-radius: 14px;
+}
+
+:root[data-duo-posture='cover'] .websocket-title {
+  margin-bottom: 0.6rem;
+  font-size: 1.2rem;
+}
+
+:root[data-duo-posture='cover'] .connection-status {
+  margin-bottom: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+:root[data-duo-posture='cover'] .output-section {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0;
+}
+
+:root[data-duo-posture='cover'] .led-container {
+  flex: none;
+}
+
+:root[data-duo-posture='cover'] .led {
+  width: 40px;
+  height: 40px;
+}
+
+:root[data-duo-posture='cover'] .screen {
+  flex: 1;
+  min-height: 3.5rem;
+  padding: 0.5rem;
+  font-size: 0.95rem;
+}
+
+:root[data-duo-posture='cover'] .instruction-text {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 0.85rem;
+}
+
+:root[data-duo-posture='cover'] .ws-button {
+  flex: 1 0 auto;
+  min-height: 6rem;
+  font-size: 1.4rem;
+}
+
+:root[data-duo-posture='cover'] .device-info {
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+}
+
+/* Cover-wide (outer screen, sideways): status, LED and display on the left, the big button on the right. */
+:root[data-duo-posture='cover-wide'] .websocket-container {
+  flex: 1 0 0;
+  min-height: 0;
+  padding: 0.5rem;
+  align-items: stretch;
+}
+
+:root[data-duo-posture='cover-wide'] .websocket-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  max-width: none;
+  padding: 0.5rem 0.75rem;
+  border-radius: 14px;
+}
+
+:root[data-duo-posture='cover-wide'] .websocket-pane--display {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  grid-column: 1;
+  min-width: 0;
+}
+
+:root[data-duo-posture='cover-wide'] .websocket-pane--controls {
+  display: flex;
+  flex-direction: column;
+  grid-column: 2;
+  align-self: stretch;
+  min-width: 0;
+}
+
+:root[data-duo-posture='cover-wide'] .websocket-title {
+  margin-bottom: 0.4rem;
+  font-size: 1rem;
+}
+
+:root[data-duo-posture='cover-wide'] .connection-status {
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+:root[data-duo-posture='cover-wide'] .output-section {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0;
+}
+
+:root[data-duo-posture='cover-wide'] .led-container {
+  flex: none;
+}
+
+:root[data-duo-posture='cover-wide'] .led {
+  width: 36px;
+  height: 36px;
+}
+
+:root[data-duo-posture='cover-wide'] .screen {
+  flex: 1;
+  min-height: 3rem;
+  padding: 0.4rem;
+  font-size: 0.85rem;
+}
+
+:root[data-duo-posture='cover-wide'] .instruction-text {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+}
+
+:root[data-duo-posture='cover-wide'] .ws-button {
+  flex: 1 1 auto;
+  min-height: 0;
+  font-size: 1.3rem;
+}
+
+:root[data-duo-posture='cover-wide'] .device-info {
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+}
+
+/* Book (inner screen, sideways): status, LED and display on the left page; the bell on the right page,
+   with the press button filling the page. */
 :root[data-duo-posture='book'] .websocket-container {
   padding: 0;
+  min-height: 0;
   align-items: stretch;
 }
 
@@ -316,64 +434,66 @@
   box-shadow: none;
   padding: 0;
   display: grid;
-  grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
-  align-items: center;
+  grid-template-columns: minmax(0, var(--duo-seg-0-w)) var(--duo-hinge-w) minmax(0, 1fr);
+  align-items: stretch;
 }
 
 :root[data-duo-posture='book'] .websocket-pane--display {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-evenly;
   grid-column: 1;
-  padding: 1.25rem;
+  padding: 1rem 1.25rem;
+  min-width: 0;
 }
 
 :root[data-duo-posture='book'] .websocket-pane--controls {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   grid-column: 3;
-  padding: 1.25rem;
+  padding: 1rem 1.25rem;
+  min-width: 0;
 }
 
-/* Tabletop posture: LED + screen on top display, giant tactile button on bottom deck */
-@media (vertical-viewport-segments: 2) {
-  .websocket-container {
-    padding: 0;
-    align-items: stretch;
-  }
-
-  .websocket-card {
-    max-width: none;
-    width: 100%;
-    border-radius: 0;
-    border: none;
-    box-shadow: none;
-    padding: 0;
-    display: grid;
-    grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
-  }
-
-  .websocket-pane--display {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    grid-row: 1;
-    padding: 0.75rem 1.25rem;
-    overflow-y: auto;
-  }
-
-  .websocket-pane--controls {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    grid-row: 3;
-    padding: 0.75rem 1.25rem max(0.75rem, var(--safe-bottom));
-    border-top: 1px solid var(--border-color);
-  }
+:root[data-duo-posture='book'] .websocket-title {
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
 }
 
+:root[data-duo-posture='book'] .output-section {
+  margin-top: 0;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+:root[data-duo-posture='book'] .led {
+  width: 84px;
+  height: 84px;
+}
+
+:root[data-duo-posture='book'] .screen {
+  min-height: 5.5rem;
+}
+
+:root[data-duo-posture='book'] .instruction-text {
+  margin: 0 0 0.75rem;
+}
+
+:root[data-duo-posture='book'] .ws-button {
+  flex: 1 1 auto;
+  min-height: 8rem;
+  font-size: 2rem;
+}
+
+:root[data-duo-posture='book'] .device-info {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+/* Tabletop (bent): LED and display on the top screen, a tall press button on the bottom deck. */
 :root[data-duo-posture='tabletop'] .websocket-container {
+  flex: 1 0 0;
+  min-height: 0;
   padding: 0;
   align-items: stretch;
 }
@@ -386,7 +506,7 @@
   box-shadow: none;
   padding: 0;
   display: grid;
-  grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
+  grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) minmax(0, 1fr);
 }
 
 :root[data-duo-posture='tabletop'] .websocket-pane--display {
@@ -395,15 +515,34 @@
   justify-content: center;
   grid-row: 1;
   padding: 0.75rem 1.25rem;
+  min-height: 0;
   overflow-y: auto;
 }
 
 :root[data-duo-posture='tabletop'] .websocket-pane--controls {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   grid-row: 3;
   padding: 0.75rem 1.25rem max(0.75rem, var(--safe-bottom));
   border-top: 1px solid var(--border-color);
+  min-height: 0;
 }
 
+:root[data-duo-posture='tabletop'] .websocket-title {
+  margin-bottom: 0.75rem;
+}
+
+:root[data-duo-posture='tabletop'] .instruction-text {
+  margin: 0 0 0.5rem;
+}
+
+:root[data-duo-posture='tabletop'] .ws-button {
+  flex: 1 1 auto;
+  min-height: 6rem;
+  font-size: 1.75rem;
+}
+
+:root[data-duo-posture='tabletop'] .device-info {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}

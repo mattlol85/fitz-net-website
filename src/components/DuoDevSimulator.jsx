@@ -5,6 +5,7 @@ import '../css/DuoDevSimulator.css';
 const OPTIONS = [
   { id: null, label: 'Real' },
   { id: 'cover', label: 'Cover' },
+  { id: 'cover-wide', label: 'Cover wide' },
   { id: 'flat', label: 'Flat' },
   { id: 'book', label: 'Book' },
   { id: 'tabletop', label: 'Tabletop' },

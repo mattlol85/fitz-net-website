@@ -38,4 +38,31 @@ describe('DevicePostureContext', () => {
     await user.click(screen.getByRole('button', { name: 'Reset' }));
     expect(screen.getByTestId('posture')).toHaveTextContent('single');
   });
+
+  it('should offer laptop mode only in flat posture and switch to tabletop with it', async () => {
+    const user = userEvent.setup();
+    function LaptopProbe() {
+      const { posture, canUseLaptopMode, laptopMode, setLaptopMode } = usePosture();
+      return (
+        <div>
+          <span data-testid="posture">{posture}</span>
+          {canUseLaptopMode && (
+            <button type="button" onClick={() => setLaptopMode(!laptopMode)}>Laptop</button>
+          )}
+        </div>
+      );
+    }
+    const { unmount } = render(
+      <DevicePostureProvider initialSimulatedPosture="flat"><LaptopProbe /></DevicePostureProvider>
+    );
+    await user.click(screen.getByRole('button', { name: 'Laptop' }));
+    expect(screen.getByTestId('posture')).toHaveTextContent('tabletop');
+    // Still offered, so it can be turned back off.
+    await user.click(screen.getByRole('button', { name: 'Laptop' }));
+    expect(screen.getByTestId('posture')).toHaveTextContent('flat');
+    unmount();
+
+    render(<DevicePostureProvider initialSimulatedPosture="book"><LaptopProbe /></DevicePostureProvider>);
+    expect(screen.queryByRole('button', { name: 'Laptop' })).toBeNull();
+  });
 });

@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { usePosture } from '../contexts/DevicePostureContext';
+import useMediaQuery from '../hooks/useMediaQuery';
+import { MEDIA } from '../constants/breakpoints';
 import {
   init,
   disconnect,
@@ -30,6 +32,8 @@ const OWN_TRAIL_KEY         = '__self__'; // reserved key for own cursor in snak
 function LiveBoard() {
   const { user, token, isAuthenticated } = useAuth();
   const { isTabletop } = usePosture();
+  // Touch screens have no right-click and no hold-to-paint, so they get a tap hint and a compose button.
+  const coarsePointer = useMediaQuery(MEDIA.coarse);
   const canvasRef     = useRef(null);  // outer div
   const trailCanvasRef = useRef(null); // <canvas> overlay for snake trails
   const deckTextareaRef = useRef(null);
@@ -149,6 +153,14 @@ function LiveBoard() {
     setCompose({ xRatio, yRatio, clientX: e.clientX - rect.left, clientY: e.clientY - rect.top });
   }, []);
 
+  // The compose button for touch screens: opens the same box as right-click, at the board's upper middle.
+  const openComposeFromButton = useCallback((e) => {
+    e.stopPropagation();
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setCompose({ xRatio: 0.5, yRatio: 0.4, clientX: rect.width / 2, clientY: rect.height * 0.4 });
+  }, []);
+
   const submitMessage = useCallback((content) => {
     if (!compose) return;
     const trimmed = content.trim();
@@ -166,6 +178,14 @@ function LiveBoard() {
   }, [submitMessage]);
 
   const handleComposeBlur = useCallback(() => { setCompose(null); }, []);
+
+  // Tabletop deck: the note goes where the cursor last was, which is the board's latest position.
+  const postDeckMessage = useCallback(() => {
+    const text = deckDraft.trim();
+    if (!text) return;
+    sendMessage(lastCursor.current.xRatio || 0.5, lastCursor.current.yRatio || 0.5, text);
+    setDeckDraft('');
+  }, [deckDraft]);
 
   useEffect(() => {
     if (compose && composeRef.current) composeRef.current.focus();
@@ -330,12 +350,30 @@ function LiveBoard() {
 
       {/* Hint overlay */}
       <div className="liveboard-hint">
-        <span>Click for a ripple</span>
-        <span className="liveboard-hint__sep" />
-        <span>Hold to paint</span>
-        <span className="liveboard-hint__sep" />
-        <span>Right-click to leave a message</span>
+        {coarsePointer ? (
+          <span>Tap for a ripple</span>
+        ) : (
+          <>
+            <span>Click for a ripple</span>
+            <span className="liveboard-hint__sep" />
+            <span>Hold to paint</span>
+            <span className="liveboard-hint__sep" />
+            <span>Right-click to leave a message</span>
+          </>
+        )}
       </div>
+
+      {coarsePointer && !isTabletop && (
+        <button
+          type="button"
+          className="liveboard-touch-compose"
+          onClick={openComposeFromButton}
+          onMouseDown={(e) => e.stopPropagation()}
+          onContextMenu={(e) => e.stopPropagation()}
+        >
+          Leave a message
+        </button>
+      )}
 
       {/* Ripples */}
       {ripples.map(({ id, x, y }) => (
@@ -429,41 +467,47 @@ function LiveBoard() {
               {Object.keys(cursors).length + 1} active on board
             </span>
           </div>
-          <div className="liveboard-tabletop-deck__row">
+          <ul className="liveboard-tabletop-deck__people" aria-label="People on the board">
+            <li className="liveboard-tabletop-deck__person">
+              <span className="liveboard-tabletop-deck__dot" style={{ background: ownColor }} />
+              {user?.username ? `${user.username} (you)` : 'You'}
+            </li>
+            {Object.entries(cursors).map(([username, { color }]) => (
+              <li key={username} className="liveboard-tabletop-deck__person">
+                <span className="liveboard-tabletop-deck__dot" style={{ background: color }} />
+                {username}
+              </li>
+            ))}
+          </ul>
+          <div className="liveboard-tabletop-deck__composer">
             <textarea
               ref={deckTextareaRef}
               className="liveboard-tabletop-deck__input"
               aria-label="Board message"
               placeholder="Post a note onto the board above…"
-              rows={2}
               maxLength={500}
               value={deckDraft}
               onChange={(e) => setDeckDraft(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
-                  const text = deckDraft.trim();
-                  if (!text) return;
-                  sendMessage(text, lastCursor.current.xRatio || 0.5, lastCursor.current.yRatio || 0.5);
-                  setDeckDraft('');
+                  postDeckMessage();
                 }
               }}
             />
+            <MarkdownToolbar textareaRef={deckTextareaRef} />
+          </div>
+          <div className="liveboard-tabletop-deck__row">
+            <span className="liveboard-tabletop-deck__hint">Enter posts, Shift+Enter adds a line</span>
             <button
               type="button"
               className="liveboard-tabletop-deck__send"
               disabled={!deckDraft.trim()}
-              onClick={() => {
-                const text = deckDraft.trim();
-                if (!text) return;
-                sendMessage(text, lastCursor.current.xRatio || 0.5, lastCursor.current.yRatio || 0.5);
-                setDeckDraft('');
-              }}
+              onClick={postDeckMessage}
             >
               Post
             </button>
           </div>
-          <MarkdownToolbar textareaRef={deckTextareaRef} />
         </div>
       )}
     </div>

@@ -320,3 +320,21 @@
     display: inline-flex;
   }
 }
+
+/* Touch: the conversation list's rows, search and New chat are 44px tall. */
+@media (pointer: coarse) {
+  .ai-chat .ai-chat__new-chat,
+  .ai-chat .ai-chat__search,
+  .ai-chat .ai-chat__conv-main {
+    min-height: var(--tap-target);
+  }
+
+  .ai-chat .ai-chat__search input {
+    min-height: var(--tap-target);
+  }
+
+  .ai-chat .ai-chat__conv-more {
+    width: var(--tap-target);
+    height: var(--tap-target);
+  }
+}

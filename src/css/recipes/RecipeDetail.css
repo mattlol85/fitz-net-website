@@ -159,7 +159,13 @@
 .recipe-detail__body {
   display: grid;
   gap: 2rem;
-  padding-top: 1.5rem;
+  padding-top: 0;
+}
+
+/* The hero and ingredients share a wrapper so the duo postures can scroll them as one column.
+   Here (and on phones) the wrapper is layout-neutral. */
+.recipe-detail__side {
+  display: contents;
 }
 
 .recipe-detail__body h2 {
@@ -294,7 +300,12 @@
   .recipe-detail__body {
     grid-template-columns: minmax(250px, 0.8fr) 1.4fr;
     gap: 2.5rem;
+    row-gap: 1.5rem;
     align-items: start;
+  }
+
+  .recipe-detail__hero {
+    grid-column: 1 / -1;
   }
 
   .recipe-detail__ingredients {
@@ -306,120 +317,233 @@
 
 /* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
 
-/* Book posture — True Cookbook Spread:
-   Left screen = Recipe Hero + interactive Ingredients checklist
-   Right screen = Action bar + numbered Method steps (independently scrollable) */
-@media (horizontal-viewport-segments: 2) {
-  .recipe-detail {
-    display: flex;
-    flex-direction: column;
-    height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
-    overflow: hidden;
-  }
+/* Cover (upright, ~382 x 580): a small photo sticker beside the title, then the ingredients straight away. */
 
+@media (max-width: 480px) {
   .recipe-detail__bar {
+    gap: 0.4rem;
+    margin-bottom: 0.25rem;
+  }
+  .recipe-detail__actions {
     display: grid;
-    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
-    gap: 0;
-    margin-bottom: 0;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--rb-line);
-    background: var(--bg-primary);
-    flex: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+    width: 100%;
   }
-
-  .recipe-detail__bar > .recipe-back {
-    grid-column: 1;
-    padding-left: max(1rem, var(--safe-left));
+  .recipe-detail__actions > :first-child {
+    grid-column: 1 / -1;
   }
-
-  .recipe-detail__bar > .recipe-detail__actions {
-    grid-column: 3;
-    justify-content: flex-end;
-    gap: 0.25rem;
-    padding-right: max(0.5rem, var(--safe-right));
-  }
-
   .recipe-detail__actions .rb-button {
-    padding: 0.3rem 0.55rem;
-    font-size: 0.78rem;
-    min-height: 34px;
+    min-width: 0;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.92rem;
+    white-space: nowrap;
   }
-
   .recipe-detail__card {
-    flex: 1 1 auto;
-    min-height: 0;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-    background: transparent;
-    display: grid;
-    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
-    grid-template-rows: auto 1fr;
-    overflow: hidden;
+    padding: 0.9rem;
+    border-radius: 22px;
   }
-
   .recipe-detail__hero {
-    grid-column: 1;
-    grid-row: 1;
     flex-direction: row;
-    align-items: center;
-    gap: 0.85rem;
-    padding: 0.75rem 0.85rem 0.75rem max(0.85rem, var(--safe-left));
-    background: var(--rb-surface);
-    border-bottom: 2px dotted var(--rb-line);
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0 0 0.9rem;
   }
-
   .recipe-detail__hero .recipe-photo--hero {
-    width: 88px;
-    height: 88px;
-    flex: none;
-    border-radius: 16px;
+    width: 5.5rem;
+    border-width: 4px;
   }
-
   .recipe-detail__heading {
     align-items: flex-start;
+    gap: 0.45rem;
+    min-width: 0;
     text-align: left;
-    gap: 0.35rem;
   }
-
   .recipe-detail__badges,
   .recipe-detail__facts {
     justify-content: flex-start;
-    gap: 0.3rem;
+    gap: 0.35rem;
   }
-
   .recipe-box .recipe-detail__title {
-    font-size: 1.4rem;
+    font-size: 1.55rem;
+  }
+  .recipe-detail__badges {
+    flex-wrap: wrap;
+    min-width: 0;
   }
 
+  .recipe-detail__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.25rem;
+  }
+  .recipe-detail__facts .recipe-chip--lg {
+    padding: 0.2rem 0.45rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  /* The labels say it all, and without the icons two facts fit on a line. */
+  .recipe-detail__facts .recipe-chip--lg > svg {
+    display: none;
+  }
   .recipe-detail__body {
-    display: contents;
-  }
-
-  .recipe-detail__ingredients {
-    grid-column: 1;
-    grid-row: 2;
-    padding: 1rem 1rem 1.5rem max(1rem, var(--safe-left));
-    background: var(--rb-soft);
-    border-radius: 0;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    min-height: 0;
-  }
-
-  .recipe-detail__steps {
-    grid-column: 3;
-    grid-row: 1 / 3;
-    padding: 1rem max(1rem, var(--safe-right)) 1.5rem 1rem;
-    background: var(--rb-surface);
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    min-height: 0;
+    gap: 1.25rem;
+    padding-top: 0.25rem;
   }
 }
+/* Cover-wide (sideways, ~594 x 368): the left page holds the title, times, rating and ingredients as one
+   column that scrolls; the method sits on the right page from the very top, scrolling on its own. */
+:root[data-duo-posture='cover-wide'] .recipe-box {
+  padding: 0;
+  max-width: none;
+}
 
+:root[data-duo-posture='cover-wide'] .recipe-detail {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
+  overflow: hidden;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__bar {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  margin-bottom: 0;
+  padding: 0.3rem 0.75rem;
+  border-bottom: 1px solid var(--rb-line);
+  background: var(--bg-primary);
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__actions {
+  gap: 0.3rem;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__actions .rb-button {
+  min-height: 40px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__card {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: hidden;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__body {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__side {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  background: var(--rb-soft);
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__hero {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  flex: none;
+  padding: 0.5rem max(0.75rem, var(--safe-left)) 0.5rem;
+  background: var(--rb-surface);
+  border-bottom: 2px dotted var(--rb-line);
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__hero .recipe-photo--hero {
+  display: none;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  min-width: 0;
+  text-align: left;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__badges,
+:root[data-duo-posture='cover-wide'] .recipe-detail__facts {
+  justify-content: flex-start;
+  gap: 0.3rem;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-box .recipe-detail__title {
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__facts .recipe-chip--lg {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-rating {
+  padding: 0.15rem 0.6rem;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__ingredients {
+  grid-column: 1;
+  flex: none;
+  padding: 0.6rem 0.75rem 1rem max(0.75rem, var(--safe-left));
+  background: var(--rb-soft);
+  border-radius: 0;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__steps {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 0;
+  padding: 0.6rem max(0.75rem, var(--safe-right)) 1rem 0.85rem;
+  background: var(--rb-surface);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__body h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.25rem;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-detail__progress {
+  margin-bottom: 0.4rem;
+  font-size: 0.82rem;
+}
+
+:root[data-duo-posture='cover-wide'] .step {
+  padding: 0.4rem 0;
+  gap: 0.6rem;
+}
+
+:root[data-duo-posture='cover-wide'] .step__number {
+  width: 1.7rem;
+  height: 1.7rem;
+  font-size: 0.9rem;
+}
+
+/* Book (two pages, ~951 x 585): the left page holds the photo, title, times and ingredients as one column that
+   scrolls; the method fills the right page. Nothing sits across the crease. */
 :root[data-duo-posture='book'] .recipe-detail {
   display: flex;
   flex-direction: column;
@@ -432,7 +556,7 @@
   grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
   gap: 0;
   margin-bottom: 0;
-  padding: 0.5rem 0;
+  padding: 0.4rem 0;
   border-bottom: 1px solid var(--rb-line);
   background: var(--bg-primary);
   flex: none;
@@ -452,8 +576,8 @@
 
 :root[data-duo-posture='book'] .recipe-detail__actions .rb-button {
   padding: 0.3rem 0.55rem;
-  font-size: 0.78rem;
-  min-height: 34px;
+  font-size: 0.8rem;
+  min-height: 40px;
 }
 
 :root[data-duo-posture='book'] .recipe-detail__card {
@@ -464,34 +588,52 @@
   border-radius: 0;
   box-shadow: none;
   background: transparent;
-  display: grid;
-  grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
-  grid-template-rows: auto 1fr;
+  display: flex;
   overflow: hidden;
 }
 
-:root[data-duo-posture='book'] .recipe-detail__hero {
+:root[data-duo-posture='book'] .recipe-detail__body {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__side {
   grid-column: 1;
   grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__hero {
+  flex: none;
   flex-direction: row;
   align-items: center;
-  gap: 0.85rem;
-  padding: 0.75rem 0.85rem 0.75rem max(0.85rem, var(--safe-left));
+  gap: 0.6rem;
+  padding: 0.45rem 0.85rem 0.45rem max(0.85rem, var(--safe-left));
   background: var(--rb-surface);
   border-bottom: 2px dotted var(--rb-line);
 }
 
 :root[data-duo-posture='book'] .recipe-detail__hero .recipe-photo--hero {
-  width: 88px;
-  height: 88px;
+  width: 56px;
+  height: 56px;
   flex: none;
-  border-radius: 16px;
+  border-radius: 14px;
 }
 
 :root[data-duo-posture='book'] .recipe-detail__heading {
   align-items: flex-start;
   text-align: left;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 :root[data-duo-posture='book'] .recipe-detail__badges,
@@ -501,27 +643,86 @@
 }
 
 :root[data-duo-posture='book'] .recipe-box .recipe-detail__title {
-  font-size: 1.4rem;
+  font-size: 1.3rem;
+  line-height: 1.15;
 }
 
-:root[data-duo-posture='book'] .recipe-detail__body {
-  display: contents;
+:root[data-duo-posture='book'] .recipe-detail__heading {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+/* Category and date on the first line; the title and rating share the second; the facts run full width. */
+:root[data-duo-posture='book'] .recipe-detail__badges {
+  order: 0;
+  width: 100%;
+}
+
+:root[data-duo-posture='book'] .recipe-box .recipe-detail__title {
+  order: 1;
+}
+
+:root[data-duo-posture='book'] .recipe-rating {
+  order: 2;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__facts {
+  order: 3;
+  width: 100%;
+  gap: 0.25rem;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__facts .recipe-chip--lg {
+  padding: 0.1rem 0.45rem;
+  font-size: 0.76rem;
+}
+
+:root[data-duo-posture='book'] .recipe-rating {
+  padding: 0.1rem 0.5rem;
 }
 
 :root[data-duo-posture='book'] .recipe-detail__ingredients {
-  grid-column: 1;
-  grid-row: 2;
-  padding: 1rem 1rem 1.5rem max(1rem, var(--safe-left));
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.6rem;
+  row-gap: 0.1rem;
+  padding: 0.7rem 1rem 1.5rem max(1rem, var(--safe-left));
   background: var(--rb-soft);
   border-radius: 0;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  min-height: 0;
+}
+
+/* The batch stepper sits on the Ingredients heading line to save a row. */
+:root[data-duo-posture='book'] .recipe-detail__ingredients h2 {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__ingredients .batch-stepper {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  margin: 0;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__ingredients .recipe-detail__progress,
+:root[data-duo-posture='book'] .recipe-detail__ingredients .ingredient-list {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+:root[data-duo-posture='book'] .recipe-detail__ingredients .recipe-detail__progress {
+  font-size: 0.82rem;
 }
 
 :root[data-duo-posture='book'] .recipe-detail__steps {
   grid-column: 3;
-  grid-row: 1 / 3;
+  grid-row: 1;
   padding: 1rem max(1rem, var(--safe-right)) 1.5rem 1rem;
   background: var(--rb-surface);
   overflow-y: auto;
@@ -529,117 +730,218 @@
   min-height: 0;
 }
 
-/* Tabletop posture — Hands-Free Kitchen Cooking Stand:
-   Top angled screen = Recipe title + Method steps
-   Bottom flat screen = Interactive Ingredients checklist */
-@media (vertical-viewport-segments: 2) {
-  .recipe-detail {
-    height: calc(100dvh - var(--navbar-height));
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .recipe-detail__bar {
-    padding: 0.25rem 1rem;
-    margin-bottom: 0;
-    border-bottom: 1px solid var(--rb-line);
-    flex: none;
-  }
-
-  .recipe-detail__card {
-    flex: 1 1 auto;
-    min-height: 0;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-    display: grid;
-    grid-template-rows: 1fr var(--duo-hinge-h) var(--duo-seg-1-h);
-    overflow: hidden;
-  }
-
-  .recipe-detail__hero {
-    display: none;
-  }
-
-  .recipe-detail__body {
-    display: contents;
-  }
-
-  .recipe-detail__steps {
-    grid-row: 1;
-    padding: 0.75rem 1rem;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    min-height: 0;
-  }
-
-  .recipe-detail__ingredients {
-    grid-row: 3;
-    padding: 0.75rem 1rem max(0.75rem, var(--safe-bottom));
-    background: var(--rb-soft);
-    border-radius: 0;
-    border-top: 1px solid var(--rb-line);
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    min-height: 0;
-  }
+:root[data-duo-posture='book'] .step p {
+  font-size: 1.08rem;
 }
 
+/* Tabletop (bent, ~669 x 867, propped on the counter): the top half is a one-line title with the method in large
+   type. The bottom half holds the bar actions, times, rating, the category and the ingredients with batch controls.
+   The wrappers are laid out as one grid, so the crease falls in the empty row between the two halves. */
 :root[data-duo-posture='tabletop'] .recipe-detail {
   height: calc(100dvh - var(--navbar-height));
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-:root[data-duo-posture='tabletop'] .recipe-detail__bar {
-  padding: 0.25rem 1rem;
-  margin-bottom: 0;
-  border-bottom: 1px solid var(--rb-line);
-  flex: none;
-}
-
-:root[data-duo-posture='tabletop'] .recipe-detail__card {
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
   display: grid;
-  grid-template-rows: 1fr var(--duo-hinge-h) var(--duo-seg-1-h);
-  overflow: hidden;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows:
+    2.6rem
+    calc(var(--duo-seg-0-h) - var(--navbar-height) - 2.6rem)
+    var(--duo-hinge-h)
+    auto
+    auto
+    auto
+    minmax(0, 1fr);
+  column-gap: 0.8rem;
 }
 
-:root[data-duo-posture='tabletop'] .recipe-detail__hero {
-  display: none;
-}
-
+:root[data-duo-posture='tabletop'] .recipe-detail__bar,
+:root[data-duo-posture='tabletop'] .recipe-detail__card,
+:root[data-duo-posture='tabletop'] .recipe-detail__side,
+:root[data-duo-posture='tabletop'] .recipe-detail__hero,
+:root[data-duo-posture='tabletop'] .recipe-detail__heading,
 :root[data-duo-posture='tabletop'] .recipe-detail__body {
   display: contents;
 }
 
-:root[data-duo-posture='tabletop'] .recipe-detail__steps {
+:root[data-duo-posture='tabletop'] .recipe-detail .recipe-back {
+  grid-column: 1;
   grid-row: 1;
-  padding: 0.75rem 1rem;
+  align-self: center;
+  padding-left: max(1rem, var(--safe-left));
+  white-space: nowrap;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-box .recipe-detail__title {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  min-width: 0;
+  margin: 0;
+  padding-right: max(1rem, var(--safe-right));
+  font-size: 1.5rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__hero .recipe-photo--hero {
+  display: none;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__steps {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-height: 0;
+  padding: 0.3rem max(1rem, var(--safe-left)) 0.6rem;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  min-height: 0;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__steps h2 {
+  font-size: 1.4rem;
+  margin-bottom: 0.1rem;
+}
+
+:root[data-duo-posture='tabletop'] .step {
+  gap: 0.9rem;
+  padding: 0.5rem 0;
+}
+
+:root[data-duo-posture='tabletop'] .step__number {
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1.1rem;
+}
+
+:root[data-duo-posture='tabletop'] .step p {
+  margin-top: 0.2rem;
+  font-size: 1.3rem;
+  line-height: 1.45;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__actions {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+  padding: 0.5rem max(1rem, var(--safe-left)) 0;
+  border-top: 1px dotted var(--rb-line);
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__actions .rb-button {
+  min-height: 40px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__facts {
+  grid-column: 1 / -1;
+  grid-row: 5;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  padding: 0.4rem max(1rem, var(--safe-left)) 0;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__facts .recipe-chip--lg {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.88rem;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-rating {
+  grid-column: 1;
+  grid-row: 6;
+  justify-self: start;
+  margin: 0.4rem 0 0 max(1rem, var(--safe-left));
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__badges {
+  grid-column: 2;
+  grid-row: 6;
+  justify-content: flex-end;
+  align-self: center;
+  margin: 0.4rem max(1rem, var(--safe-right)) 0 0;
 }
 
 :root[data-duo-posture='tabletop'] .recipe-detail__ingredients {
-  grid-row: 3;
-  padding: 0.75rem 1rem max(0.75rem, var(--safe-bottom));
+  grid-column: 1 / -1;
+  grid-row: 7;
+  min-height: 0;
+  padding: 0.7rem max(1rem, var(--safe-left)) max(0.7rem, var(--safe-bottom));
   background: var(--rb-soft);
   border-radius: 0;
   border-top: 1px solid var(--rb-line);
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  min-height: 0;
+}
+
+:root[data-duo-posture='tabletop'] .recipe-detail__ingredients h2 {
+  font-size: 1.4rem;
+}
+
+:root[data-duo-posture='tabletop'] .ingredient-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1rem;
+}
+
+:root[data-duo-posture='tabletop'] .ingredient {
+  font-size: 1.05rem;
 }
 
 .recipe-detail__ingredients .batch-stepper {
   margin: 0.5rem 0 0.25rem;
+}
+
+/* Flat (inner screen upright, ~669 x 867): the photo and title head the page; ingredients and method sit side by side. */
+:root[data-duo-posture='flat'] .recipe-detail__card {
+  padding: 1.25rem 1.5rem;
+}
+
+:root[data-duo-posture='flat'] .recipe-detail__hero {
+  flex-direction: row;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+:root[data-duo-posture='flat'] .recipe-detail__hero .recipe-photo--hero {
+  width: 10rem;
+}
+
+:root[data-duo-posture='flat'] .recipe-detail__heading {
+  align-items: flex-start;
+  text-align: left;
+}
+
+:root[data-duo-posture='flat'] .recipe-detail__badges,
+:root[data-duo-posture='flat'] .recipe-detail__facts {
+  justify-content: flex-start;
+}
+
+:root[data-duo-posture='flat'] .recipe-detail__body {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+:root[data-duo-posture='flat'] .recipe-detail__hero {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+:root[data-duo-posture='flat'] .recipe-detail__ingredients {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+:root[data-duo-posture='flat'] .recipe-detail__steps {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+:root[data-duo-posture='flat'] .recipe-detail__ingredients {
+  padding: 1rem;
+  background: var(--rb-soft);
+  border-radius: var(--rb-radius);
 }

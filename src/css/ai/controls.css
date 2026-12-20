@@ -279,15 +279,17 @@
   gap: 0.4rem;
 }
 
-/* Touch: bigger targets for the action rows and buttons. */
+/* Touch: 44px targets for the action rows, buttons and the fields in the dialogs and pickers. */
 @media (pointer: coarse) {
-  .ai-chat__action,
-  .ai-chat__code-copy,
-  .ai-chat__stats-toggle {
-    min-height: 36px;
+  .ai-chat .ai-chat__action,
+  .ai-chat .ai-chat__code-copy,
+  .ai-chat .ai-chat__stats-toggle,
+  .ai-chat .ai-chat__button {
+    min-height: var(--tap-target);
   }
 
-  .ai-chat__button {
-    min-height: 36px;
+  .ai-chat select,
+  .ai-chat input:not([type='checkbox']):not([type='radio']):not([type='file']) {
+    min-height: var(--tap-target);
   }
 }

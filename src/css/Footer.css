@@ -41,24 +41,25 @@
   }
 
 /* iPhone Duo Book posture: align footer text cleanly inside left segment, clear of the hinge */
-@media (horizontal-viewport-segments: 2) {
-  .footer {
-    justify-content: flex-start;
-    padding-left: max(1rem, var(--safe-left));
-    padding-right: calc(var(--duo-seg-1-w) + var(--duo-hinge-w) + 1rem);
-  }
-}
-
 :root[data-duo-posture='book'] .footer {
   justify-content: flex-start;
   padding-left: max(1rem, var(--safe-left));
   padding-right: calc(var(--duo-seg-1-w) + var(--duo-hinge-w) + 1rem);
 }
 
+:root[data-duo-posture='book'] .footer,
 :root[data-duo-posture='tabletop'] .footer,
-:root[data-duo-posture='cover'] .footer {
-  padding: 0.6rem 1rem;
-  padding-bottom: max(0.6rem, var(--safe-bottom));
-  font-size: 0.78rem;
+:root[data-duo-posture='cover'] .footer,
+:root[data-duo-posture='cover-wide'] .footer {
+  padding-top: 0.45rem;
+  padding-bottom: max(0.45rem, var(--safe-bottom));
+  font-size: 0.75rem;
 }
-  
+
+/* Full-screen pages (chat, board, games) get the footer's height on the Duo's short screens. */
+:root[data-duo-posture='book'] .app[data-app-surface='immersive'] .footer,
+:root[data-duo-posture='tabletop'] .app[data-app-surface='immersive'] .footer,
+:root[data-duo-posture='cover'] .app[data-app-surface='immersive'] .footer,
+:root[data-duo-posture='cover-wide'] .app[data-app-surface='immersive'] .footer {
+  display: none;
+}

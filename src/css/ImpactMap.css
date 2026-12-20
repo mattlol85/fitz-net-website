@@ -692,18 +692,52 @@
     display: none;
   }
 
-  .impact-map__grid {
-    grid-template-columns: 1fr;
-    row-gap: 0.6rem;
+  .impact-map__head h2 {
+    font-size: 1.05rem;
   }
 
+  .impact-map__grid {
+    grid-template-columns: 1fr;
+    row-gap: 0.5rem;
+  }
+
+  /* Dense host rows: name and state on one line, the meta and check strip under them */
   .impact-card {
     grid-column: auto !important;
     grid-row: auto !important;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.2rem 0.5rem;
+    padding: 0.5rem 0.7rem;
+  }
+
+  .impact-card__title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .impact-card__status {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .impact-card__meta {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .impact-card__strip {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
   }
 
   .impact-card__calls {
     display: block;
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
 
   .node-detail {
@@ -711,6 +745,12 @@
     width: auto;
     max-height: none;
     margin-top: 0.75rem;
+    scroll-margin-top: calc(var(--navbar-height, 56px) + 0.5rem);
+  }
+
+  .impact-hosting {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
   }
 
   .impact-host {
@@ -721,6 +761,72 @@
   .impact-host__vms {
     padding-left: 0.6rem;
   }
+}
+
+/* Hosts in two columns where the map is wide enough for them: flat, tabletop, cover-wide */
+@container (min-width: 480px) and (max-width: 760px) {
+  .impact-map__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.6rem;
+  }
+}
+
+/* Touch: chips and close buttons keep their size but get a 44px hit area */
+@media (pointer: coarse) {
+  .impact-card {
+    min-height: 44px;
+  }
+
+  .impact-host__chip {
+    position: relative;
+  }
+
+  .impact-host__chip::before {
+    content: '';
+    position: absolute;
+    inset: -10px -4px;
+  }
+
+  .impact-host__stack,
+  .impact-host__vms {
+    gap: 0.6rem;
+  }
+
+  .node-detail__close {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 1.1rem;
+  }
+
+  .node-detail__list button {
+    padding-block: 0.9rem;
+    margin-block: -0.9rem;
+  }
+}
+
+/* iPhone Duo: the detail opens over the page it belongs to, never over the whole map.
+   Book: over the right page (the fleet). Tabletop: over the bottom half. */
+:root[data-duo-posture='book'] .node-detail {
+  position: fixed;
+  top: calc(var(--navbar-height) + 0.75rem);
+  bottom: calc(var(--footer-height, 56px) + 0.75rem);
+  left: calc(var(--duo-seg-0-w) + var(--duo-hinge-w) + 0.75rem);
+  right: max(0.75rem, var(--safe-right));
+  width: auto;
+  max-height: none;
+  margin: 0;
+}
+
+:root[data-duo-posture='tabletop'] .node-detail {
+  position: fixed;
+  top: calc(var(--duo-seg-0-h) + var(--duo-hinge-h) + 0.5rem);
+  bottom: max(0.5rem, var(--safe-bottom));
+  left: 1rem;
+  right: 1rem;
+  width: auto;
+  max-height: none;
+  margin: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

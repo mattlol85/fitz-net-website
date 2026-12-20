@@ -7,6 +7,7 @@ import CommandsSection from './CommandsSection.jsx';
 import CalendarSection from './CalendarSection.jsx';
 import SettingsSection from './SettingsSection.jsx';
 import ConsoleSection from './ConsoleSection.jsx';
+import JoenetSubnav from './JoenetSubnav.jsx';
 
 const SECTIONS = [
   { id: 'status', label: 'Status', Component: StatusSection },
@@ -26,20 +27,22 @@ function JoenetAppPanel({ app }) {
 
   return (
     <div className="joenet-app">
-      <div className="joenet-tabs joenet-tabs--sections" role="tablist" aria-label="Section">
-        {SECTIONS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={id === sectionId}
-            className={`joenet-tab${id === sectionId ? ' joenet-tab--active' : ''}`}
-            onClick={() => setSectionId(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <JoenetSubnav>
+        <div className="joenet-tabs joenet-tabs--sections" role="tablist" aria-label="Section">
+          {SECTIONS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={id === sectionId}
+              className={`joenet-tab${id === sectionId ? ' joenet-tab--active' : ''}`}
+              onClick={() => setSectionId(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </JoenetSubnav>
       <section className="joenet-card" role="tabpanel">
         <Component app={app} />
       </section>

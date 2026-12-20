@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   ALL_EDGES,
   LINK_KINDS,
@@ -62,9 +62,17 @@ export default function NodeDetail({
   const runsOn = whereItRuns(node);
   const recent = history ?? [];
   const recentHealthy = recent.filter((h) => h.healthy).length;
+  const sheetRef = useRef(null);
+
+  // Where the detail lands below the map on a narrow screen, bring it into view
+  useEffect(() => {
+    if (window.matchMedia?.('(max-width: 767.98px)')?.matches) {
+      sheetRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+    }
+  }, [node.id]);
 
   return (
-    <aside className={`node-detail node-detail--${side} is-${health}`} aria-labelledby="node-detail-title">
+    <aside ref={sheetRef} className={`node-detail node-detail--${side} is-${health}`} aria-labelledby="node-detail-title">
       <div className="node-detail__head">
         <NodeGlyph type={isVisitors ? 'visitors' : node.type} className="node-detail__glyph" />
         <div>

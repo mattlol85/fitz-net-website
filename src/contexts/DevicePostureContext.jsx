@@ -10,7 +10,20 @@ const DEFAULT_STATE = Object.freeze({
   ...detectDevicePosture(typeof window !== 'undefined' ? window : undefined, null),
   simulatedPosture: null,
   setSimulatedPosture: () => {},
+  canUseLaptopMode: false,
+  laptopMode: false,
+  setLaptopMode: () => {},
 });
+
+const LAPTOP_STORAGE_KEY = 'duo.laptopMode';
+
+function readLaptopMode() {
+  try {
+    return window.sessionStorage?.getItem(LAPTOP_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 const DevicePostureContext = createContext(DEFAULT_STATE);
 
@@ -36,15 +49,29 @@ export function DevicePostureProvider({ children, initialSimulatedPosture }) {
     }
   }, []);
 
-  const postureState = useDevicePosture(simulatedPosture);
+  const [laptopMode, setLaptopModeState] = useState(readLaptopMode);
+  const setLaptopMode = useCallback((next) => {
+    setLaptopModeState(Boolean(next));
+    try {
+      window.sessionStorage?.setItem(LAPTOP_STORAGE_KEY, String(Boolean(next)));
+    } catch {
+      // Storage is optional.
+    }
+  }, []);
+
+  const postureState = useDevicePosture(simulatedPosture, laptopMode);
 
   const value = useMemo(
     () => ({
       ...postureState,
       simulatedPosture,
       setSimulatedPosture,
+      // Offered only where the browser can't tell us the phone is bent.
+      canUseLaptopMode: postureState.inferred,
+      laptopMode,
+      setLaptopMode,
     }),
-    [postureState, simulatedPosture, setSimulatedPosture]
+    [postureState, simulatedPosture, setSimulatedPosture, laptopMode, setLaptopMode]
   );
 
   return (

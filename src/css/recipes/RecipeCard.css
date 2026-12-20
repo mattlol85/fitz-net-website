@@ -99,3 +99,116 @@
   font-size: 0.82rem;
   color: var(--rb-muted);
 }
+
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+/* Narrow postures: each recipe is a compact row, photo on the left and text on the right. */
+
+@media (max-width: 480px) {
+  .recipe-card {
+      display: grid;
+      grid-template-columns: 5.75rem minmax(0, 1fr);
+      align-items: start;
+      gap: 0.75rem;
+      height: auto;
+      padding: 0.5rem;
+      border-radius: 18px;
+  }
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-card,
+:root[data-duo-posture='tabletop'] .recipe-card {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  height: auto;
+  padding: 0.5rem;
+  border-radius: 18px;
+}
+
+@media (max-width: 480px) {
+  .recipe-card .recipe-photo--card {
+      aspect-ratio: 1;
+      border-width: 3px;
+  }
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-card .recipe-photo--card,
+:root[data-duo-posture='tabletop'] .recipe-card .recipe-photo--card {
+  aspect-ratio: 1;
+  border-width: 3px;
+}
+
+@media (max-width: 480px) {
+  .recipe-card__body {
+      gap: 0.35rem;
+      padding: 0.1rem 0.1rem 0 0;
+  }
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-card__body,
+:root[data-duo-posture='tabletop'] .recipe-card__body {
+  gap: 0.35rem;
+  padding: 0.1rem 0.1rem 0 0;
+}
+
+@media (max-width: 480px) {
+  .recipe-card__title {
+      font-size: 1.05rem;
+  }
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-card__title,
+:root[data-duo-posture='tabletop'] .recipe-card__title {
+  font-size: 1.05rem;
+}
+
+@media (max-width: 480px) {
+  .recipe-card__added {
+      padding-top: 0;
+  }
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-card__added,
+:root[data-duo-posture='tabletop'] .recipe-card__added {
+  padding-top: 0;
+}
+
+@media (max-width: 480px) {
+  .recipe-card__plan {
+      gap: 0.4rem;
+      width: 100%;
+  }
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-card__plan,
+:root[data-duo-posture='tabletop'] .recipe-card__plan {
+  gap: 0.4rem;
+  width: 100%;
+}
+
+/* The compact stepper's value needs less width to fit beside the card's photo. */
+:root[data-duo-posture]:not([data-duo-posture='single']) .recipe-card .batch-stepper--sm .batch-stepper__value {
+  width: 6.2em;
+}
+
+/* Book and flat: cards keep the photo on top; the text is a touch tighter. */
+:root[data-duo-posture='flat'] .recipe-grid .recipe-photo--card {
+  aspect-ratio: 3 / 2;
+}
+
+:root[data-duo-posture='book'] .recipe-card,
+:root[data-duo-posture='flat'] .recipe-card {
+  padding: 0.5rem 0.5rem 0.8rem;
+}
+
+:root[data-duo-posture='book'] .recipe-card__body,
+:root[data-duo-posture='flat'] .recipe-card__body {
+  padding: 0.6rem 0.35rem 0;
+  gap: 0.4rem;
+}
+
+:root[data-duo-posture='book'] .recipe-card__title {
+  font-size: 1.02rem;
+}

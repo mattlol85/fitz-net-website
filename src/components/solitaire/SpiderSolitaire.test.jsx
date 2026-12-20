@@ -176,6 +176,12 @@ describe('computeLayout', () => {
     expect(layout.cardW).toBeGreaterThanOrEqual(80);
   });
 
+  it('should use the full width for cards on a short Duo cover-wide screen', () => {
+    const layout = computeLayout(594, 270, deal({ seed: 1 }), { posture: 'cover-wide' });
+    expect(layout.cardW).toBeGreaterThanOrEqual(50);
+    expect(layout.colX(9) + layout.cardW).toBeLessThanOrEqual(594);
+  });
+
   it('should split columns 5+5 across the vertical hinge in iPhone Duo Book posture', () => {
     const duoLayout = {
       isBook: true,

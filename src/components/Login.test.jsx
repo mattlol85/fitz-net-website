@@ -136,4 +136,16 @@ describe('Login outcomes', () => {
 
     expect(await screen.findByText('Login failed. Please try again.')).toBeInTheDocument();
   });
+  it('should keep the decorative brand block out of the accessibility tree', () => {
+    const { container } = render(
+      <BrowserRouter>
+        <AuthProvider>
+          <Login />
+        </AuthProvider>
+      </BrowserRouter>
+    );
+    const brand = container.querySelector('.auth-cover');
+    expect(brand).toHaveAttribute('aria-hidden', 'true');
+    expect(brand.querySelector('img')).toHaveAttribute('alt', '');
+  });
 });

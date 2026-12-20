@@ -300,37 +300,36 @@ export default function TreeControls({ token, tree, onNotReady }) {
 
   return (
     <div className="ct-grid">
-      <section className="ct-card ct-tree-card" aria-label="Tree">
-        <div className="ct-tree-head">
-          <div>
-            <h2>{tree.device?.name || 'Tree'}</h2>
-            <p className="ct-muted ct-small">{[tree.device?.manufacturer, tree.device?.model].filter(Boolean).join(' · ')}</p>
+      <div className="ct-stage">
+        <section className="ct-card ct-tree-card" aria-label="Tree">
+          <div className="ct-tree-head">
+            <div>
+              <h2>{tree.device?.name || 'Tree'}</h2>
+              <p className="ct-muted ct-small">{[tree.device?.manufacturer, tree.device?.model].filter(Boolean).join(' · ')}</p>
+            </div>
+            {fns.power && (
+              <button
+                type="button"
+                className="ct-power"
+                aria-pressed={isOn}
+                aria-label={isOn ? 'Turn the tree off' : 'Turn the tree on'}
+                onClick={() => send([command(fns.power, isOn ? 'off' : 'on')], isOn ? 'Tree off' : 'Tree on')}
+              >
+                <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+                  <path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
+              </button>
+            )}
           </div>
-          {fns.power && (
-            <button
-              type="button"
-              className="ct-power"
-              aria-pressed={isOn}
-              aria-label={isOn ? 'Turn the tree off' : 'Turn the tree on'}
-              onClick={() => send([command(fns.power, isOn ? 'off' : 'on')], isOn ? 'Tree off' : 'Tree on')}
-            >
-              <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
-                <path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-              </svg>
-            </button>
-          )}
-        </div>
-        <div className="ct-tree-viz">
-          <TreePreview preview={previewOf(functions, fns, states)} />
-        </div>
-        <p className={`ct-small ct-center${sync.error ? ' christmas-tree__error' : ' ct-muted'}`} role="status">
-          {sync.text || ' '}
-        </p>
-      </section>
-
-      <div className="ct-controls">
+          <div className="ct-tree-viz">
+            <TreePreview preview={previewOf(functions, fns, states)} />
+          </div>
+          <p className={`ct-small ct-center${sync.error ? ' christmas-tree__error' : ' ct-muted'}`} role="status">
+            {sync.text || ' '}
+          </p>
+        </section>
         {fns.brightness && (
-          <section className="ct-card">
+          <section className="ct-card ct-brightness">
             <CommitSlider
               label="Brightness"
               value={valueOf(states, fns.brightness)}
@@ -343,7 +342,9 @@ export default function TreeControls({ token, tree, onNotReady }) {
             />
           </section>
         )}
+      </div>
 
+      <div className="ct-controls">
         {modes.length > 0 && (
           <section className="ct-card">
             {modes.length > 1 && (

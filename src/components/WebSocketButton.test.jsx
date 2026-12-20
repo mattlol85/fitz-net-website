@@ -221,20 +221,20 @@ describe('WebSocketButton Component', () => {
     consoleError.mockRestore();
   });
 
-  test('should send press and release events over an open socket', async () => {
+  test('should send one press and one release per tap', async () => {
     renderComponent();
     await waitFor(() => expect(screen.getByText(/Connected/i)).toBeInTheDocument());
     const button = screen.getByRole('button', { name: /Press Me/i });
 
+    // A tap: pointer events, then leaving the glass, then the browser's simulated mouse events.
+    fireEvent.pointerDown(button);
+    fireEvent.pointerUp(button);
+    fireEvent.pointerLeave(button);
     fireEvent.mouseDown(button);
     fireEvent.mouseUp(button);
-    fireEvent.touchStart(button);
-    fireEvent.touchEnd(button);
 
     const sent = MockWebSocket.instances[0].send.mock.calls.map(([payload]) => JSON.parse(payload));
     expect(sent).toEqual([
-      { deviceId: 'web-testuser', buttonEvent: 'PRESSED' },
-      { deviceId: 'web-testuser', buttonEvent: 'RELEASED' },
       { deviceId: 'web-testuser', buttonEvent: 'PRESSED' },
       { deviceId: 'web-testuser', buttonEvent: 'RELEASED' },
     ]);
@@ -245,7 +245,8 @@ describe('WebSocketButton Component', () => {
     await waitFor(() => expect(screen.getByText(/Connected/i)).toBeInTheDocument());
     const button = screen.getByRole('button', { name: /Press Me/i });
 
-    fireEvent.mouseLeave(button);
+    fireEvent.pointerDown(button);
+    fireEvent.pointerLeave(button);
 
     expect(MockWebSocket.instances[0].send).toHaveBeenCalledWith(
       JSON.stringify({ deviceId: 'web-testuser', buttonEvent: 'RELEASED' })
@@ -257,7 +258,7 @@ describe('WebSocketButton Component', () => {
     renderComponent();
     const button = screen.getByRole('button', { name: /Press Me/i });
 
-    fireEvent.mouseDown(button);
+    fireEvent.pointerDown(button);
 
     expect(MockWebSocket.instances[0].send).not.toHaveBeenCalled();
     expect(button).toBeDisabled();
