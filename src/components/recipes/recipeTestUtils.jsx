@@ -52,6 +52,12 @@ export async function recipesApiModule() {
       const image = await call('POST', '/recipe-images', { token, body: { mimeType: 'image/png', dataBase64: png } });
       return { image, preview: new Blob(['x'], { type: 'image/png' }) };
     },
+    // Same reason: the seeded photos are SVGs the real one would re-encode on a canvas.
+    copyRecipePhoto: async (token, imageId) => {
+      await mock.getImageBlob(token, imageId);
+      const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+      return call('POST', '/recipe-images', { token, body: { mimeType: 'image/png', dataBase64: png } });
+    },
   };
 }
 

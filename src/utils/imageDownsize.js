@@ -10,7 +10,8 @@ const QUALITIES = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35];
 const MAX_SHRINK_ROUNDS = 5;
 
 async function loadImage(file) {
-  if (typeof createImageBitmap === 'function') return createImageBitmap(file);
+  // Browsers' createImageBitmap does not take SVG; that decodes through <img> below.
+  if (typeof createImageBitmap === 'function' && file.type !== 'image/svg+xml') return createImageBitmap(file);
 
   const url = URL.createObjectURL(file);
   try {

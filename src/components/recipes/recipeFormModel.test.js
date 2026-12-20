@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LIMITS, toForm, toRequest } from './recipeFormModel';
+import { LIMITS, toDuplicateForm, toForm, toRequest } from './recipeFormModel';
 
 const filled = () => {
   const form = toForm(null, ['c1', 'c2']);
@@ -85,5 +85,15 @@ describe('recipeFormModel', () => {
     expect(errors.prepMinutes).toMatch(/0 to 1440/);
     expect(errors.cookMinutes).toMatch(/whole number/);
     expect(errors.ovenTemp).toMatch(/50 to 600/);
+  });
+
+  it('should copy a recipe into a form with "(copy)" on the name, kept within the name limit', () => {
+    const recipe = { title: 'Pie', categoryIds: ['c1'], servings: 6, ingredients: [{ name: 'apple' }], instructions: ['Bake.'], imageId: 'img-1' };
+    const form = toDuplicateForm(recipe);
+    expect(form).toMatchObject({ title: 'Pie (copy)', categoryIds: ['c1'], servings: '6', imageId: 'img-1' });
+    expect(form.steps.map((s) => s.text)).toEqual(['Bake.']);
+    const long = toDuplicateForm({ ...recipe, title: 'x'.repeat(LIMITS.title) });
+    expect(long.title).toHaveLength(LIMITS.title);
+    expect(long.title.endsWith(' (copy)')).toBe(true);
   });
 });

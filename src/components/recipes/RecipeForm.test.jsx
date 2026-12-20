@@ -148,6 +148,63 @@ describe('RecipeForm', () => {
     expect(saved).toMatchObject({ ovenTemp: 350, ovenTempUnit: 'F', rating: original.rating });
   });
 
+  it('should duplicate a recipe into a new one to tweak, leaving the original as it was', async () => {
+    const api = await import('../../services/recipesApi');
+    const token = tokenFor('lori');
+    const { items } = await api.listRecipes(token, { q: 'Pancakes' });
+    const original = await api.getRecipe(token, items[0].id);
+    renderBox(<RecipeBox />, `/recipes/${original.id}/duplicate`);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Duplicate recipe' })).toBeInTheDocument();
+    const title = screen.getByLabelText('Recipe name');
+    await waitFor(() => expect(title).toHaveValue('Sunday Buttermilk Pancakes (copy)'));
+    expect(screen.getAllByLabelText(/^Ingredient \d+ name$/)).toHaveLength(original.ingredients.length);
+    expect(screen.getAllByLabelText(/^Step \d+$/)).toHaveLength(original.instructions.length);
+    await userEvent.clear(title);
+    await userEvent.type(title, 'Blueberry Pancakes');
+    await userEvent.type(screen.getByLabelText('Ingredient 1 note'), ', plus blueberries');
+    await userEvent.click(screen.getByRole('button', { name: 'Save copy' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Blueberry Pancakes' })).toBeInTheDocument();
+    const location = screen.getByTestId('location').textContent;
+    expect(location).not.toBe(`/recipes/${original.id}`);
+    const copyId = decodeURIComponent(location.replace('/recipes/', ''));
+    const copy = await api.getRecipe(token, copyId);
+    expect(copy).toMatchObject({
+      categoryIds: original.categoryIds,
+      servings: original.servings,
+      instructions: original.instructions,
+      rating: null,
+    });
+    expect(copy.ingredients[0].note).toContain('plus blueberries');
+    expect(copy.imageId).toBeTruthy();
+    expect(copy.imageId).not.toBe(original.imageId);
+    // The original keeps its name, photo and rating.
+    const after = await api.getRecipe(token, original.id);
+    expect(after).toMatchObject({ title: original.title, imageId: original.imageId, rating: original.rating });
+    expect(after.ingredients).toEqual(original.ingredients);
+  });
+
+  it('should go back to the original when duplicating is cancelled', async () => {
+    const api = await import('../../services/recipesApi');
+    const { items } = await api.listRecipes(tokenFor('lori'), { q: 'Pancakes' });
+    renderBox(<RecipeBox />, `/recipes/${items[0].id}/duplicate`);
+    await waitFor(() => expect(screen.getByLabelText('Recipe name')).toHaveValue('Sunday Buttermilk Pancakes (copy)'));
+    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', `/recipes/${items[0].id}`);
+  });
+
+  it('should say so and save nothing when the photo cannot be copied', async () => {
+    const api = await import('../../services/recipesApi');
+    vi.spyOn(api, 'copyRecipePhoto').mockRejectedValueOnce(new Error('Photo not found'));
+    const create = vi.spyOn(api, 'createRecipe');
+    const { items } = await api.listRecipes(tokenFor('lori'), { q: 'Pancakes' });
+    renderBox(<RecipeBox />, `/recipes/${items[0].id}/duplicate`);
+    await waitFor(() => expect(screen.getByLabelText('Recipe name')).toHaveValue('Sunday Buttermilk Pancakes (copy)'));
+    await userEvent.click(screen.getByRole('button', { name: 'Save copy' }));
+    expect(await screen.findByText(/The photo could not be copied \(Photo not found\)/)).toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Save copy' })).toBeEnabled();
+  });
+
   it('should show the server message when saving fails', async () => {
     const api = await import('../../services/recipesApi');
     vi.spyOn(api, 'createRecipe').mockRejectedValueOnce(new Error('The kitchen is closed.'));
