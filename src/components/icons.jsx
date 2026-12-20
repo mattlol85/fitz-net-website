@@ -51,3 +51,15 @@ export const CloseIcon = (props) => (
     <path d="M6 6l12 12M18 6 6 18" />
   </Icon>
 );
+
+export const MenuIcon = (props) => (
+  <Icon {...props}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </Icon>
+);
+
+export const LaptopIcon = (props) => (
+  <Icon {...props}>
+    <path d="M6 4h12v9H6zM6 13l-3 6h18l-3-6" />
+  </Icon>
+);

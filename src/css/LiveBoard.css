@@ -53,6 +53,17 @@
   box-shadow: 0 4px 20px var(--shadow-color);
 }
 
+/* Phones: the full desktop hint is long, so let it wrap inside the screen rather than run off the edge. */
+@media (max-width: 480px) {
+  .liveboard-hint {
+    white-space: normal;
+    text-align: center;
+    max-width: calc(100% - 2rem);
+    width: max-content;
+    line-height: 1.5;
+  }
+}
+
 .liveboard-hint__sep {
   display: inline-block;
   width: 3px;
@@ -61,6 +72,28 @@
   background: var(--text-secondary);
   opacity: 0.5;
   flex-shrink: 0;
+}
+
+/* ── Touch compose button (coarse pointers, outside tabletop) ─────────────────────────── */
+
+.liveboard-touch-compose {
+  position: absolute;
+  bottom: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  min-height: var(--tap-target, 44px);
+  padding: 0 1.25rem;
+  border: 1px solid var(--link-hover);
+  border-radius: 22px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px var(--shadow-color);
+  cursor: pointer;
 }
 
 /* ── Cursor ─────────────────────────────────────────────────────────────────── */
@@ -314,15 +347,6 @@
 }
 
 /* Book posture: keep hint pill inside right segment so it never straddles the vertical hinge */
-@media (horizontal-viewport-segments: 2) {
-  .liveboard-hint {
-    left: calc(var(--duo-seg-0-w) + var(--duo-hinge-w) + (var(--duo-seg-1-w) / 2));
-    max-width: calc(var(--duo-seg-1-w) - 2rem);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
 :root[data-duo-posture='book'] .liveboard-hint {
   left: calc(var(--duo-seg-0-w) + var(--duo-hinge-w) + (var(--duo-seg-1-w) / 2));
   max-width: calc(var(--duo-seg-1-w) - 2rem);
@@ -330,37 +354,11 @@
   text-overflow: ellipsis;
 }
 
-/* Tabletop posture: live canvas on top screen, docked message composer on bottom screen */
-@media (vertical-viewport-segments: 2) {
-  .liveboard-canvas {
-    height: calc(var(--duo-seg-0-h) - var(--navbar-height));
-  }
-
-  .liveboard-hint {
-    bottom: 10px;
-    font-size: 0.68rem;
-    padding: 5px 14px;
-  }
-
-  .liveboard-tabletop-deck {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    position: fixed;
-    left: 0;
-    right: 0;
-    top: calc(var(--duo-seg-0-h) + var(--duo-hinge-h));
-    height: var(--duo-seg-1-h);
-    padding: 0.75rem max(1rem, var(--safe-right)) max(0.75rem, var(--safe-bottom)) max(1rem, var(--safe-left));
-    background: var(--bg-secondary);
-    border-top: 1px solid var(--border-color);
-    z-index: 25;
-    cursor: default;
-    user-select: auto;
-    overflow-y: auto;
-  }
+:root[data-duo-posture='book'] .liveboard-touch-compose {
+  left: calc(var(--duo-seg-0-w) + var(--duo-hinge-w) + (var(--duo-seg-1-w) / 2));
 }
 
+/* Tabletop posture: live canvas on top screen, docked message composer on bottom screen */
 :root[data-duo-posture='tabletop'] .liveboard-canvas {
   height: calc(var(--duo-seg-0-h) - var(--navbar-height));
 }
@@ -405,16 +403,41 @@
   flex: none;
 }
 
-.liveboard-tabletop-deck__row {
+.liveboard-tabletop-deck__people {
   display: flex;
-  gap: 0.5rem;
-  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liveboard-tabletop-deck__person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+}
+
+/* The composer takes all the height the deck has left, so the writing area fills the bottom screen. */
+.liveboard-tabletop-deck__composer {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 5rem;
 }
 
 .liveboard-tabletop-deck__input {
   flex: 1;
-  min-width: 0;
-  padding: 0.6rem 0.75rem;
+  width: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 0.7rem 0.85rem 2.25rem;
   border: 1px solid var(--border-color);
   border-radius: 12px;
   background: var(--card-bg);
@@ -423,9 +446,23 @@
   resize: none;
 }
 
+.liveboard-tabletop-deck__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.liveboard-tabletop-deck__hint {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
 .liveboard-tabletop-deck__send {
-  padding: 0 1.25rem;
+  flex: none;
+  min-width: 6rem;
   min-height: var(--tap-target, 44px);
+  padding: 0 1.5rem;
   border: none;
   border-radius: 12px;
   background: var(--accent);
@@ -438,4 +475,3 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
-

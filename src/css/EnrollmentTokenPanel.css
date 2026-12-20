@@ -47,6 +47,22 @@
   margin-top: 0.5rem;
 }
 
+/* Touch: the field and buttons are at least 44px tall */
+@media (pointer: coarse) {
+  .enrollment-token-panel__controls input,
+  .enrollment-token-panel__controls button,
+  .enrollment-token-panel__result button {
+    min-height: 44px;
+  }
+}
+
+/* Phone width: the field and button take a full row each */
+@media (max-width: 480px) {
+  .enrollment-token-panel__controls > * {
+    flex: 1 1 100%;
+  }
+}
+
 .enrollment-token-panel__result {
   margin-top: 0.75rem;
   padding: 0.75rem;

@@ -1,7 +1,19 @@
 import { useEffect, useState } from 'react';
-import { DUO_DIMENSIONS, MEDIA } from '../constants/breakpoints';
+import { BREAKPOINTS, DUO, MEDIA } from '../constants/breakpoints';
 
-export const SIM_POSTURES = Object.freeze(['cover', 'flat', 'book', 'tabletop']);
+/*
+ * Postures, published as <html data-duo-posture="...">:
+ *
+ *   cover       Duo outer display upright, or one of two split-view windows on the inner display
+ *   cover-wide  Duo outer display sideways, and any other phone in landscape: wide but very short
+ *   flat        Duo inner display upright: a small portrait tablet
+ *   book        Duo inner display sideways: two pages with the crease between them. Used whether it is
+ *               fully open or half folded, because Safari doesn't say which by default
+ *   tabletop    Duo inner display upright and bent like a laptop: content on top, controls below. Comes
+ *               from the fold APIs where they're on, otherwise from the Laptop mode button
+ *   single      everything else
+ */
+export const SIM_POSTURES = Object.freeze(['cover', 'cover-wide', 'flat', 'book', 'tabletop']);
 export const SIM_STORAGE_KEY = 'duo.sim.posture';
 
 const EMPTY_HINGE = Object.freeze({ x: 0, y: 0, width: 0, height: 0 });
@@ -32,9 +44,9 @@ export function readViewportSegments(win = window) {
 
 /** Build synthetic viewport segments for the dev simulator (or when CSS media queries match without JS segments). */
 export function buildSyntheticSegments(posture, win = window) {
-  const w = win?.innerWidth || DUO_DIMENSIONS.innerLandscapeWidth;
-  const h = win?.innerHeight || DUO_DIMENSIONS.innerLandscapeHeight;
-  const hingeSize = DUO_DIMENSIONS.defaultHingeSize;
+  const w = win?.innerWidth || DUO.viewports.book.width;
+  const h = win?.innerHeight || DUO.viewports.book.height;
+  const hingeSize = DUO.creaseGap;
 
   if (posture === 'book') {
     const segW = Math.max(0, Math.floor((w - hingeSize) / 2));
@@ -106,90 +118,86 @@ export function readInitialSimulatedPosture(win = window, allowSim = import.meta
   return null;
 }
 
-/** Pure posture resolver: inspects W3C Device Posture, Viewport Segments, CSS media queries, and optional simulator override. */
-export function detectDevicePosture(win = window, simulatedPosture = null) {
-  if (simulatedPosture && SIM_POSTURES.includes(simulatedPosture)) {
-    const segments = buildSyntheticSegments(simulatedPosture, win);
-    const hinge = computeHinge(segments);
-    const isBook = simulatedPosture === 'book';
-    const isTabletop = simulatedPosture === 'tabletop';
-    const isFolded = isBook || isTabletop;
-    return {
-      posture: simulatedPosture,
-      isFolded,
-      isBook,
-      isTabletop,
-      isCover: simulatedPosture === 'cover',
-      isFlat: simulatedPosture === 'flat',
-      isDualScreen: isFolded,
-      segments,
-      hinge,
-      simulated: true,
-    };
+const within = (value, [min, max]) => value >= min && value <= max;
+
+/** Which Duo display the page is on ('outer', 'inner' or null), judged by the screen's CSS size. */
+export function duoScreen(win = window) {
+  const { width = 0, height = 0 } = win?.screen || {};
+  const short = Math.min(width, height);
+  const long = Math.max(width, height);
+  return Object.keys(DUO.screens).find(
+    (name) => within(short, DUO.screens[name].short) && within(long, DUO.screens[name].long)
+  ) ?? null;
+}
+
+/**
+ * Posture from sizes alone, for browsers that don't report the fold. Works from the window's width and
+ * the screen's size, never the window's height: the on-screen keyboard can shrink that, and the layout
+ * must not flip while someone is typing.
+ */
+export function postureFromSize(win = window) {
+  if (!safeMatchMedia(win, MEDIA.coarse)) return 'single';
+
+  const w = win?.innerWidth || 0;
+  const screen = duoScreen(win);
+  if (screen === 'inner') {
+    if (w >= 840) return 'book';
+    return w >= BREAKPOINTS.phone ? 'flat' : 'cover';
   }
 
-  const rawSegments = readViewportSegments(win);
-  const apiPosture = win?.navigator?.devicePosture?.type;
-  const mediaFolded = safeMatchMedia(win, MEDIA.folded);
-  const mediaBook = safeMatchMedia(win, MEDIA.book);
-  const mediaTabletop = safeMatchMedia(win, MEDIA.tabletop);
+  // A phone on its side is wider than its own short edge, keyboard or not.
+  const { width: sw = 0, height: sh = 0 } = win?.screen || {};
+  const short = Math.min(sw, sh);
+  const sideways = short > 0 && short < BREAKPOINTS.phone && w >= 540 && w > short;
+  if (sideways) return 'cover-wide';
+  return screen === 'outer' ? 'cover' : 'single';
+}
 
-  const isFolded = apiPosture === 'folded' || mediaFolded;
-
-  let isBook = mediaBook;
-  let isTabletop = mediaTabletop;
-
-  if (rawSegments.length >= 2) {
-    const [a, b] = rawSegments;
-    if (b.left >= a.right && a.top === b.top) {
-      isBook = true;
-      isTabletop = false;
-    } else if (b.top >= a.bottom && a.left === b.left) {
-      isTabletop = true;
-      isBook = false;
-    }
-  } else if (isFolded && !isBook && !isTabletop) {
-    // Folded posture reported without explicit segment count: infer hinge axis from orientation.
-    const w = win?.innerWidth || 0;
-    const h = win?.innerHeight || 0;
-    if (w >= h) isBook = true;
-    else isTabletop = true;
-  }
-
-  let posture = 'single';
-  let isCover = false;
-  let isFlat = false;
-
-  if (isBook) {
-    posture = 'book';
-  } else if (isTabletop) {
-    posture = 'tabletop';
-  } else if (safeMatchMedia(win, MEDIA.duoCover)) {
-    posture = 'cover';
-    isCover = true;
-  } else if (apiPosture === 'continuous' && safeMatchMedia(win, MEDIA.duoInnerFlat)) {
-    posture = 'flat';
-    isFlat = true;
-  } else if (safeMatchMedia(win, MEDIA.duoInnerFlat)) {
-    posture = 'flat';
-    isFlat = true;
-  }
-
-  const segments = rawSegments.length > 0 ? rawSegments : buildSyntheticSegments(posture, win);
-  const hinge = computeHinge(segments);
-
+function buildState(posture, { segments, simulated = false, inferred = false, win }) {
+  const isBook = posture === 'book';
+  const isTabletop = posture === 'tabletop';
+  const list = segments?.length > 0 ? segments : buildSyntheticSegments(posture, win);
   return {
     posture,
-    isFolded: isFolded || isBook || isTabletop,
     isBook,
     isTabletop,
-    isCover,
-    isFlat,
+    isCover: posture === 'cover',
+    isCoverWide: posture === 'cover-wide',
+    isFlat: posture === 'flat',
     isDualScreen: isBook || isTabletop,
-    segments,
-    hinge,
-    simulated: false,
+    segments: list,
+    hinge: computeHinge(list),
+    simulated,
+    inferred,
   };
+}
+
+/**
+ * Pure posture resolver. In order: the dev simulator, the fold APIs (real segments), then sizes.
+ * `laptopMode` is the person's own choice, for browsers that can't tell the phone is bent: it turns
+ * flat into tabletop and does nothing in any other posture.
+ */
+export function detectDevicePosture(win = window, simulatedPosture = null, laptopMode = false) {
+  if (simulatedPosture && SIM_POSTURES.includes(simulatedPosture)) {
+    const posture = simulatedPosture === 'flat' && laptopMode ? 'tabletop' : simulatedPosture;
+    return buildState(posture, { simulated: true, inferred: simulatedPosture === 'flat', win });
+  }
+
+  const segments = readViewportSegments(win);
+  if (segments.length >= 2) {
+    const [a, b] = segments;
+    if (b.left >= a.right && a.top === b.top) return buildState('book', { segments, win });
+    if (b.top >= a.bottom && a.left === b.left) return buildState('tabletop', { segments, win });
+  }
+  if (safeMatchMedia(win, MEDIA.book)) return buildState('book', { win });
+  if (safeMatchMedia(win, MEDIA.tabletop)) return buildState('tabletop', { win });
+
+  const posture = postureFromSize(win);
+  const folded = win?.navigator?.devicePosture?.type === 'folded' || safeMatchMedia(win, MEDIA.folded);
+  if (posture === 'flat') {
+    return buildState(folded || laptopMode ? 'tabletop' : 'flat', { inferred: !folded, win });
+  }
+  return buildState(posture, { win });
 }
 
 /** Publish posture state onto <html> data attributes and CSS custom properties. */
@@ -198,7 +206,6 @@ export function applyPostureToDocument(state, doc = document) {
   if (!root) return;
 
   root.setAttribute('data-duo-posture', state.posture);
-  root.setAttribute('data-duo-folded', String(Boolean(state.isFolded)));
 
   const [seg0, seg1] = state.segments || [];
   if (state.isBook && seg0 && seg1) {
@@ -225,16 +232,13 @@ export function applyPostureToDocument(state, doc = document) {
   }
 }
 
-/**
- * Tracks iPhone Duo hardware posture and viewport segments via W3C Device Posture API,
- * Viewport Segments API, CSS media queries, and optional dev-only simulation.
- */
-export default function useDevicePosture(simulatedPosture = null) {
-  const [state, setState] = useState(() => detectDevicePosture(window, simulatedPosture));
+/** Tracks the current posture and keeps the <html> attribute and custom properties in step with it. */
+export default function useDevicePosture(simulatedPosture = null, laptopMode = false) {
+  const [state, setState] = useState(() => detectDevicePosture(window, simulatedPosture, laptopMode));
 
   useEffect(() => {
     const update = () => {
-      const next = detectDevicePosture(window, simulatedPosture);
+      const next = detectDevicePosture(window, simulatedPosture, laptopMode);
       applyPostureToDocument(next, document);
       setState(next);
     };
@@ -244,7 +248,7 @@ export default function useDevicePosture(simulatedPosture = null) {
     const postureApi = navigator?.devicePosture;
     postureApi?.addEventListener?.('change', update);
 
-    const queries = [MEDIA.folded, MEDIA.book, MEDIA.tabletop, MEDIA.duoCover, MEDIA.duoInnerFlat];
+    const queries = [MEDIA.folded, MEDIA.book, MEDIA.tabletop, MEDIA.coarse];
     const mqls = queries
       .map((q) => {
         try {
@@ -267,7 +271,7 @@ export default function useDevicePosture(simulatedPosture = null) {
       window.removeEventListener('orientationchange', update);
       window.visualViewport?.removeEventListener?.('resize', update);
     };
-  }, [simulatedPosture]);
+  }, [simulatedPosture, laptopMode]);
 
   return state;
 }

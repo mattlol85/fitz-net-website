@@ -22,6 +22,7 @@ function WebSocketButton() {
   const [ledOn, setLedOn] = useState(false);
   const [screenText, setScreenText] = useState('');
   const socketRef = useRef(null);
+  const isHeldRef = useRef(false);
   const retryCountRef = useRef(0);
   const retryTimeoutRef = useRef(null);
   const isUnmountingRef = useRef(false);
@@ -154,11 +155,17 @@ function WebSocketButton() {
     }
   };
 
+  // Pointer events cover mouse and touch with one press and one release. Separate touch and mouse
+  // handlers rang the bell twice per tap, because browsers follow a tap with simulated mouse events.
   const handlePress = () => {
+    if (isHeldRef.current) return;
+    isHeldRef.current = true;
     sendButtonEvent('PRESSED');
   };
 
   const handleRelease = () => {
+    if (!isHeldRef.current) return;
+    isHeldRef.current = false;
     sendButtonEvent('RELEASED');
   };
 
@@ -217,11 +224,10 @@ function WebSocketButton() {
 
           <button
             className={`ws-button ${isPressed ? 'pressed' : ''}`}
-            onMouseDown={handlePress}
-            onMouseUp={handleRelease}
-            onMouseLeave={handleRelease}
-            onTouchStart={handlePress}
-            onTouchEnd={handleRelease}
+            onPointerDown={handlePress}
+            onPointerUp={handleRelease}
+            onPointerLeave={handleRelease}
+            onPointerCancel={handleRelease}
             disabled={!isConnected}
           >
             Press Me

@@ -216,3 +216,71 @@
     grid-template-columns: 1fr auto;
   }
 }
+
+/* Short duo screens: the same verdict parts, slimmer */
+:root[data-duo-posture='cover'] .status-verdict,
+:root[data-duo-posture='cover-wide'] .status-verdict,
+:root[data-duo-posture='book'] .status-verdict,
+:root[data-duo-posture='tabletop'] .status-verdict {
+  margin-bottom: 0.75rem;
+  padding: 0.7rem 0.85rem;
+}
+
+:root[data-duo-posture='cover'] .status-verdict__main,
+:root[data-duo-posture='cover-wide'] .status-verdict__main,
+:root[data-duo-posture='book'] .status-verdict__main,
+:root[data-duo-posture='tabletop'] .status-verdict__main {
+  gap: 0.6rem 0.75rem;
+}
+
+/* The icon stays beside the words even in a 300px column; the words shrink to fit */
+:root[data-duo-posture='cover'] .status-verdict__text,
+:root[data-duo-posture='cover-wide'] .status-verdict__text,
+:root[data-duo-posture='book'] .status-verdict__text,
+:root[data-duo-posture='tabletop'] .status-verdict__text {
+  flex: 1 1 8rem;
+}
+
+:root[data-duo-posture='cover'] .status-verdict__icon,
+:root[data-duo-posture='cover-wide'] .status-verdict__icon,
+:root[data-duo-posture='book'] .status-verdict__icon,
+:root[data-duo-posture='tabletop'] .status-verdict__icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+:root[data-duo-posture='cover'] .status-verdict__icon svg,
+:root[data-duo-posture='cover-wide'] .status-verdict__icon svg,
+:root[data-duo-posture='book'] .status-verdict__icon svg,
+:root[data-duo-posture='tabletop'] .status-verdict__icon svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+:root[data-duo-posture='cover'] .status-verdict__text h2,
+:root[data-duo-posture='cover-wide'] .status-verdict__text h2,
+:root[data-duo-posture='book'] .status-verdict__text h2,
+:root[data-duo-posture='tabletop'] .status-verdict__text h2 {
+  font-size: 1.1rem;
+}
+
+:root[data-duo-posture='cover'] .status-verdict__counts,
+:root[data-duo-posture='cover-wide'] .status-verdict__counts,
+:root[data-duo-posture='book'] .status-verdict__counts,
+:root[data-duo-posture='tabletop'] .status-verdict__counts {
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+}
+
+/* Touch: the check button and the names in the issue list get comfortable targets without growing the text */
+@media (pointer: coarse) {
+  .status-verdict__freshness button {
+    min-height: 44px;
+    padding: 0.5rem 1.1rem;
+  }
+
+  .status-verdict__issue button {
+    padding-block: 0.5rem;
+    margin-block: -0.5rem;
+  }
+}

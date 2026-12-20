@@ -254,6 +254,17 @@
   }
 }
 
+/* Narrow phones: a slightly smaller title and tighter header, so the model picker keeps its width. */
+@media (max-width: 480px) {
+  .ai-chat__header {
+    gap: 0.5rem;
+  }
+
+  .ai-chat__title {
+    font-size: 1rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ai-chat *,
   .ai-chat *::before,
@@ -270,67 +281,122 @@
 
 /* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
 
-/* Book posture: left screen = conversations sidebar, right screen = active chat + composer */
-@media (horizontal-viewport-segments: 2) {
-  .ai-chat {
-    display: grid;
-    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
-    align-items: stretch;
-    height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
-    overflow: hidden;
-  }
-
-  .ai-chat .ai-chat__sidebar {
-    display: block;
-    position: static;
-    grid-column: 1;
-    width: 100%;
-    flex: none;
-    height: 100%;
-    overflow: hidden;
-    transform: none;
-    z-index: 1;
-  }
-
-  .ai-chat .ai-chat__sidebar-inner {
-    position: static;
-    height: 100%;
-    max-height: none;
-    padding-left: max(0.75rem, var(--safe-left));
-  }
-
-  .ai-chat .ai-chat__backdrop {
-    display: none;
-  }
-
-  .ai-chat .ai-chat__main {
-    grid-column: 3;
-    height: 100%;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-  }
-
-  .ai-chat .ai-chat__column {
-    max-width: none;
-    padding: 0 max(1rem, var(--safe-right)) 0 1rem;
-    min-height: 100%;
-  }
-
-  .ai-chat .ai-chat__header {
-    top: 0;
-  }
+/* The page is immersive, so the footer is hidden in these postures and the chat owns every pixel
+   under the navbar. Only the message list scrolls; the composer stays on screen. The keyboard
+   inset shortens the page when an on-screen keyboard covers its bottom. */
+:root[data-duo-posture='cover'] .ai-chat,
+:root[data-duo-posture='cover-wide'] .ai-chat,
+:root[data-duo-posture='tabletop'] .ai-chat {
+  flex: none;
+  height: calc(100dvh - var(--navbar-height) - var(--keyboard-inset));
+  overflow: hidden;
 }
 
+/* Cover (upright outer screen) and Cover wide (sideways outer screen): one column, short. */
+:root[data-duo-posture='cover'] .ai-chat__column,
+:root[data-duo-posture='cover-wide'] .ai-chat__column {
+  height: 100%;
+  min-height: 0;
+  padding: 0 0.75rem;
+}
+
+:root[data-duo-posture='cover'] .ai-chat__body,
+:root[data-duo-posture='cover-wide'] .ai-chat__body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-duo-posture='cover'] .ai-chat__header,
+:root[data-duo-posture='cover-wide'] .ai-chat__header {
+  position: static;
+  flex: none;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+}
+
+:root[data-duo-posture='cover'] .ai-chat__title,
+:root[data-duo-posture='cover-wide'] .ai-chat__title {
+  font-size: 1rem;
+}
+
+/* Cover: the model picker takes the room the title would use. The title stays for screen readers. */
+:root[data-duo-posture='cover'] .ai-chat__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+:root[data-duo-posture='cover'] .ai-chat__picker,
+:root[data-duo-posture='cover-wide'] .ai-chat__picker {
+  flex: 1 1 0;
+  max-width: none;
+}
+
+:root[data-duo-posture='cover'] .ai-chat__messages,
+:root[data-duo-posture='cover-wide'] .ai-chat__messages {
+  gap: 1rem;
+  padding: 0.75rem 0.25rem;
+}
+
+:root[data-duo-posture='cover'] .ai-chat__empty,
+:root[data-duo-posture='cover-wide'] .ai-chat__empty {
+  padding: 0.75rem 0.5rem;
+}
+
+:root[data-duo-posture='cover'] .ai-chat__empty h2 {
+  margin: 0.5rem 0 0;
+  font-size: 1.15rem;
+}
+
+:root[data-duo-posture='cover'] .ai-chat__empty p {
+  font-size: 0.9rem;
+}
+
+:root[data-duo-posture='cover'] .ai-chat__avatar--large {
+  width: 40px;
+  height: 40px;
+  font-size: 1rem;
+}
+
+/* Cover wide: avatar, heading and line sit side by side, as in a strip. */
+:root[data-duo-posture='cover-wide'] .ai-chat__empty {
+  flex-direction: row;
+  justify-content: center;
+  gap: 0.6rem;
+  text-align: left;
+}
+
+:root[data-duo-posture='cover-wide'] .ai-chat__empty h2 {
+  margin: 0;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+:root[data-duo-posture='cover-wide'] .ai-chat__empty p {
+  max-width: 30rem;
+  font-size: 0.8rem;
+}
+
+:root[data-duo-posture='cover-wide'] .ai-chat__avatar--large {
+  width: 32px;
+  height: 32px;
+  font-size: 0.9rem;
+}
+
+/* Book posture: left screen = conversations sidebar, right screen = active chat + composer */
 :root[data-duo-posture='book'] .ai-chat {
   display: grid;
   grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
   align-items: stretch;
-  height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
+  height: calc(100dvh - var(--navbar-height));
   overflow: hidden;
 }
 
 :root[data-duo-posture='book'] .ai-chat .ai-chat__sidebar {
-  display: block;
   position: static;
   grid-column: 1;
   width: 100%;
@@ -352,6 +418,7 @@
   display: none;
 }
 
+/* The right page scrolls on its own; its composer stays docked at the bottom of that page. */
 :root[data-duo-posture='book'] .ai-chat .ai-chat__main {
   grid-column: 3;
   height: 100%;
@@ -369,67 +436,86 @@
   top: 0;
 }
 
-/* Tabletop / Laptop posture: top screen = chat header + messages, bottom screen = composer dock */
-@media (vertical-viewport-segments: 2) {
-  .ai-chat {
-    height: calc(100dvh - var(--navbar-height));
-    overflow: hidden;
-  }
-
-  .ai-chat__column {
-    display: grid;
-    grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
-    height: 100%;
-    padding: 0 max(1rem, var(--safe-right)) 0 max(1rem, var(--safe-left));
-    overflow: hidden;
-  }
-
-  .ai-chat__stage {
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-  }
-
-  .ai-chat__header {
-    top: 0;
-    padding: 0.45rem 0;
-  }
-
-  .ai-chat__dock {
-    grid-row: 3;
-    position: static;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 0.75rem 0 max(0.75rem, var(--safe-bottom));
-    overflow-y: auto;
-    border-top: 1px solid var(--border-color);
-  }
-}
-
-:root[data-duo-posture='tabletop'] .ai-chat {
-  height: calc(100dvh - var(--navbar-height));
+/* Book, sidebar closed: the chat takes both pages. Header and conversation on the left page; the
+   composer deck (composer.css) on the right page. Nothing runs across the crease. */
+:root[data-duo-posture='book'] .ai-chat[data-sidebar='closed'] .ai-chat__main {
+  grid-column: 1 / -1;
   overflow: hidden;
 }
 
-:root[data-duo-posture='tabletop'] .ai-chat__column {
+:root[data-duo-posture='book'] .ai-chat[data-sidebar='closed'] .ai-chat__column {
   display: grid;
-  grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
+  grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
+  grid-template-rows: minmax(0, 1fr);
   height: 100%;
-  padding: 0 max(1rem, var(--safe-right)) 0 max(1rem, var(--safe-left));
-  overflow: hidden;
+  min-height: 0;
+  max-width: none;
+  padding: 0;
 }
 
-:root[data-duo-posture='tabletop'] .ai-chat__stage {
+:root[data-duo-posture='book'] .ai-chat[data-sidebar='closed'] .ai-chat__stage {
+  grid-column: 1;
   grid-row: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
+  padding: 0 1rem 0 max(1rem, var(--safe-left));
+}
+
+:root[data-duo-posture='book'] .ai-chat[data-sidebar='closed'] .ai-chat__header {
+  position: static;
+}
+
+:root[data-duo-posture='book'] .ai-chat[data-sidebar='closed'] .ai-chat__dock {
+  grid-column: 3;
+  grid-row: 1;
+  position: static;
+  padding: 0.75rem max(1rem, var(--safe-right)) max(0.75rem, var(--safe-bottom)) 1rem;
+  border-top: none;
+}
+
+:root[data-duo-posture='book'] .ai-chat[data-sidebar='closed'] .ai-chat__body {
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
+}
+
+/* The picker and settings popovers stay on the right page, clear of the hinge. */
+:root[data-duo-posture='book'] .ai-chat .ai-chat__picker-panel,
+:root[data-duo-posture='book'] .ai-chat .ai-chat__dialog--popover {
+  position: fixed;
+  top: var(--navbar-height);
+  right: max(1rem, var(--safe-right));
+  left: calc(var(--duo-seg-0-w) + var(--duo-hinge-w) + 1rem);
+  width: auto;
+  max-width: none;
+  max-height: calc(100dvh - var(--navbar-height) - 1rem);
+}
+
+/* Tabletop / Laptop posture: top screen = chat header + messages, bottom screen = composer deck */
+:root[data-duo-posture='tabletop'] .ai-chat__column {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 0 max(1rem, var(--safe-right)) 0 max(1rem, var(--safe-left));
+  overflow: hidden;
+}
+
+/* The two screens share the height in proportion, so a shortened window (keyboard open) keeps
+   both the conversation and the writing deck in view. */
+:root[data-duo-posture='tabletop'] .ai-chat__stage {
+  display: flex;
+  flex: 1 1 calc(var(--duo-seg-0-h) - var(--navbar-height));
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-duo-posture='tabletop'] .ai-chat__body {
+  flex: 1 0 auto;
 }
 
 :root[data-duo-posture='tabletop'] .ai-chat__header {
@@ -438,21 +524,32 @@
 }
 
 :root[data-duo-posture='tabletop'] .ai-chat__dock {
-  grid-row: 3;
+  flex: 1 1 var(--duo-seg-1-h);
+  min-height: 0;
+  margin-top: var(--duo-hinge-h);
   position: static;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
   padding: 0.75rem 0 max(0.75rem, var(--safe-bottom));
-  overflow-y: auto;
   border-top: 1px solid var(--border-color);
 }
 
-/* Cover display (~466x678): compact header & thumb-friendly composer padding */
-:root[data-duo-posture='cover'] .ai-chat__column {
-  padding: 0 0.75rem;
+
+/* Cover and cover wide: the dock is a plain footer of the fixed column, not a sticky one. */
+:root[data-duo-posture='cover'] .ai-chat__dock,
+:root[data-duo-posture='cover-wide'] .ai-chat__dock {
+  flex: none;
+  position: static;
+  padding: 0.4rem 0 max(0.6rem, var(--safe-bottom));
 }
 
-:root[data-duo-posture='cover'] .ai-chat__header {
-  padding: 0.55rem 0;
+/* Flat (a small portrait tablet): replies stay at a readable measure rather than the full width. */
+:root[data-duo-posture='flat'] .ai-chat__message--assistant .ai-chat__bubble {
+  max-width: 68ch;
+}
+
+/* Touch: the header buttons are 44px (the title is hidden in cover, so the picker can grow). */
+@media (pointer: coarse) {
+  .ai-chat .ai-chat__icon-button {
+    width: var(--tap-target);
+    height: var(--tap-target);
+  }
 }

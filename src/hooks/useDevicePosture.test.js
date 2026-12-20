@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MEDIA } from '../constants/breakpoints';
 import {
   applyPostureToDocument,
   buildSyntheticSegments,
@@ -12,6 +13,8 @@ import {
 function mockWin({
   innerWidth = 1024,
   innerHeight = 768,
+  screen = { width: 1920, height: 1080 },
+  coarse = false,
   matches = {},
   devicePostureType = undefined,
   segments = undefined,
@@ -22,10 +25,11 @@ function mockWin({
   return {
     innerWidth,
     innerHeight,
+    screen,
     navigator: devicePostureType ? { devicePosture: { type: devicePostureType } } : {},
     viewport: segments ? { segments } : undefined,
     visualViewport: undefined,
-    matchMedia: (q) => ({ matches: Boolean(matches[q]) }),
+    matchMedia: (q) => ({ matches: Boolean(matches[q]) || (coarse && q === MEDIA.coarse) }),
     location: { search },
     sessionStorage: {
       getItem: (k) => (k in store ? store[k] : null),
@@ -39,7 +43,6 @@ describe('useDevicePosture utilities', () => {
   it('should detect single posture on a standard desktop viewport', () => {
     const state = detectDevicePosture(mockWin());
     expect(state.posture).toBe('single');
-    expect(state.isFolded).toBe(false);
     expect(state.isDualScreen).toBe(false);
   });
 
@@ -56,7 +59,6 @@ describe('useDevicePosture utilities', () => {
     const state = detectDevicePosture(win);
     expect(state.posture).toBe('book');
     expect(state.isBook).toBe(true);
-    expect(state.isFolded).toBe(true);
     expect(state.hinge).toEqual({ x: 431, y: 0, width: 28, height: 626 });
   });
 
@@ -76,21 +78,54 @@ describe('useDevicePosture utilities', () => {
     expect(state.hinge).toEqual({ x: 0, y: 431, width: 626, height: 28 });
   });
 
-  it('should detect cover and flat postures via media queries', () => {
-    const coverWin = mockWin({
-      innerWidth: 466,
-      innerHeight: 678,
-      matches: { '(min-width: 420px) and (max-width: 500px) and (max-height: 740px) and (pointer: coarse)': true },
-    });
-    expect(detectDevicePosture(coverWin).posture).toBe('cover');
+  const OUTER = { width: 466, height: 678 };
+  const INNER = { width: 669, height: 951 };
 
-    const flatWin = mockWin({
-      innerWidth: 890,
-      innerHeight: 626,
-      devicePostureType: 'continuous',
-      matches: { '(min-width: 600px) and (max-width: 960px) and (pointer: coarse)': true },
-    });
-    expect(detectDevicePosture(flatWin).posture).toBe('flat');
+  // Safari's real viewports on iPhone Duo with the fold APIs off, which is how it ships.
+  it.each([
+    ['cover', 'outer display upright', OUTER, 382, 580],
+    ['cover', 'outer display full screen', OUTER, 466, 678],
+    ['cover-wide', 'outer display sideways', { width: 678, height: 466 }, 594, 368],
+    ['flat', 'inner display upright', INNER, 669, 867],
+    ['book', 'inner display sideways', { width: 951, height: 669 }, 951, 585],
+    ['cover', 'split view on the inner display', { width: 951, height: 669 }, 385, 571],
+  ])('should report %s for the %s without fold APIs', (posture, _label, screen, innerWidth, innerHeight) => {
+    const win = mockWin({ screen, innerWidth, innerHeight, coarse: true });
+    expect(detectDevicePosture(win).posture).toBe(posture);
+  });
+
+  it('should keep the posture while the on-screen keyboard shrinks the window', () => {
+    const open = (screen, innerWidth, innerHeight) =>
+      detectDevicePosture(mockWin({ screen, innerWidth, innerHeight, coarse: true })).posture;
+    expect(open(OUTER, 382, 260)).toBe('cover');
+    expect(open(INNER, 669, 480)).toBe('flat');
+    expect(open(INNER, 951, 280)).toBe('book');
+  });
+
+  it.each([
+    ['single', 'an upright iPhone', { width: 402, height: 874 }, 402, 700, true],
+    ['cover-wide', 'an iPhone on its side', { width: 402, height: 874 }, 874, 340, true],
+    ['single', 'an iPad mini', { width: 744, height: 1133 }, 744, 1050, true],
+    ['single', 'a desktop window the size of a Duo', { width: 1920, height: 1080 }, 951, 585, false],
+  ])('should report %s for %s', (posture, _label, screen, innerWidth, innerHeight, coarse) => {
+    expect(detectDevicePosture(mockWin({ screen, innerWidth, innerHeight, coarse })).posture).toBe(posture);
+  });
+
+  it('should turn flat into tabletop in laptop mode and leave other postures alone', () => {
+    const flat = mockWin({ screen: INNER, innerWidth: 669, innerHeight: 867, coarse: true });
+    const book = mockWin({ screen: INNER, innerWidth: 951, innerHeight: 585, coarse: true });
+    expect(detectDevicePosture(flat, null, true).posture).toBe('tabletop');
+    expect(detectDevicePosture(flat, null, true).segments).toHaveLength(2);
+    expect(detectDevicePosture(book, null, true).posture).toBe('book');
+  });
+
+  it('should use the folded posture to pick tabletop when it is reported', () => {
+    const state = detectDevicePosture(
+      mockWin({ screen: INNER, innerWidth: 669, innerHeight: 867, coarse: true, devicePostureType: 'folded' })
+    );
+    expect(state.posture).toBe('tabletop');
+    // The browser knows, so the manual button isn't offered.
+    expect(state.inferred).toBe(false);
   });
 
   it('should synthesize accurate segments and hinge for simulated postures', () => {
@@ -107,7 +142,6 @@ describe('useDevicePosture utilities', () => {
     const bookState = detectDevicePosture(mockWin({ innerWidth: 890, innerHeight: 626 }), 'book');
     applyPostureToDocument(bookState, document);
     expect(root.getAttribute('data-duo-posture')).toBe('book');
-    expect(root.getAttribute('data-duo-folded')).toBe('true');
     expect(root.style.getPropertyValue('--duo-hinge-w')).toBe('28px');
 
     const singleState = detectDevicePosture(mockWin());

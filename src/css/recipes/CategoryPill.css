@@ -52,6 +52,10 @@ button.category-pill {
   transition: transform 0.18s var(--rb-ease, ease), box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
+:root[data-duo-posture]:not([data-duo-posture='single']) button.category-pill {
+  min-height: var(--tap-target, 44px);
+}
+
 button.category-pill:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 12px -8px var(--shadow-color);
@@ -75,4 +79,11 @@ button.category-pill--active .category-pill__dot {
 
 button.category-pill--active .category-pill__count {
   background: rgba(255, 255, 255, 0.25);
+}
+
+/* Phones: the category pills are finger-sized too (desktop keeps its own size). */
+@media (max-width: 767.98px) and (pointer: coarse) {
+  button.category-pill {
+    min-height: var(--tap-target, 44px);
+  }
 }

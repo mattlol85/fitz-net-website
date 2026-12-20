@@ -103,9 +103,130 @@
   flex: 0 0 auto;
 }
 
-.nav-primary {
+/* The li. outranks the no-shrink rule above, so a long link list wraps instead of overflowing. */
+.site-nav-list > li.nav-primary {
   flex: 0 1 auto;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.nav-primary > .logo-link {
+  flex: 0 0 auto;
+}
+
+.nav-primary-list a.active {
+  color: var(--link-hover);
+}
+
+/* Laptop widths: slightly smaller type keeps a long link list on one row. */
+@media (min-width: 1025px) and (max-width: 1439.98px) {
+  .site-nav--many .nav-primary-list {
+    gap: 0.5rem 0.85rem;
+  }
+
+  .site-nav--many .nav-primary-list a {
+    font-size: 16px;
+  }
+}
+
+/* Small screens: the links fold into a menu under the bar, as full-size tap targets. */
+.nav-menu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: var(--tap-target);
+  padding: 0 0.85rem 0 0.65rem;
+  border: 1px solid var(--toggle-border);
+  border-radius: 999px;
+  background: var(--toggle-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-menu-button:hover {
+  background: var(--toggle-hover-bg);
+}
+
+.nav-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  padding: 0;
+  border: 2px solid var(--toggle-border);
+  border-radius: 50%;
+  background: var(--toggle-bg);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.nav-icon-button--on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.nav-menu-button:focus-visible,
+.nav-icon-button:focus-visible {
+  outline: 3px solid var(--accent-ring);
+  outline-offset: 2px;
+}
+
+/* Above page toolbars (the solitaire menu bar), still below dialogs. */
+.site-nav--open {
+  z-index: 100;
+}
+
+.site-nav.site-nav--collapsed .nav-primary-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.5rem;
+  max-height: calc(100dvh - var(--navbar-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem max(0.75rem, var(--safe-right)) max(1rem, var(--safe-bottom)) max(0.75rem, var(--safe-left));
+  background: var(--nav-bg);
+  border-top: 1px solid var(--border-color);
+  box-shadow: 0 12px 24px var(--shadow-color);
+}
+
+.site-nav.site-nav--collapsed .nav-primary-list[hidden] {
+  display: none;
+}
+
+.site-nav.site-nav--collapsed .nav-primary-list a,
+.nav-menu-logout .logout-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 0.75rem;
+  border-radius: 10px;
+  font-size: 15px;
+  text-align: center;
+}
+
+.site-nav.site-nav--collapsed .nav-primary-list a {
+  background: var(--bg-secondary);
+}
+
+.site-nav.site-nav--collapsed .nav-primary-list a.active {
+  box-shadow: inset 0 0 0 2px var(--link-hover);
+}
+
+.nav-menu-logout {
+  grid-column: 1 / -1;
 }
 
 .nav-primary-list {
@@ -164,6 +285,11 @@
   max-width: min(18rem, 100%);
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Keeps the space after the comma when the chip is a flex box on touch screens. */
+.username__greeting {
+  white-space: pre;
 }
 
 .username-clickable {
@@ -228,6 +354,7 @@
    one row instead of overflowing the nav. */
 @media (max-width: 480px) {
   .site-nav {
+    margin-bottom: 0;
     padding: 0.75rem;
     padding-top: max(0.75rem, var(--safe-top));
     padding-right: max(0.75rem, var(--safe-right));
@@ -249,66 +376,12 @@
     max-height: 36px;
   }
 
-  /* Lori-Net on a phone: logo + Recipes + the auth controls on one row. The logo already goes
-     home, so the separate Home link and the "Welcome," greeting step aside. */
-  :root[data-site='lori'] .nav-link--home,
-  :root[data-site='lori'] .username__greeting {
+  .nav-primary {
+    gap: 0.6rem;
+  }
+
+  .username__greeting {
     display: none;
-  }
-
-  :root[data-site='lori'] .site-nav-list > li.nav-primary {
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-
-  /* Recipes, Pantry and Spider all have to fit beside the auth controls. */
-  :root[data-site='lori'] .site-nav-list,
-  :root[data-site='lori'] .nav-primary-list,
-  :root[data-site='lori'] .nav-auth-list {
-    gap: 0.4rem;
-  }
-
-  :root[data-site='lori'] .nav-primary-list a:not(.logo-link) {
-    font-size: 13px;
-    letter-spacing: 0;
-  }
-
-  :root[data-site='lori'] .nav-spacer {
-    min-width: 0;
-  }
-
-  /* The dark-mode logo chip's padding is room the links need. */
-  :root[data-site='lori'][data-theme='dark'] .logo-img {
-    padding: 2px 3px;
-  }
-
-  :root[data-site='lori'] .nav-auth-list .username {
-    max-width: 4.5rem;
-  }
-
-  :root[data-site='lori'] .nav-auth-list .logout-button {
-    padding: 0.45rem 0.6rem;
-    font-size: 13px;
-  }
-}
-
-/* The smallest phones: the username chip steps aside and the links tighten so they stay on one
-   row down to 360px. */
-@media (max-width: 420px) {
-  :root[data-site='lori'] .nav-auth-list .user-info {
-    display: none;
-  }
-
-  :root[data-site='lori'] .nav-primary-list {
-    gap: 0.25rem;
-  }
-
-  :root[data-site='lori'] .nav-primary-list a:not(.logo-link) {
-    font-size: 12px;
-  }
-
-  :root[data-site='lori'] .nav-auth-list .logout-button {
-    padding: 0.4rem 0.45rem;
   }
 }
 
@@ -323,7 +396,7 @@
   }
 
   .site-nav-list a.logo-link {
-    min-height: 0;
+    min-width: var(--tap-target);
   }
 }
 
@@ -331,50 +404,6 @@
 
 /* Book posture (vertical hinge): primary nav sits in left segment, auth controls in right segment,
    and .nav-spacer spans the physical hinge so no link or button ever straddles the fold. */
-@media (horizontal-viewport-segments: 2) {
-  .site-nav {
-    padding: max(0.75rem, var(--safe-top)) 0 0.75rem;
-    margin-bottom: 0;
-  }
-
-  .site-nav-list {
-    display: grid;
-    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
-    gap: 0;
-    align-items: center;
-  }
-
-  .site-nav-list > .nav-primary {
-    grid-column: 1;
-    padding: 0 0.75rem 0 max(1rem, var(--safe-left));
-    min-width: 0;
-  }
-
-  .site-nav-list > .nav-spacer {
-    grid-column: 2;
-    min-width: 0;
-  }
-
-  .site-nav-list > .nav-auth {
-    grid-column: 3;
-    margin-left: 0;
-    justify-self: end;
-    padding: 0 max(1rem, var(--safe-right)) 0 0.75rem;
-  }
-
-  .nav-primary-list {
-    gap: 0.45rem 0.75rem;
-  }
-
-  .nav-primary-list a {
-    font-size: 14px;
-  }
-
-  .logo-img {
-    max-height: 36px;
-  }
-}
-
 :root[data-duo-posture='book'] .site-nav {
   padding: max(0.75rem, var(--safe-top)) 0 0.75rem;
   margin-bottom: 0;
@@ -419,53 +448,6 @@
 
 /* Tabletop / Laptop posture (horizontal hinge): keep the top bar compact so both halves
    preserve vertical space and all controls fit cleanly at 626px width. */
-@media (vertical-viewport-segments: 2) {
-  .site-nav {
-    padding: max(0.4rem, var(--safe-top)) max(0.65rem, var(--safe-right)) 0.4rem max(0.65rem, var(--safe-left));
-    margin-bottom: 0;
-  }
-
-  .logo-img {
-    max-height: 28px;
-  }
-
-  .site-nav-list,
-  .nav-primary-list,
-  .nav-auth-list {
-    gap: 0.25rem 0.4rem;
-  }
-
-  .nav-primary {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .nav-spacer {
-    display: none;
-  }
-
-  .username__greeting {
-    display: none;
-  }
-
-  .site-nav-list a,
-  .nav-primary-list a,
-  .nav-auth-list a {
-    font-size: 11.5px;
-  }
-
-  .nav-auth-list .username {
-    padding: 0.25rem 0.5rem;
-    font-size: 12.5px;
-    max-width: 6.5rem;
-  }
-
-  .nav-auth-list .logout-button {
-    padding: 0.3rem 0.6rem;
-    font-size: 12px;
-  }
-}
-
 :root[data-duo-posture='tabletop'] .site-nav {
   padding: max(0.4rem, var(--safe-top)) max(0.65rem, var(--safe-right)) 0.4rem max(0.65rem, var(--safe-left));
   margin-bottom: 0;
@@ -494,12 +476,6 @@
   display: none;
 }
 
-:root[data-duo-posture='tabletop'] .site-nav-list a,
-:root[data-duo-posture='tabletop'] .nav-primary-list a,
-:root[data-duo-posture='tabletop'] .nav-auth-list a {
-  font-size: 11.5px;
-}
-
 :root[data-duo-posture='tabletop'] .nav-auth-list .username {
   padding: 0.25rem 0.5rem;
   font-size: 12.5px;
@@ -511,20 +487,34 @@
   font-size: 12px;
 }
 
-/* Cover display (~466x678): compact, thumb-friendly single-row chrome */
-:root[data-duo-posture='cover'] .site-nav {
-  padding: max(0.6rem, var(--safe-top)) max(0.75rem, var(--safe-right)) 0.6rem max(0.75rem, var(--safe-left));
+/* Short screens: the bar gives its height to the page. */
+:root[data-duo-posture='cover'] .site-nav,
+:root[data-duo-posture='cover-wide'] .site-nav {
+  padding: max(0.3rem, var(--safe-top)) max(0.75rem, var(--safe-right)) 0.3rem max(0.75rem, var(--safe-left));
   margin-bottom: 0;
 }
 
-:root[data-duo-posture='cover'] .logo-img {
-  max-height: 34px;
+:root[data-duo-posture='cover'] .logo-img,
+:root[data-duo-posture='cover-wide'] .logo-img {
+  max-height: 32px;
 }
 
-:root[data-duo-posture='cover'] .nav-primary-list {
-  gap: 0.4rem 0.6rem;
+:root[data-duo-posture='cover-wide'] .username__greeting {
+  display: none;
 }
 
-:root[data-duo-posture='cover'] .nav-primary-list a {
-  font-size: 14px;
+:root[data-duo-posture='flat'] .site-nav {
+  padding: max(0.6rem, var(--safe-top)) max(1rem, var(--safe-right)) 0.6rem max(1rem, var(--safe-left));
+  margin-bottom: 0;
+}
+
+:root[data-duo-posture='flat'] .logo-img {
+  max-height: 40px;
+}
+
+/* Book: the menu opens on the left page, under its button. */
+:root[data-duo-posture='book'] .site-nav--collapsed .nav-primary-list {
+  right: auto;
+  width: var(--duo-seg-0-w);
+  border-radius: 0 0 14px 0;
 }

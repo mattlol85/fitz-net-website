@@ -139,6 +139,117 @@
   color: var(--text-primary);
 }
 
+/* Phones (cover and 402px): one column, tighter spacing so the button stays on screen. */
+@media (max-width: 480px) {
+  .login-container {
+    padding: 0.75rem;
+    min-height: 0;
+  }
+
+  .login-card {
+    padding: 1.25rem;
+  }
+
+  .login-title {
+    margin-bottom: 1.25rem;
+    font-size: 1.5rem;
+  }
+
+  .login-form {
+    gap: 1rem;
+  }
+
+  .login-help {
+    margin-top: 1rem;
+    padding-top: 1rem;
+  }
+}
+
+/* Book: the card is a single column on the right page; slightly tighter than desktop so it fits the height. */
+:root[data-duo-posture='book'] .login-card {
+  padding: 1.75rem 2rem;
+}
+
+:root[data-duo-posture='book'] .login-title {
+  margin-bottom: 1rem;
+}
+
+:root[data-duo-posture='book'] .login-help {
+  margin-top: 0.75rem;
+  padding-top: 0.25rem;
+}
+
+/* Tabletop: username and password side by side, the button across the bottom of the card. */
+:root[data-duo-posture='tabletop'] .login-card {
+  max-width: 560px;
+  padding: 1.25rem 1.5rem;
+}
+
+:root[data-duo-posture='tabletop'] .login-title {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+
+:root[data-duo-posture='tabletop'] .login-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.9rem 1rem;
+}
+
+:root[data-duo-posture='tabletop'] .login-form .login-button,
+:root[data-duo-posture='tabletop'] .login-form .error-message {
+  grid-column: 1 / -1;
+}
+
+/* Cover-wide (594 x 368): heading small, fields and button in one row under it. */
+:root[data-duo-posture='cover-wide'] .login-container {
+  padding: 0.5rem 1rem;
+  min-height: 0;
+}
+
+:root[data-duo-posture='cover-wide'] .login-card {
+  max-width: 560px;
+  padding: 0.9rem 1.25rem;
+}
+
+:root[data-duo-posture='cover-wide'] .login-title {
+  margin-bottom: 0.75rem;
+  font-size: 1.2rem;
+}
+
+:root[data-duo-posture='cover-wide'] .login-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 0.5rem 0.75rem;
+  align-items: end;
+}
+
+:root[data-duo-posture='cover-wide'] .login-form .error-message {
+  grid-column: 1 / -1;
+}
+
+:root[data-duo-posture='cover-wide'] .login-form .form-group input {
+  padding: 0.55rem 0.7rem;
+}
+
+:root[data-duo-posture='cover-wide'] .login-button {
+  padding: 0.6rem 1.25rem;
+}
+
+:root[data-duo-posture='cover-wide'] .login-help {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+}
+
+/* Touch: the "Sign up" link gets a 44px target. */
+@media (pointer: coarse) {
+  .login-help a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target, 44px);
+  }
+}
+
 /* Dark theme support */
 [data-theme="dark"] .login-card {
   --card-background: #2a2a2a;

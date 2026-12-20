@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {Link, useNavigate} from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { getSite } from '../site';
 import '../css/Login.css';
 
 function Login() {
@@ -10,6 +11,7 @@ function Login() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { login } = useAuth();
+  const site = getSite();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,6 +37,10 @@ function Login() {
 
   return (
     <div className="login-container">
+      <div className="auth-cover" aria-hidden="true">
+        <img src={site.logo} alt="" className="auth-cover__logo" />
+        <p className="auth-cover__name">{site.name}</p>
+      </div>
       <div className="login-card">
         <h2 className="login-title">Login to Fitz-Net</h2>
 

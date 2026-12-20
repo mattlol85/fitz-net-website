@@ -194,63 +194,63 @@ export default function RecipeDetail({ book, version, onChanged, groceryPlan, on
       </div>
 
       <article className="recipe-detail__card">
-        <header className="recipe-detail__hero">
-          <RecipePhoto imageId={recipe.imageId} tabColor={categories[0]?.tabColor} alt={`Photo of ${recipe.title}`} size="hero" tilt />
-          <div className="recipe-detail__heading">
-            <div className="recipe-detail__badges">
-              {categories.map((category) => <CategoryPill key={category.id} name={category.name} tabColor={category.tabColor} />)}
-              {added && (
-                <span className="added-badge">
-                  <HeartIcon size={14} filled /> Added {added}
-                </span>
-              )}
-              {location.state?.saved && (
-                <span className="saved-flash" role="status">
-                  Saved!
-                </span>
-              )}
-            </div>
-            <h1 className="recipe-detail__title">{recipe.title}</h1>
-            <ul className="recipe-detail__facts" aria-label="Quick facts">
-              <Fact
-                icon={<PeopleIcon size={18} />}
-                label="Serves"
-                value={recipe.servings ? Number((recipe.servings * batches).toPrecision(12)) : ''}
-              />
-              <Fact icon={<WhiskIcon size={18} />} label="Prep" value={formatMinutes(recipe.prepMinutes)} />
-              <Fact icon={<SpoonIcon size={18} />} label="Cook" value={formatMinutes(recipe.cookMinutes)} />
-              <Fact icon={<OvenIcon size={18} />} label="Oven" value={formatOvenTemp(recipe)} />
-              {total && recipe.prepMinutes && recipe.cookMinutes ? (
-                <Fact icon={<ClockIcon size={18} />} label="Total" value={formatMinutes(total)} />
-              ) : null}
-            </ul>
-            <RecipeRating key={recipe.id} recipe={recipe} onChanged={onChanged} />
-          </div>
-        </header>
-
         <div className="recipe-detail__body">
-          <section className="recipe-detail__ingredients" aria-labelledby="ingredients-heading">
-            <h2 id="ingredients-heading">Ingredients</h2>
-            <BatchStepper recipeTitle={recipe.title} value={batchValue} onChange={changeBatches} />
-            {batches !== 1 && <p className="recipe-detail__progress">Amounts for {batches}× this recipe.</p>}
-            <p className="recipe-detail__progress" aria-live="polite">
-              {tickedCount === 0 ? 'Tick things off as you cook.' : `${tickedCount} of ${recipe.ingredients.length} ready`}
-            </p>
-            <ul className="ingredient-list">
-              {recipe.ingredients.map((row, index) => (
-                <li key={`${index}-${row.name}`}>
-                  <label className={`ingredient${ticked.has(index) ? ' ingredient--done' : ''}`}>
-                    <input type="checkbox" checked={ticked.has(index)} onChange={() => toggle(index)} />
-                    <span className="ingredient__box" aria-hidden="true" />
-                    <span className="ingredient__text">
-                      <IngredientLine row={row} batches={batches} />
+          <div className="recipe-detail__side">
+            <header className="recipe-detail__hero">
+              <RecipePhoto imageId={recipe.imageId} tabColor={categories[0]?.tabColor} alt={`Photo of ${recipe.title}`} size="hero" tilt />
+              <div className="recipe-detail__heading">
+                <div className="recipe-detail__badges">
+                  {categories.map((category) => <CategoryPill key={category.id} name={category.name} tabColor={category.tabColor} />)}
+                  {added && (
+                    <span className="added-badge">
+                      <HeartIcon size={14} filled /> Added {added}
                     </span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </section>
-
+                  )}
+                  {location.state?.saved && (
+                    <span className="saved-flash" role="status">
+                      Saved!
+                    </span>
+                  )}
+                </div>
+                <h1 className="recipe-detail__title">{recipe.title}</h1>
+                <ul className="recipe-detail__facts" aria-label="Quick facts">
+                  <Fact
+                    icon={<PeopleIcon size={18} />}
+                    label="Serves"
+                    value={recipe.servings ? Number((recipe.servings * batches).toPrecision(12)) : ''}
+                  />
+                  <Fact icon={<WhiskIcon size={18} />} label="Prep" value={formatMinutes(recipe.prepMinutes)} />
+                  <Fact icon={<SpoonIcon size={18} />} label="Cook" value={formatMinutes(recipe.cookMinutes)} />
+                  <Fact icon={<OvenIcon size={18} />} label="Oven" value={formatOvenTemp(recipe)} />
+                  {total && recipe.prepMinutes && recipe.cookMinutes ? (
+                    <Fact icon={<ClockIcon size={18} />} label="Total" value={formatMinutes(total)} />
+                  ) : null}
+                </ul>
+                <RecipeRating key={recipe.id} recipe={recipe} onChanged={onChanged} />
+              </div>
+            </header>
+            <section className="recipe-detail__ingredients" aria-labelledby="ingredients-heading">
+              <h2 id="ingredients-heading">Ingredients</h2>
+              <BatchStepper recipeTitle={recipe.title} value={batchValue} onChange={changeBatches} />
+              {batches !== 1 && <p className="recipe-detail__progress">Amounts for {batches}× this recipe.</p>}
+              <p className="recipe-detail__progress" aria-live="polite">
+                {tickedCount === 0 ? 'Tick things off as you cook.' : `${tickedCount} of ${recipe.ingredients.length} ready`}
+              </p>
+              <ul className="ingredient-list">
+                {recipe.ingredients.map((row, index) => (
+                  <li key={`${index}-${row.name}`}>
+                    <label className={`ingredient${ticked.has(index) ? ' ingredient--done' : ''}`}>
+                      <input type="checkbox" checked={ticked.has(index)} onChange={() => toggle(index)} />
+                      <span className="ingredient__box" aria-hidden="true" />
+                      <span className="ingredient__text">
+                        <IngredientLine row={row} batches={batches} />
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
           <section className="recipe-detail__steps" aria-labelledby="steps-heading">
             <h2 id="steps-heading">Method</h2>
             <ol className="step-list">

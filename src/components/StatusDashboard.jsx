@@ -144,7 +144,11 @@ export default function StatusDashboard() {
     mapRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   };
 
-  const jumpToFleet = () => document.getElementById('ai-worker-nodes')?.scrollIntoView({ behavior: 'smooth' });
+  const jumpToFleet = () => {
+    // On the duo's split layouts the node detail sits over the fleet's pane; close it so the fleet shows
+    if (['book', 'tabletop'].includes(document.documentElement.dataset.duoPosture)) setSelectedId(null);
+    document.getElementById('ai-worker-nodes')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
     <div className="status-dashboard">

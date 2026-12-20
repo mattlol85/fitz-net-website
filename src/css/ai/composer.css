@@ -49,7 +49,7 @@
   line-height: 1.5;
 }
 
-.ai-chat__composer textarea:focus-visible {
+.ai-chat .ai-chat__composer textarea:focus-visible {
   outline: none;
 }
 
@@ -129,5 +129,62 @@
 @media (max-width: 480px) {
   .ai-chat__composer .context-ring__percent {
     display: none;
+  }
+}
+
+/* ── iPhone Duo writing deck ─────────────────────────────────────────────────────────────────
+   Tabletop's bottom screen, and the right page of Book with the sidebar closed, hold the composer
+   as a keyboard-like deck: the box fills the screen and the textarea grows to fill it. The inline
+   height the Composer sets on the textarea is overridden here. */
+:root[data-duo-posture='tabletop'] .ai-chat__dock,
+:root[data-duo-posture='book'] .ai-chat[data-sidebar='closed'] .ai-chat__dock {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+:root[data-duo-posture='tabletop'] .ai-chat__dock .ai-chat__composer,
+:root[data-duo-posture='book'] .ai-chat[data-sidebar='closed'] .ai-chat__dock .ai-chat__composer {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0.6rem 0.6rem 0.6rem 1.1rem;
+  border-radius: 22px;
+}
+
+:root[data-duo-posture='tabletop'] .ai-chat__dock .ai-chat__composer-row,
+:root[data-duo-posture='book'] .ai-chat[data-sidebar='closed'] .ai-chat__dock .ai-chat__composer-row {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+}
+
+:root[data-duo-posture='tabletop'] .ai-chat__dock .ai-chat__composer-row > :not(textarea):not(.ai-chat__send),
+:root[data-duo-posture='book'] .ai-chat[data-sidebar='closed'] .ai-chat__dock .ai-chat__composer-row > :not(textarea):not(.ai-chat__send) {
+  align-self: flex-start;
+}
+
+:root[data-duo-posture='tabletop'] .ai-chat__dock .ai-chat__composer textarea,
+:root[data-duo-posture='book'] .ai-chat[data-sidebar='closed'] .ai-chat__dock .ai-chat__composer textarea {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 0;
+  max-height: none;
+  padding: 0.6rem 0;
+  font-size: 1.05rem;
+}
+
+:root[data-duo-posture='tabletop'] .ai-chat__dock .ai-chat__send,
+:root[data-duo-posture='book'] .ai-chat[data-sidebar='closed'] .ai-chat__dock .ai-chat__send {
+  align-self: flex-end;
+  width: 48px;
+  height: 48px;
+}
+
+/* Touch: the send button is 44px, the same as the other controls. */
+@media (pointer: coarse) {
+  .ai-chat .ai-chat__send {
+    width: var(--tap-target);
+    height: var(--tap-target);
   }
 }

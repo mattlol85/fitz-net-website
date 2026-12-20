@@ -106,7 +106,7 @@ export default function AiFleet({ nodes, error, loaded }) {
       {error && <div className="ai-fleet__error">Couldn't load nodes: {error}</div>}
       {!loaded && !error && <div className="ai-fleet__muted">Loading the worker roster…</div>}
       {loaded && !error && nodes.length === 0 && (
-        <div className="ai-fleet__empty">No AI nodes registered yet. Generate an enrollment token above to add one.</div>
+        <div className="ai-fleet__empty">No AI nodes registered yet. Generate an enrollment token to add one.</div>
       )}
 
       {nodes.length > 0 && (

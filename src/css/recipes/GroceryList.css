@@ -104,29 +104,6 @@
 }
 
 /* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
-
-@media (horizontal-viewport-segments: 2) {
-  .grocery-list {
-    padding: 0.85rem 0;
-  }
-
-  .grocery-list__layout {
-    grid-template-columns: var(--duo-seg-0-w) var(--duo-seg-1-w);
-    column-gap: var(--duo-hinge-w);
-    align-items: start;
-  }
-
-  .grocery-list__layout > :first-child {
-    padding-left: max(1rem, var(--safe-left));
-    padding-right: 0.75rem;
-  }
-
-  .grocery-list__layout > :last-child {
-    padding-left: 0.75rem;
-    padding-right: max(1rem, var(--safe-right));
-  }
-}
-
 :root[data-duo-posture='book'] .grocery-list {
   padding: 0.85rem 0;
 }
@@ -138,28 +115,18 @@
 }
 
 :root[data-duo-posture='book'] .grocery-list__layout > :first-child {
-  padding-left: max(1rem, var(--safe-left));
-  padding-right: 0.75rem;
+  margin-left: max(1rem, var(--safe-left));
+  margin-right: 0.75rem;
 }
 
 :root[data-duo-posture='book'] .grocery-list__layout > :last-child {
-  padding-left: 0.75rem;
-  padding-right: max(1rem, var(--safe-right));
+  margin-left: 0.75rem;
+  margin-right: max(1rem, var(--safe-right));
 }
 
-@media (vertical-viewport-segments: 2) {
-  .grocery-list__layout {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height) - 3.5rem) var(--duo-seg-1-h);
-    row-gap: var(--duo-hinge-h);
-  }
-
-  .grocery-list__layout > * {
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    padding: 0.75rem 1rem;
-  }
+:root[data-duo-posture='book'] .grocery-list > .recipe-back,
+:root[data-duo-posture='book'] .recipe-box .grocery-list > h1 {
+  margin-left: max(1rem, var(--safe-left));
 }
 
 :root[data-duo-posture='tabletop'] .grocery-list__layout {
@@ -173,4 +140,130 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   padding: 0.75rem 1rem;
+}
+
+/* Flat and cover-wide: the recipes and the shopping list sit side by side. */
+:root[data-duo-posture='flat'] .grocery-list__layout,
+:root[data-duo-posture='cover-wide'] .grocery-list__layout {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 0.75rem;
+}
+
+:root[data-duo-posture='flat'] .grocery-list__panel,
+:root[data-duo-posture='cover-wide'] .grocery-list__panel {
+  padding: 0.9rem 1rem;
+}
+
+:root[data-duo-posture='cover-wide'] .grocery-list {
+  padding: 0.5rem 0.75rem 1rem;
+}
+
+:root[data-duo-posture='cover-wide'] .recipe-box .grocery-list h1 {
+  margin: 0.4rem 0 0.6rem;
+  font-size: 1.5rem;
+}
+
+:root[data-duo-posture='cover-wide'] .grocery-list__panel p {
+  margin-bottom: 0.6rem;
+  font-size: 0.9rem;
+}
+
+:root[data-duo-posture='cover-wide'] .grocery-list__items label {
+  min-height: 40px;
+  padding: 0.3rem 0;
+}
+
+:root[data-duo-posture='cover-wide'] .grocery-list__items input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+}
+
+/* Cover: the shopping list is the main thing, so it leads on the upright screen. */
+:root[data-duo-posture='cover'] .recipe-box .grocery-list h1 {
+  margin: 0.4rem 0 0.6rem;
+  font-size: 1.8rem;
+}
+
+:root[data-duo-posture='cover'] .grocery-list {
+  padding-bottom: 1.5rem;
+}
+
+:root[data-duo-posture='cover'] .grocery-list__panel {
+  padding: 0.9rem;
+}
+
+/* Book: a little more room so the rows read from across the table. */
+:root[data-duo-posture='book'] .grocery-list__items label {
+  min-height: 44px;
+}
+
+/* Narrow columns: the title takes the first line; the batches and Remove sit under it. */
+:root[data-duo-posture='cover'] .grocery-list__recipe,
+:root[data-duo-posture='cover-wide'] .grocery-list__recipe,
+:root[data-duo-posture='flat'] .grocery-list__recipe {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+:root[data-duo-posture='cover'] .grocery-list__recipe > a,
+:root[data-duo-posture='cover-wide'] .grocery-list__recipe > a,
+:root[data-duo-posture='flat'] .grocery-list__recipe > a,
+:root[data-duo-posture='cover'] .grocery-list__servings,
+:root[data-duo-posture='cover-wide'] .grocery-list__servings,
+:root[data-duo-posture='flat'] .grocery-list__servings {
+  grid-column: 1 / -1;
+}
+
+:root[data-duo-posture='cover'] .grocery-list__recipe .rb-link-button,
+:root[data-duo-posture='cover-wide'] .grocery-list__recipe .rb-link-button,
+:root[data-duo-posture='flat'] .grocery-list__recipe .rb-link-button {
+  justify-self: end;
+}
+
+/* Every posture: the recipe name, Remove and the batch box are finger-sized. */
+:root[data-duo-posture]:not([data-duo-posture='single']) .grocery-list__recipe > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target, 44px);
+}
+
+:root[data-duo-posture]:not([data-duo-posture='single']) .grocery-list .rb-link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target, 44px);
+}
+
+/* Finger-sized shopping rows on the narrow postures. */
+:root[data-duo-posture]:not([data-duo-posture='single']) .grocery-list__items label {
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--tap-target, 44px);
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+:root[data-duo-posture]:not([data-duo-posture='single']) .grocery-list__items input[type='checkbox'] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+:root[data-duo-posture]:not([data-duo-posture='single']) .grocery-list__items label > span {
+  line-height: 1.35;
+}
+
+:root[data-duo-posture]:not([data-duo-posture='single']) .grocery-list__items small {
+  font-size: 0.88rem;
+}
+
+/* Phones: the recipe name, Remove and batch links are finger-sized (desktop keeps its own size). */
+@media (max-width: 767.98px) and (pointer: coarse) {
+  .grocery-list__recipe > a,
+  .grocery-list .rb-link-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target, 44px);
+  }
 }

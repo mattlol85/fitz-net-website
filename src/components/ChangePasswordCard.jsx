@@ -108,7 +108,7 @@ function ChangePasswordCard({ username, temporaryPassword, onSubmit, onCancel })
           stops working once you do.
         </p>
 
-        <form className="session-card__form" onSubmit={submit} noValidate>
+        <form className="session-card__form change-password-card__form" onSubmit={submit} noValidate>
           <div className="session-card__field">
             <label htmlFor="change-password-username">Username</label>
             <input id="change-password-username" type="text" value={username} readOnly autoComplete="username" />

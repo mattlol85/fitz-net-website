@@ -26,6 +26,22 @@
   margin-bottom: 1rem;
 }
 
+/* App.css draws every bare <header> as a bar with a shadow; on the short screens the page header is
+   plain text. Desktop keeps the bar it has always had. */
+@media (max-width: 900px) {
+  .fridge__header {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+:root:not([data-duo-posture='single']) .fridge__header {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
 .fridge__header h1 {
   font-size: 2rem;
 }
@@ -216,8 +232,17 @@
   vertical-align: top;
 }
 
-/* --- Phones: cards and a chip strip ---------------------------------------------------------- */
+@media (pointer: coarse) {
+  .fridge__sort,
+  .fridge__actions .rb-button {
+    min-height: 44px;
+  }
+}
 
+/* --- Narrow lists: cards and a chip strip ---------------------------------------------------- */
+
+/* The table needs about 750px, so anything narrower than 720px in the list (a phone, the Duo's
+   cover, the book's right page) shows each item as a card. */
 @media (max-width: 640px) {
   .fridge__add {
     grid-template-columns: 1fr 1fr;
@@ -230,7 +255,9 @@
   .fridge__add-button {
     grid-column: 1 / -1;
   }
+}
 
+@container fridge-list (max-width: 719px) {
   .fridge__table,
   .fridge__table thead,
   .fridge__table tbody,
@@ -329,44 +356,128 @@
   }
 }
 
-/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+/* A list around 520px wide (Duo flat, tabletop) fits two cards across. */
+@container fridge-list (min-width: 520px) and (max-width: 719px) {
+  .fridge__table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 0.75rem;
+  }
 
-.fridge__controls-pane,
-.fridge__list-pane {
+  .fridge__table tbody tr.is-editing {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The two panes are plain wrappers on desktop. The list is a size container, so its card layout
+   follows the room it gets (a phone, the book's right page) rather than the screen. */
+.fridge__controls-pane {
   display: contents;
 }
 
-/* Book posture: Pantry header + add form on left screen, items list on right screen */
-@media (horizontal-viewport-segments: 2) {
-  .fridge {
-    display: grid;
-    grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
-    height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
-    overflow: hidden;
-  }
-
-  .fridge__controls-pane {
-    display: block;
-    grid-column: 1;
-    padding: 1rem 0.85rem 1rem max(1rem, var(--safe-left));
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    background: var(--rb-soft);
-  }
-
-  .fridge__controls-pane .fridge__add {
-    grid-template-columns: 1fr;
-  }
-
-  .fridge__list-pane {
-    display: block;
-    grid-column: 3;
-    padding: 1rem max(1rem, var(--safe-right)) 1rem 0.85rem;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-  }
+.fridge__list-pane {
+  display: block;
+  container: fridge-list / inline-size;
 }
 
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+/* Cover (382 x 580): a slim header, a compact add form, and the expiring items starting high up. */
+:root[data-duo-posture='cover'] .fridge__header {
+  margin-bottom: 0.6rem;
+}
+
+:root[data-duo-posture='cover'] .fridge__header h1 {
+  font-size: 1.6rem;
+}
+
+:root[data-duo-posture='cover'] .fridge__add {
+  gap: 0.5rem 0.6rem;
+  margin-bottom: 0.9rem;
+  padding: 0.75rem;
+}
+
+:root[data-duo-posture='cover'] .fridge__field {
+  gap: 0.2rem;
+  font-size: 0.85rem;
+}
+
+:root[data-duo-posture='cover'] .fridge__add input {
+  min-height: 44px;
+  padding-block: 0.4rem;
+}
+
+:root[data-duo-posture='cover'] .fridge__add-button {
+  min-height: 44px;
+}
+
+/* Cover-wide (594 x 368): the form in a left column, the list scrolls on the right. */
+:root[data-duo-posture='cover-wide'] .fridge {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  height: calc(100dvh - var(--navbar-height) - var(--footer-height, 56px));
+  padding: 0;
+  overflow: hidden;
+}
+
+:root[data-duo-posture='cover-wide'] .fridge__controls-pane,
+:root[data-duo-posture='cover-wide'] .fridge__list-pane {
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-duo-posture='cover-wide'] .fridge__controls-pane {
+  grid-column: 1;
+  padding: 0.6rem 0.75rem;
+  background: var(--rb-soft);
+}
+
+:root[data-duo-posture='cover-wide'] .fridge__list-pane {
+  grid-column: 2;
+  padding: 0.6rem 0.75rem;
+}
+
+:root[data-duo-posture='cover-wide'] .fridge__header {
+  margin-bottom: 0.5rem;
+}
+
+:root[data-duo-posture='cover-wide'] .fridge__header h1 {
+  font-size: 1.4rem;
+}
+
+:root[data-duo-posture='cover-wide'] .fridge__add {
+  /* A date needs more room than a quantity. */
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0.4rem 0.5rem;
+  margin-bottom: 0;
+  padding: 0.6rem;
+}
+
+:root[data-duo-posture='cover-wide'] .fridge__field {
+  gap: 0.15rem;
+  font-size: 0.8rem;
+}
+
+:root[data-duo-posture='cover-wide'] .fridge__add input {
+  min-height: 40px;
+}
+
+:root[data-duo-posture='cover-wide'] .fridge__add-button {
+  min-height: 40px;
+}
+
+/* Flat (669 x 867): the form across the top, the items in two columns below. */
+:root[data-duo-posture='flat'] .fridge__add {
+  padding: 1.1rem;
+}
+
+:root[data-duo-posture='flat'] .fridge__add input,
+:root[data-duo-posture='flat'] .fridge__add-button {
+  min-height: 44px;
+}
+
+/* Book posture: Pantry header + add form on left screen, items list on right screen */
 :root[data-duo-posture='book'] .fridge {
   display: grid;
   grid-template-columns: var(--duo-seg-0-w) var(--duo-hinge-w) var(--duo-seg-1-w);
@@ -377,14 +488,31 @@
 :root[data-duo-posture='book'] .fridge__controls-pane {
   display: block;
   grid-column: 1;
-  padding: 1rem 0.85rem 1rem max(1rem, var(--safe-left));
+  padding: 1.25rem 0.85rem 1rem max(1rem, var(--safe-left));
   overflow-y: auto;
   overscroll-behavior-y: contain;
   background: var(--rb-soft);
 }
 
+:root[data-duo-posture='book'] .fridge__controls-pane .fridge__header {
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 1.25rem;
+}
+
+:root[data-duo-posture='book'] .fridge__controls-pane .fridge__header h1 {
+  font-size: 2.6rem;
+}
+
 :root[data-duo-posture='book'] .fridge__controls-pane .fridge__add {
   grid-template-columns: 1fr;
+  gap: 0.9rem;
+  padding: 1.25rem;
+}
+
+:root[data-duo-posture='book'] .fridge__controls-pane .fridge__add input,
+:root[data-duo-posture='book'] .fridge__controls-pane .fridge__add-button {
+  min-height: 48px;
 }
 
 :root[data-duo-posture='book'] .fridge__list-pane {
@@ -396,33 +524,6 @@
 }
 
 /* Tabletop posture: pantry items on top screen, quick-add form on bottom screen */
-@media (vertical-viewport-segments: 2) {
-  .fridge {
-    display: grid;
-    grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
-    height: calc(100dvh - var(--navbar-height));
-    overflow: hidden;
-  }
-
-  .fridge__list-pane {
-    display: block;
-    grid-row: 1;
-    padding: 0.75rem 1rem;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-  }
-
-  .fridge__controls-pane {
-    display: block;
-    grid-row: 3;
-    padding: 0.75rem 1rem max(0.75rem, var(--safe-bottom));
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    border-top: 1px solid var(--rb-line);
-    background: var(--rb-soft);
-  }
-}
-
 :root[data-duo-posture='tabletop'] .fridge {
   display: grid;
   grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) var(--duo-seg-1-h);
@@ -441,9 +542,34 @@
 :root[data-duo-posture='tabletop'] .fridge__controls-pane {
   display: block;
   grid-row: 3;
-  padding: 0.75rem 1rem max(0.75rem, var(--safe-bottom));
+  padding: 1.25rem 1.25rem max(1rem, var(--safe-bottom));
   overflow-y: auto;
   overscroll-behavior-y: contain;
   border-top: 1px solid var(--rb-line);
   background: var(--rb-soft);
+}
+
+:root[data-duo-posture='tabletop'] .fridge__controls-pane .fridge__header {
+  margin-bottom: 1rem;
+}
+
+/* Roomy: a full-width name over a row of quantity, date and Add, all with 52px fields. */
+:root[data-duo-posture='tabletop'] .fridge__add {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+:root[data-duo-posture='tabletop'] .fridge__field--name {
+  grid-column: 1 / -1;
+}
+
+:root[data-duo-posture='tabletop'] .fridge__add input,
+:root[data-duo-posture='tabletop'] .fridge__add-button {
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+
+:root[data-duo-posture='tabletop'] .fridge__add-button {
+  padding-inline: 1.75rem;
 }

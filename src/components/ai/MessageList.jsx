@@ -21,13 +21,23 @@ export default function MessageList({
   const endRef = useRef(null);
   const stickRef = useRef(true);
 
+  // Duo postures scroll a pane (not the page), so listen for scroll anywhere and measure the
+  // scroller that holds the messages.
   useEffect(() => {
-    const onScroll = () => {
-      const distance = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+    const onScroll = (event) => {
+      const target = event.target;
+      let distance;
+      if (target === document) {
+        distance = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+      } else if (target instanceof Element && endRef.current && target.contains(endRef.current)) {
+        distance = target.scrollHeight - target.clientHeight - target.scrollTop;
+      } else {
+        return;
+      }
       stickRef.current = distance < 120;
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', onScroll, { capture: true });
   }, []);
 
   useEffect(() => {

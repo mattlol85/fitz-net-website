@@ -1,7 +1,11 @@
 /* Rounded sign-in dialog for gated sites (Lori-Net), and the "no access" card that shares its look. */
 .login-modal__overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  left: 0;
+  /* Lifts the dialog above the on-screen keyboard (set by useVisualViewport) so its fields stay in view. */
+  bottom: var(--keyboard-inset, 0px);
   z-index: 1900;
   display: flex;
   align-items: center;
@@ -176,5 +180,86 @@
   .login-modal {
     padding: 1.75rem 1.25rem 1.5rem;
     border-radius: 24px;
+  }
+}
+
+/* Cover (382 x 580): a smaller logo so the whole dialog fits without scrolling. */
+:root[data-duo-posture='cover'] .login-modal__logo {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 0.5rem;
+  border-radius: 18px;
+}
+
+:root[data-duo-posture='cover'] .login-modal__text {
+  margin-bottom: 1rem;
+}
+
+/* Cover-wide (594 x 368) and tabletop's bottom half: the form is one row, the logo steps aside. */
+:root[data-duo-posture='cover-wide'] .login-modal,
+:root[data-duo-posture='tabletop'] .login-modal {
+  max-width: 540px;
+  padding: 1rem 1.25rem 0.9rem;
+}
+
+:root[data-duo-posture='cover-wide'] .login-modal__title,
+:root[data-duo-posture='tabletop'] .login-modal__title {
+  font-size: 1.2rem;
+}
+
+:root[data-duo-posture='cover-wide'] .login-modal__text,
+:root[data-duo-posture='tabletop'] .login-modal__text {
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
+}
+
+:root[data-duo-posture='cover-wide'] .login-modal__form,
+:root[data-duo-posture='tabletop'] .login-modal__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.6rem 0.75rem;
+}
+
+:root[data-duo-posture='cover-wide'] .login-modal__error,
+:root[data-duo-posture='cover-wide'] .login-modal__submit,
+:root[data-duo-posture='tabletop'] .login-modal__error,
+:root[data-duo-posture='tabletop'] .login-modal__submit {
+  grid-column: 1 / -1;
+}
+
+:root[data-duo-posture='cover-wide'] .login-modal__field input,
+:root[data-duo-posture='tabletop'] .login-modal__field input {
+  padding: 0.55rem 0.9rem;
+}
+
+:root[data-duo-posture='cover-wide'] .login-modal__submit,
+:root[data-duo-posture='tabletop'] .login-modal__submit {
+  margin-top: 0;
+  padding: 0.6rem 1rem;
+}
+
+:root[data-duo-posture='cover-wide'] .login-modal__footer,
+:root[data-duo-posture='tabletop'] .login-modal__footer {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}
+
+:root[data-duo-posture='tabletop'] .login-modal__logo {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 0.4rem;
+  border-radius: 16px;
+}
+
+:root[data-duo-posture='cover-wide'] .login-modal__logo {
+  display: none;
+}
+
+/* Touch: the footer link is a 44px target. */
+@media (pointer: coarse) {
+  .login-modal__footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target, 44px);
   }
 }

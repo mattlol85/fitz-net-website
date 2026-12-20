@@ -39,7 +39,7 @@ export default function TreePicker({ token, currentDeviceId, onStatus, onCancel 
   };
 
   return (
-    <section className="ct-card" aria-labelledby="ct-picker-title">
+    <section className="ct-card ct-picker" aria-labelledby="ct-picker-title">
       <h2 id="ct-picker-title">Find the tree</h2>
       <p className="ct-muted">
         Scan the QR code by the tree’s power cord, or type what’s printed under it. You can also just pick the tree from the

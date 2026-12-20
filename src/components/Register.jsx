@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { createUser } from '../services/api';
+import { getSite } from '../site';
 import '../css/Register.css';
 
 function Register() {
@@ -13,6 +14,7 @@ function Register() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { login } = useAuth();
+  const site = getSite();
 
   const validateEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -78,6 +80,10 @@ function Register() {
 
   return (
     <div className="register-container">
+      <div className="auth-cover" aria-hidden="true">
+        <img src={site.logo} alt="" className="auth-cover__logo" />
+        <p className="auth-cover__name">{site.name}</p>
+      </div>
       <div className="register-card">
         <h2 className="register-title">Create Your Fitz-Net Account</h2>
 

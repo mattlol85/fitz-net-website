@@ -22,58 +22,208 @@
   }
 }
 
-/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+/* ── Quick links ─────────────────────────────────────────────────────────────────────────── */
 
-/* Book posture: frame the BoxLogo cleanly inside the left screen so it never straddles the hinge */
-@media (horizontal-viewport-segments: 2) {
+/* Desktop keeps the logo alone; the quick links are for touch-sized screens and Duo postures. */
+.homepage-quick {
+  display: none;
+  /* App.css gives bare nav elements a card, shadow and margin; this is not a bar. */
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.homepage-quick__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.homepage-quick__list > li {
+  margin: 0;
+}
+
+.homepage-quick__card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  min-height: var(--tap-target, 44px);
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-bg);
+  box-shadow: 0 4px 14px var(--shadow-color);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  text-transform: none;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.homepage-quick__card::after {
+  content: '\2192';
+  color: var(--link-hover);
+  font-weight: 700;
+  flex: none;
+}
+
+.homepage-quick__card:hover,
+.homepage-quick__card:focus-visible {
+  border-color: var(--link-hover);
+  color: var(--link-hover);
+}
+
+@media (max-width: 767.98px) {
   .homepage-container {
-    justify-content: flex-start;
-    padding-left: max(1rem, var(--safe-left));
-    padding-right: calc(var(--duo-seg-1-w) + var(--duo-hinge-w) + 1rem);
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1rem max(1rem, var(--safe-right)) 1rem max(1rem, var(--safe-left));
   }
 
-  .homepage-title {
-    margin: 0 auto;
-    font-size: 3rem;
+  .homepage-quick {
+    display: block;
+    width: 100%;
+    max-width: 32rem;
   }
 }
 
+/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
+
+/* Book posture: logo on the left page, quick links on the right page. Each page is centred
+   in its own column and nothing sits across the crease. */
 :root[data-duo-posture='book'] .homepage-container {
-  justify-content: flex-start;
-  padding-left: max(1rem, var(--safe-left));
-  padding-right: calc(var(--duo-seg-1-w) + var(--duo-hinge-w) + 1rem);
+  display: grid;
+  grid-template-columns: minmax(0, var(--duo-seg-0-w)) var(--duo-hinge-w) minmax(0, 1fr);
+  align-items: center;
+  padding: 1rem var(--safe-right) 1rem var(--safe-left);
 }
 
 :root[data-duo-posture='book'] .homepage-title {
-  margin: 0 auto;
+  grid-column: 1;
+  justify-self: center;
+  margin: 0;
   font-size: 3rem;
 }
 
-/* Tabletop posture: showcase the animated logo on the top angled screen */
-@media (vertical-viewport-segments: 2) {
-  .homepage-container {
-    align-items: flex-start;
-    padding-top: 1rem;
-    padding-bottom: calc(var(--duo-seg-1-h) + var(--duo-hinge-h));
-  }
-
-  .homepage-title {
-    margin: auto;
-    font-size: 2.75rem;
-  }
+:root[data-duo-posture='book'] .homepage-quick {
+  display: block;
+  grid-column: 3;
+  width: 100%;
+  max-width: 34rem;
+  justify-self: center;
+  padding: 0 1rem;
+  box-sizing: border-box;
 }
 
+:root[data-duo-posture='book'] .homepage-quick__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+:root[data-duo-posture='book'] .homepage-quick__card {
+  min-height: 5.5rem;
+  font-size: 1.1rem;
+  border-radius: 16px;
+}
+
+/* Tabletop posture: logo on the top screen, quick links on the bottom screen. */
 :root[data-duo-posture='tabletop'] .homepage-container {
-  align-items: flex-start;
-  padding-top: 1rem;
-  padding-bottom: calc(var(--duo-seg-1-h) + var(--duo-hinge-h));
+  display: grid;
+  grid-template-rows: calc(var(--duo-seg-0-h) - var(--navbar-height)) var(--duo-hinge-h) minmax(0, 1fr);
+  padding: 0 var(--safe-right) max(0.75rem, var(--safe-bottom)) var(--safe-left);
 }
 
 :root[data-duo-posture='tabletop'] .homepage-title {
-  margin: auto;
+  grid-row: 1;
+  align-self: center;
+  margin: 0;
   font-size: 2.75rem;
 }
 
+:root[data-duo-posture='tabletop'] .homepage-quick {
+  display: block;
+  grid-row: 3;
+  align-self: center;
+  width: 100%;
+  max-width: 36rem;
+  justify-self: center;
+  padding: 0 1rem;
+  box-sizing: border-box;
+}
+
+:root[data-duo-posture='tabletop'] .homepage-quick__list {
+  gap: 0.75rem;
+}
+
+:root[data-duo-posture='tabletop'] .homepage-quick__card {
+  min-height: 4.5rem;
+  font-size: 1.05rem;
+}
+
+/* Cover (outer screen, upright): the logo shrinks so the links fit above the fold. */
 :root[data-duo-posture='cover'] .homepage-title {
   font-size: 2.6rem;
+}
+
+:root[data-duo-posture='cover'] .homepage-title .logo {
+  width: min(10rem, 45vw);
+}
+
+:root[data-duo-posture='cover'] .homepage-container {
+  gap: 1rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+:root[data-duo-posture='cover'] .homepage-quick__card {
+  min-height: 3.25rem;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.95rem;
+}
+
+:root[data-duo-posture='cover'] .homepage-quick__list {
+  gap: 0.5rem;
+}
+
+/* Cover-wide (outer screen, sideways): logo and links side by side. */
+:root[data-duo-posture='cover-wide'] .homepage-container {
+  flex-direction: row;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.5rem max(1rem, var(--safe-right)) 0.5rem max(1rem, var(--safe-left));
+}
+
+:root[data-duo-posture='cover-wide'] .homepage-title {
+  flex: none;
+  font-size: 2rem;
+}
+
+:root[data-duo-posture='cover-wide'] .homepage-title .logo {
+  width: min(8rem, 30vw);
+}
+
+:root[data-duo-posture='cover-wide'] .homepage-quick {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 36rem;
+  width: auto;
+}
+
+:root[data-duo-posture='cover-wide'] .homepage-quick__list {
+  gap: 0.5rem;
+}
+
+:root[data-duo-posture='cover-wide'] .homepage-quick__card {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.9rem;
 }

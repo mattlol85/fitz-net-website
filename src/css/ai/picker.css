@@ -261,3 +261,10 @@
     padding: 0.65rem 0.55rem;
   }
 }
+
+/* Touch: the header's model picker is a 44px button. */
+@media (pointer: coarse) {
+  .ai-chat .ai-chat__picker-button {
+    min-height: var(--tap-target);
+  }
+}

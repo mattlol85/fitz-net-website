@@ -1,6 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react';
-import { describe, test, expect, vi, beforeEach, beforeAll } from 'vitest';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
+import { describe, test, expect, vi, beforeEach, afterEach, beforeAll } from 'vitest';
 import { BrowserRouter } from 'react-router-dom';
 import LiveBoard from './LiveBoard';
 
@@ -93,6 +93,12 @@ vi.mock('../contexts/AuthContext', () => ({
     token: authState.token,
     isAuthenticated: () => authState.authed,
   }),
+}));
+
+const postureState = vi.hoisted(() => ({ tabletop: false }));
+
+vi.mock('../contexts/DevicePostureContext', () => ({
+  usePosture: () => ({ isTabletop: postureState.tabletop }),
 }));
 
 function renderBoard() {
@@ -681,5 +687,93 @@ describe('LiveBoard throttling and sparkle bookkeeping', () => {
     fireEvent.mouseMove(canvas, { clientX: 902, clientY: 542 });
 
     expect(screen.getAllByTestId('board-sparkle')).toHaveLength(2);
+  });
+});
+
+describe('LiveBoard on touch screens and in tabletop', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    Object.keys(_handlers).forEach(k => delete _handlers[k]);
+    authState.user = { username: 'testuser', boardColor: 'hsl(340,72%,50%)' };
+    authState.token = 'test-token';
+    authState.authed = true;
+    postureState.tabletop = false;
+  });
+
+  afterEach(() => {
+    delete window.matchMedia;
+  });
+
+  function setCoarsePointer(coarse) {
+    window.matchMedia = vi.fn((query) => ({
+      matches: coarse && query === '(pointer: coarse)',
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+    }));
+  }
+
+  test('should say tap, not click or right-click, on touch screens', () => {
+    setCoarsePointer(true);
+    renderBoard();
+    expect(screen.getByText('Tap for a ripple')).toBeInTheDocument();
+    expect(screen.queryByText(/Right-click/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Hold to paint/i)).not.toBeInTheDocument();
+  });
+
+  test('should open the message box from the leave a message button on touch screens', () => {
+    setCoarsePointer(true);
+    renderBoard();
+    fireEvent.click(screen.getByRole('button', { name: 'Leave a message' }));
+    expect(screen.getByTestId('liveboard-compose')).toBeInTheDocument();
+  });
+
+  test('should not drop a ripple when the leave a message button is tapped', () => {
+    setCoarsePointer(true);
+    renderBoard();
+    fireEvent.click(screen.getByRole('button', { name: 'Leave a message' }));
+    expect(screen.queryByTestId('board-ripple')).not.toBeInTheDocument();
+  });
+
+  test('should not offer the leave a message button to mouse users', () => {
+    setCoarsePointer(false);
+    renderBoard();
+    expect(screen.queryByRole('button', { name: 'Leave a message' })).not.toBeInTheDocument();
+  });
+
+  // The deck is display:none outside tabletop and jsdom applies the stylesheet, so these look up the
+  // deck by label or text rather than by accessible role.
+  test('should show the tabletop composer, not the button, in tabletop', () => {
+    postureState.tabletop = true;
+    setCoarsePointer(true);
+    renderBoard();
+    expect(screen.getByLabelText('Board message')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Leave a message' })).not.toBeInTheDocument();
+  });
+
+  test('should list the people on the board in the tabletop deck', () => {
+    postureState.tabletop = true;
+    renderBoard();
+    const people = screen.getByLabelText('People on the board');
+    expect(within(people).getByText('testuser (you)')).toBeInTheDocument();
+  });
+
+  test('should post a tabletop note with its text when Post is clicked', () => {
+    postureState.tabletop = true;
+    renderBoard();
+    fireEvent.change(screen.getByLabelText('Board message'), { target: { value: 'hello deck' } });
+    fireEvent.click(screen.getByText('Post'));
+    expect(mockSendMessage).toHaveBeenCalledWith(0.5, 0.5, 'hello deck');
+  });
+
+  test('should post a tabletop note when Enter is pressed', () => {
+    postureState.tabletop = true;
+    renderBoard();
+    const input = screen.getByLabelText('Board message');
+    fireEvent.change(input, { target: { value: 'enter works' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(mockSendMessage).toHaveBeenCalledWith(0.5, 0.5, 'enter works');
   });
 });

@@ -1,7 +1,11 @@
 /* Session-expired sign-in card: same look as the login card, raised above every page dialog. */
 .session-card__overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  left: 0;
+  /* Lifts the card above the on-screen keyboard (set by useVisualViewport) so its fields stay in view. */
+  bottom: var(--keyboard-inset, 0px);
   z-index: 2000;
   display: flex;
   align-items: center;
@@ -157,6 +161,111 @@
 
 .session-card__button--secondary:hover:not(:disabled) {
   background: var(--bg-secondary);
+}
+
+/* Cover-wide (594 x 368) and tabletop's bottom half: the two fields share a row. */
+:root[data-duo-posture='cover-wide'] .session-card,
+:root[data-duo-posture='tabletop'] .session-card {
+  max-width: 540px;
+  padding: 1rem 1.25rem;
+}
+
+:root[data-duo-posture='cover-wide'] .session-card__icon,
+:root[data-duo-posture='tabletop'] .session-card__icon {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 0.5rem;
+}
+
+:root[data-duo-posture='cover-wide'] .session-card__title,
+:root[data-duo-posture='tabletop'] .session-card__title {
+  margin-bottom: 0.25rem;
+  font-size: 1.15rem;
+}
+
+:root[data-duo-posture='cover-wide'] .session-card__text,
+:root[data-duo-posture='tabletop'] .session-card__text {
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
+}
+
+:root[data-duo-posture='cover-wide'] .session-card__form,
+:root[data-duo-posture='tabletop'] .session-card__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem 0.75rem;
+}
+
+:root[data-duo-posture='cover-wide'] .session-card__field input,
+:root[data-duo-posture='tabletop'] .session-card__field input {
+  padding: 0.55rem 0.7rem;
+}
+
+:root[data-duo-posture='cover-wide'] .session-card__error,
+:root[data-duo-posture='cover-wide'] .session-card__actions,
+:root[data-duo-posture='tabletop'] .session-card__error,
+:root[data-duo-posture='tabletop'] .session-card__actions {
+  grid-column: 1 / -1;
+}
+
+:root[data-duo-posture='cover-wide'] .session-card__actions,
+:root[data-duo-posture='tabletop'] .session-card__actions {
+  margin-top: 0.25rem;
+}
+
+:root[data-duo-posture='cover-wide'] .session-card__button,
+:root[data-duo-posture='tabletop'] .session-card__button {
+  padding: 0.6rem;
+}
+
+/* Phones (cover and 402px) and book's right page: the same card, a little tighter so its primary
+   button is on screen without scrolling. */
+@media (max-width: 480px) {
+  .session-card {
+    padding: 1.25rem;
+  }
+
+  .session-card__icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 0.75rem;
+  }
+
+  .session-card__text {
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+  }
+
+  .session-card__form {
+    gap: 0.75rem;
+  }
+
+  .session-card__button {
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+}
+
+:root[data-duo-posture='book'] .session-card {
+  padding: 1.5rem;
+}
+
+:root[data-duo-posture='book'] .session-card__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem 0.75rem;
+}
+
+:root[data-duo-posture='book'] .session-card__error,
+:root[data-duo-posture='book'] .session-card__actions {
+  grid-column: 1 / -1;
+}
+
+/* Touch: buttons at least 44px tall. */
+@media (pointer: coarse) {
+  .session-card__button {
+    min-height: var(--tap-target, 44px);
+  }
 }
 
 @keyframes session-card-fade {

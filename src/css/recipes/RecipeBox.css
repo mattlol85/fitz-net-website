@@ -362,6 +362,10 @@
   border-radius: 999px;
 }
 
+.recipe-box .recipe-chip > svg {
+  flex-shrink: 0;
+}
+
 .recipe-box .recipe-chip--lg {
   padding: 0.4rem 0.9rem;
   font-size: 0.95rem;
@@ -390,31 +394,28 @@
 }
 
 /* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
-
-@media (horizontal-viewport-segments: 2) {
-  .recipe-box {
-    max-width: none;
-    padding: 0;
-  }
-}
-
 :root[data-duo-posture='book'] .recipe-box {
   max-width: none;
   padding: 0;
 }
 
-@media (vertical-viewport-segments: 2) {
-  .recipe-box {
-    max-width: none;
-    padding: 0;
-  }
-}
-
 :root[data-duo-posture='tabletop'] .recipe-box {
   max-width: none;
   padding: 0;
-}
-
-:root[data-duo-posture='cover'] .recipe-box {
+}@media (max-width: 480px) {
+  .recipe-box {
   padding: 0.75rem 0.75rem 2rem;
+  }
+}
+/* Touch: the small round tools (move, remove) are finger-sized on every narrow posture. */
+:root[data-duo-posture]:not([data-duo-posture='single']) .rb-icon-button--small {
+  width: var(--tap-target, 44px);
+  height: var(--tap-target, 44px);
+}
+/* Phones: the small round tools (move, remove) are finger-sized (desktop keeps its own size). */
+@media (max-width: 767.98px) and (pointer: coarse) {
+  .rb-icon-button--small {
+    width: var(--tap-target, 44px);
+    height: var(--tap-target, 44px);
+  }
 }

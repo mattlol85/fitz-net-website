@@ -76,6 +76,10 @@ const prefersReducedMotion = () => typeof window !== 'undefined'
 export function computeLayout(w, h, game, duoLayout = null) {
   const gap = Math.max(3, Math.min(12, Math.round(w * 0.009)));
   const isBookSplit = Boolean(duoLayout?.isBook && duoLayout.segments?.length >= 2);
+  // Phones and the Duo's postures have short felts, so cards may take a bigger share of the height.
+  // Desktop keeps the original sizing.
+  const snug = w < 600 || (Boolean(duoLayout?.posture) && duoLayout.posture !== 'single');
+  const maxCardHShare = snug ? 0.3 : 0.2;
   let cardW;
   let totalW;
   let left;
@@ -95,7 +99,7 @@ export function computeLayout(w, h, game, duoLayout = null) {
     const minPaneW = Math.min(leftPaneW, rightPaneW);
 
     cardW = Math.floor((minPaneW - 2 * gap - (halfCols - 1) * gap) / halfCols);
-    cardW = Math.min(cardW, 96, Math.floor(h * 0.2 * (71 / 96)));
+    cardW = Math.min(cardW, 96, Math.floor(h * maxCardHShare * (71 / 96)));
     cardW = Math.max(cardW, 26);
 
     const halfTotalW = halfCols * cardW + (halfCols - 1) * gap;
@@ -109,7 +113,7 @@ export function computeLayout(w, h, game, duoLayout = null) {
     colX = (i) => (i < halfCols ? leftStart + i * (cardW + gap) : rightStart + (i - halfCols) * (cardW + gap));
   } else {
     cardW = Math.floor((w - 2 * gap - (COLUMNS - 1) * gap) / COLUMNS);
-    cardW = Math.min(cardW, 96, Math.floor(h * 0.2 * (71 / 96)));
+    cardW = Math.min(cardW, 96, Math.floor(h * maxCardHShare * (71 / 96)));
     cardW = Math.max(cardW, 26);
     totalW = COLUMNS * cardW + (COLUMNS - 1) * gap;
     left = Math.max(gap, Math.floor((w - totalW) / 2));
@@ -121,7 +125,7 @@ export function computeLayout(w, h, game, duoLayout = null) {
   const topY = gap;
   const downOff = Math.round(cardH * (compact ? 0.12 : 0.09));
   const upMax = Math.round(cardH * (compact ? 0.34 : 0.24));
-  const upMin = Math.round(cardH * (compact ? 0.28 : 0.13));
+  const upMin = Math.round(cardH * (compact ? 0.2 : 0.13));
   // Room for the columns once the bottom row (stock, finished runs, score) is set aside.
   const avail = h - topY - (cardH + 2 * gap) - cardH;
 
