@@ -34,7 +34,7 @@ export default function StatusVerdict({ verdict, roots, onSelect, checkedAt, int
   const nextIn = checkedAt ? Math.max(0, Math.ceil((intervalMs - age) / 1000)) : null;
 
   return (
-    <section className={`status-verdict status-verdict--${level}`} aria-labelledby="status-verdict-headline">
+    <section className={`status-verdict ui-card status-verdict--${level}`} aria-labelledby="status-verdict-headline">
       <div className="status-verdict__main">
         <span className="status-verdict__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
@@ -56,7 +56,7 @@ export default function StatusVerdict({ verdict, roots, onSelect, checkedAt, int
             {checkedAt ? `Checked ${formatAge(age)}` : 'First check running…'}
             {nextIn != null && <span className="status-verdict__next"> · next in {nextIn}s</span>}
           </span>
-          <button type="button" onClick={onRefresh} disabled={refreshing}>
+          <button type="button" className="ui-btn ui-btn--primary ui-btn--sm" onClick={onRefresh} disabled={refreshing}>
             {refreshing ? 'Checking…' : 'Check now'}
           </button>
           <span className="status-verdict__progress" aria-hidden="true">

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useJoenetResource } from '../../hooks/useJoenetApi';
 import { JOENET_APPS, formatDate, isoDay, toRecords } from '../../services/joenetService';
+import JoenetCard from './JoenetCard.jsx';
 import JoenetState from './JoenetState.jsx';
 
 const DAY_MS = 86_400_000;
@@ -8,22 +9,32 @@ const MISSING_QUERY = { pageSize: '25', monitored: 'true', includeSeries: 'true'
 
 function ReleaseList({ title, resource, rows, empty }) {
   return (
-    <>
-      <h2 className="joenet-subtitle">{title}</h2>
+    <JoenetCard title={title} flush>
       <JoenetState loading={resource.loading} error={resource.error} onRetry={resource.reload}>
         {rows.length === 0 ? (
-          <p className="joenet-muted">{empty}</p>
+          <div className="ui-empty">{empty}</div>
         ) : (
-          <ul className="joenet-list">
-            {rows.map((row) => (
-              <li key={row.id}>
-                {row.title} <span className="joenet-muted">{formatDate(row.date)}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="joenet-table-wrapper">
+            <table className="ui-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.title}</td>
+                    <td>{formatDate(row.date)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </JoenetState>
-    </>
+    </JoenetCard>
   );
 }
 
@@ -38,7 +49,7 @@ function CalendarSection({ app }) {
   const wanted = useJoenetResource(app, 'wanted/missing', MISSING_QUERY);
 
   return (
-    <div>
+    <div className="ui-stack">
       <ReleaseList
         title="Upcoming (30 days)"
         resource={calendar}

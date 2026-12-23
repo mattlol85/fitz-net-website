@@ -279,3 +279,212 @@
   --input-background: #333;
 }
 
+/* ── Fitz-Net look ───────────────────────────────────────────────────────────────────────────
+   Lori-Net keeps the rules above. These rules are scoped to Fitz-Net with :where(), so each one
+   carries only its class count of specificity: the Duo posture rules above still win wherever they
+   set the same property. The posture overrides at the end are written out in full for that reason. */
+
+:where(:root[data-site='fitznet']) .register-container {
+  min-height: 60vh;
+  padding: var(--space-8) var(--space-4);
+}
+
+:where(:root[data-site='fitznet']) .register-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 0;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+:where(:root[data-site='fitznet']) .register-header {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-6) 0;
+  border-bottom: 0;
+}
+
+:where(:root[data-site='fitznet']) .register-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  text-align: left;
+  color: var(--text-1);
+}
+
+:where(:root[data-site='fitznet']) .register-subtitle {
+  margin: 0;
+  font-size: var(--text-base-sm);
+  color: var(--text-2);
+}
+
+:where(:root[data-site='fitznet']) .register-form {
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+
+:where(:root[data-site='fitznet']) .register-form .form-group label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-1);
+}
+
+:where(:root[data-site='fitznet']) .register-form .form-group input {
+  min-height: var(--tap-target, 40px);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-base-sm);
+  color: var(--text-1);
+  background: var(--surface-inset);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+:where(:root[data-site='fitznet']) .register-form .form-group input:focus {
+  border-color: var(--accent);
+  background: var(--surface-1);
+  box-shadow: var(--focus-ring);
+}
+
+:where(:root[data-site='fitznet']) .register-form .username-hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+
+:where(:root[data-site='fitznet']) .register-form .error-message {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base-sm);
+  line-height: var(--leading-normal);
+  text-align: left;
+  color: var(--text-1);
+  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--radius-md);
+}
+
+:where(:root[data-site='fitznet']) .register-form .register-button {
+  margin-top: var(--space-1);
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+}
+
+:where(:root[data-site='fitznet']) .register-form .register-button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: var(--accent-glow);
+  transform: none;
+}
+
+:where(:root[data-site='fitznet']) .register-footer {
+  margin: 0;
+  padding: var(--space-4) var(--space-6);
+  justify-content: center;
+  text-align: center;
+  border-top: 1px solid var(--line);
+}
+
+:where(:root[data-site='fitznet']) .register-footer p {
+  margin: 0;
+  font-size: var(--text-base-sm);
+  color: var(--text-2);
+}
+
+:where(:root[data-site='fitznet']) .login-link {
+  color: var(--accent);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+:where(:root[data-site='fitznet']) .login-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  :where(:root[data-site='fitznet']) .register-container {
+    padding: var(--space-4) var(--space-3);
+    min-height: 0;
+  }
+
+  :where(:root[data-site='fitznet']) .register-header {
+    padding: var(--space-5) var(--space-5) 0;
+  }
+
+  :where(:root[data-site='fitznet']) .register-form {
+    gap: var(--space-4);
+    padding: var(--space-5);
+  }
+
+  :where(:root[data-site='fitznet']) .register-footer {
+    padding: var(--space-3) var(--space-5);
+  }
+}
+
+/* ui-page--narrow caps the page at 640px; book and tabletop need the full screen so the brand column
+   and the card sit either side of the crease. */
+:root[data-site='fitznet'][data-duo-posture='book'] .register-container,
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .register-container {
+  max-width: none;
+}
+
+/* Duo postures (Fitz-Net): the card is only its header and body, so the card's own padding goes. */
+:root[data-site='fitznet'][data-duo-posture='book'] .register-card,
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .register-card,
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .register-card {
+  padding: 0;
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .register-header,
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .register-header {
+  padding: var(--space-5) var(--space-6) 0;
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .register-title,
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .register-title {
+  margin: 0;
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .register-form,
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .register-form {
+  padding: var(--space-4) var(--space-6);
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .register-footer,
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .register-footer {
+  margin: 0;
+  padding: var(--space-3) var(--space-6);
+}
+
+/* Cover-wide: the subtitle goes so the three-column form fits under the navbar. */
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .register-header {
+  padding: var(--space-3) var(--space-4) 0;
+}
+
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .register-subtitle {
+  display: none;
+}
+
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .register-title {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .register-form {
+  padding: var(--space-2) var(--space-4) var(--space-3);
+}
+
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .register-footer {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+}
+

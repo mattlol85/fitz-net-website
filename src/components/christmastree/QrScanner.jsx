@@ -155,31 +155,31 @@ export default function QrScanner({ onResult, onClose }) {
           : 'You can also take a photo of the QR code.'}
       </p>
       {error && (
-        <p className="christmas-tree__error" role="alert">
+        <p className="ui-alert ui-alert--warning ct-alert" role="alert">
           {error}
         </p>
       )}
       <div className="qr-scanner__actions">
-        <label className={`ct-button ct-button--secondary${photoBusy ? ' is-busy' : ''}`}>
+        <label className="ui-btn ui-btn--secondary qr-scanner__photo">
           {photoBusy ? 'Reading photo…' : '📷 Take a photo'}
           <input
             type="file"
             accept="image/*"
             capture="environment"
-            className="visually-hidden"
+            className="ui-visually-hidden"
             onChange={onPhoto}
             disabled={photoBusy}
             aria-label="Take a photo of the QR code"
           />
         </label>
         {torch.supported && (
-          <button type="button" className="ct-button ct-button--secondary" aria-pressed={torch.on} onClick={toggleTorch}>
+          <button type="button" className="ui-btn ui-btn--secondary" aria-pressed={torch.on} onClick={toggleTorch}>
             {torch.on ? 'Light off' : '🔦 Light'}
           </button>
         )}
         <button
           type="button"
-          className="ct-button ct-button--ghost"
+          className="ui-btn ui-btn--ghost"
           onClick={() => {
             stop();
             onClose();

@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { useJoenetApi, useJoenetResource } from '../../hooks/useJoenetApi';
 import { JOENET_APPS } from '../../services/joenetService';
+import JoenetCard from './JoenetCard.jsx';
+import JoenetMessage from './JoenetMessage.jsx';
 import JoenetState from './JoenetState.jsx';
 
 function AddSection({ app }) {
@@ -13,6 +15,8 @@ function AddSection({ app }) {
   const [profileId, setProfileId] = useState('');
   const [folderPath, setFolderPath] = useState('');
   const [message, setMessage] = useState({ type: '', text: '' });
+  const profileFieldId = useId();
+  const folderFieldId = useId();
 
   // Default the pickers to the first option once their lists load.
   const qualityProfileId = profileId || String(profiles.data?.[0]?.id ?? '');
@@ -43,66 +47,85 @@ function AddSection({ app }) {
   };
 
   return (
-    <div>
-      <JoenetState
-        loading={profiles.loading || folders.loading}
-        error={profiles.error || folders.error}
-        onRetry={() => {
-          profiles.reload();
-          folders.reload();
-        }}
-      >
-        <div className="joenet-form">
-          <select
-            aria-label="Quality profile"
-            value={qualityProfileId}
-            onChange={(e) => setProfileId(e.target.value)}
+    <div className="ui-stack">
+      <JoenetCard title={`Find a ${config.noun}`}>
+        <div className="ui-stack">
+          <JoenetState
+            loading={profiles.loading || folders.loading}
+            error={profiles.error || folders.error}
+            onRetry={() => {
+              profiles.reload();
+              folders.reload();
+            }}
           >
-            {(profiles.data ?? []).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-          <select aria-label="Root folder" value={rootFolderPath} onChange={(e) => setFolderPath(e.target.value)}>
-            {(folders.data ?? []).map((f) => (
-              <option key={f.id} value={f.path}>
-                {f.path}
-              </option>
-            ))}
-          </select>
+            <div className="joenet-toolbar">
+              <div className="ui-field">
+                <label className="ui-label" htmlFor={profileFieldId}>
+                  Quality profile
+                </label>
+                <select
+                  id={profileFieldId}
+                  className="ui-select"
+                  value={qualityProfileId}
+                  onChange={(e) => setProfileId(e.target.value)}
+                >
+                  {(profiles.data ?? []).map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="ui-field">
+                <label className="ui-label" htmlFor={folderFieldId}>
+                  Root folder
+                </label>
+                <select
+                  id={folderFieldId}
+                  className="ui-select"
+                  value={rootFolderPath}
+                  onChange={(e) => setFolderPath(e.target.value)}
+                >
+                  {(folders.data ?? []).map((f) => (
+                    <option key={f.id} value={f.path}>
+                      {f.path}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </JoenetState>
+
+          <form className="joenet-toolbar" onSubmit={search}>
+            <div className="ui-field joenet-grow">
+              <input
+                className="ui-input"
+                aria-label={`Search for a ${config.noun}`}
+                placeholder={`Search for a ${config.noun}`}
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="ui-btn ui-btn--primary" disabled={!term.trim()}>
+              Search
+            </button>
+          </form>
         </div>
-      </JoenetState>
+      </JoenetCard>
 
-      <form className="joenet-form" onSubmit={search}>
-        <input
-          aria-label={`Search for a ${config.noun}`}
-          placeholder={`Search for a ${config.noun}`}
-          value={term}
-          onChange={(e) => setTerm(e.target.value)}
-        />
-        <button type="submit" className="joenet-button joenet-button--primary" disabled={!term.trim()}>
-          Search
-        </button>
-      </form>
+      <JoenetMessage message={message} />
 
-      {message.text && (
-        <div role={message.type === 'error' ? 'alert' : 'status'} className={`joenet-message ${message.type}`}>
-          {message.text}
-        </div>
-      )}
-
-      {results && results.length === 0 && <p className="joenet-muted">No results.</p>}
+      {results && results.length === 0 && <div className="ui-empty">No results.</div>}
       <ul className="joenet-results">
         {(results ?? []).map((found) => (
-          <li key={found.tmdbId ?? found.tvdbId ?? found.title} className="joenet-result">
-            <div>
+          <li key={found.tmdbId ?? found.tvdbId ?? found.title} className="ui-card joenet-result">
+            <div className="joenet-result__text">
               <strong>{found.title}</strong> {found.year ? `(${found.year})` : ''}
-              {found.overview && <p className="joenet-muted joenet-overview">{found.overview}</p>}
+              {found.overview && <p className="ui-hint joenet-overview">{found.overview}</p>}
             </div>
             <button
               type="button"
-              className="joenet-button joenet-button--primary"
+              className="ui-btn ui-btn--primary ui-btn--sm"
               disabled={Boolean(found.id) || !qualityProfileId || !rootFolderPath}
               aria-label={`Add ${found.title}`}
               onClick={() => add(found)}

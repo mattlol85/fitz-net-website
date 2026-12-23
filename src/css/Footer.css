@@ -40,6 +40,18 @@
     }
   }
 
+/* Fitz-Net: a quiet hairline footer. The background and border run full width; the text lines up
+   with the page's content column (--content-max). Placed before the Duo rules so they still win. */
+:root[data-site='fitznet'] .footer {
+  background-color: var(--surface-0);
+  color: var(--text-3);
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+  font-size: var(--text-sm);
+  padding-left: max(var(--space-6), var(--safe-left), calc((100% - var(--content-max)) / 2));
+  padding-right: max(var(--space-6), var(--safe-right), calc((100% - var(--content-max)) / 2));
+}
+
 /* iPhone Duo Book posture: align footer text cleanly inside left segment, clear of the hinge */
 :root[data-duo-posture='book'] .footer {
   justify-content: flex-start;

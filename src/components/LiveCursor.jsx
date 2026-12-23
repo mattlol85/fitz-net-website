@@ -1,13 +1,17 @@
 import React from 'react';
 import '../css/LiveBoard.css';
 
+// Used when a cursor arrives without a colour. A mid-dark zinc keeps the white name tag readable in both themes.
+const FALLBACK_COLOR = 'var(--zinc-600)';
+
 /**
  * Renders another user's cursor on the board.
  * xRatio / yRatio are 0.0–1.0 fractions of the canvas dimensions.
- * color is the user's assigned board color (hsl string).
+ * color is the user's assigned board color (hsl string). The colour is user content, so it stays inline;
+ * the outline and the name tag are styled in LiveBoard.css.
  */
 function LiveCursor({ username, xRatio, yRatio, color }) {
-  const resolvedColor = color || 'var(--button-bg)';
+  const resolvedColor = color || FALLBACK_COLOR;
 
   const style = {
     position: 'absolute',
@@ -30,7 +34,6 @@ function LiveCursor({ username, xRatio, yRatio, color }) {
         <path
           d="M0 0L0 16L4.5 11.5L7 18L9 17L6.5 10.5L12 10.5L0 0Z"
           fill={resolvedColor}
-          stroke="var(--bg-primary)"
           strokeWidth="1"
         />
       </svg>
@@ -46,4 +49,3 @@ function LiveCursor({ username, xRatio, yRatio, color }) {
 }
 
 export default LiveCursor;
-

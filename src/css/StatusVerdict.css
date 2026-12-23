@@ -1,31 +1,35 @@
+/*
+ * The status page's headline verdict. It is a ui-card; --c is the health colour for its level
+ * (set below from the --health-* tokens defined on .status-dashboard).
+ */
+
 .status-verdict {
-  --c: var(--health-up, #10b981);
+  --c: var(--health-up);
   position: relative;
-  margin-bottom: 1.5rem;
-  padding: 1.1rem 1.25rem;
-  border: 1px solid color-mix(in srgb, var(--c) 35%, var(--border-color));
-  border-left: 6px solid var(--c);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--c) 9%, var(--card-bg));
-  box-shadow: 0 6px 20px -12px var(--shadow-color);
+  margin: 0;
+  padding: var(--space-5) var(--space-6);
+  border-left: 4px solid var(--c);
+  background: color-mix(in srgb, var(--c) 6%, var(--surface-1));
+  border-color: color-mix(in srgb, var(--c) 35%, var(--line));
+  border-left-color: var(--c);
 }
 
 .status-verdict--degraded {
-  --c: var(--health-degraded, #f59e0b);
+  --c: var(--health-degraded);
 }
 
 .status-verdict--outage {
-  --c: var(--health-down, #ef4444);
+  --c: var(--health-down);
 }
 
 .status-verdict--checking {
-  --c: var(--health-unknown, #94a3b8);
+  --c: var(--health-unknown);
 }
 
 .status-verdict__main {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-4);
   flex-wrap: wrap;
 }
 
@@ -38,7 +42,7 @@
   height: 3rem;
   border-radius: 50%;
   background: var(--c);
-  color: #fff;
+  color: var(--surface-1);
 }
 
 .status-verdict__icon svg {
@@ -74,51 +78,41 @@
 
 .status-verdict__text h2 {
   margin: 0;
-  font-size: 1.6rem;
-  line-height: 1.2;
-  color: var(--text-primary);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  color: var(--text-1);
 }
 
 .status-verdict__counts {
-  margin: 0.25rem 0 0;
-  color: var(--text-secondary);
-  font-size: 0.92rem;
+  margin: var(--space-1) 0 0;
+  color: var(--text-2);
+  font-size: var(--text-base-sm);
 }
 
 .status-verdict__freshness {
   display: grid;
   grid-template-columns: auto auto;
   align-items: center;
-  gap: 0.4rem 0.75rem;
-  font-size: 0.82rem;
-  color: var(--text-secondary);
+  gap: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
 }
 
-.status-verdict__freshness button {
-  background: var(--card-bg);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  padding: 0.35rem 0.85rem;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+.status-verdict__next {
+  color: var(--text-2);
 }
 
-.status-verdict__freshness button:hover:not(:disabled) {
-  border-color: var(--c);
-}
-
-.status-verdict__freshness button:disabled {
-  opacity: 0.6;
-  cursor: progress;
+.status-verdict__freshness .ui-btn {
+  font-family: var(--font-sans);
 }
 
 .status-verdict__progress {
   grid-column: 1 / -1;
   height: 3px;
-  border-radius: 3px;
-  background: var(--border-color);
+  border-radius: var(--radius-xs);
+  background: var(--line);
   overflow: hidden;
 }
 
@@ -132,23 +126,23 @@
 
 .status-verdict__issues {
   list-style: none;
-  margin: 1rem 0 0;
-  padding: 0.85rem 0 0;
-  border-top: 1px solid color-mix(in srgb, var(--c) 30%, var(--border-color));
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--c) 30%, var(--line));
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .status-verdict__issue {
-  --c: var(--health-down, #ef4444);
+  --c: var(--health-down);
   position: relative;
-  padding-left: 1.1rem;
-  color: var(--text-primary);
-  line-height: 1.5;
+  padding-left: var(--space-4);
+  color: var(--text-1);
+  line-height: var(--leading-normal);
 }
 
 .status-verdict__issue.is-degraded {
-  --c: var(--health-degraded, #f59e0b);
+  --c: var(--health-degraded);
 }
 
 .status-verdict__issue::before {
@@ -175,21 +169,21 @@
 }
 
 .status-verdict__issue-name {
-  font-weight: 700 !important;
+  font-weight: var(--weight-bold) !important;
 }
 
 .status-verdict__issue-state {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--c);
 }
 
 .status-verdict__issue-affects {
-  color: var(--text-secondary);
+  color: var(--text-2);
 }
 
 .status-verdict__issue-affects button {
-  color: var(--text-primary);
-  font-weight: 600;
+  color: var(--text-1);
+  font-weight: var(--weight-semibold);
 }
 
 .status-verdict__issue em {
@@ -207,8 +201,12 @@
 }
 
 @media (max-width: 767.98px) {
+  .status-verdict {
+    padding: var(--space-4);
+  }
+
   .status-verdict__text h2 {
-    font-size: 1.3rem;
+    font-size: var(--text-xl);
   }
 
   .status-verdict__freshness {
@@ -222,15 +220,14 @@
 :root[data-duo-posture='cover-wide'] .status-verdict,
 :root[data-duo-posture='book'] .status-verdict,
 :root[data-duo-posture='tabletop'] .status-verdict {
-  margin-bottom: 0.75rem;
-  padding: 0.7rem 0.85rem;
+  padding: var(--space-3) var(--space-3);
 }
 
 :root[data-duo-posture='cover'] .status-verdict__main,
 :root[data-duo-posture='cover-wide'] .status-verdict__main,
 :root[data-duo-posture='book'] .status-verdict__main,
 :root[data-duo-posture='tabletop'] .status-verdict__main {
-  gap: 0.6rem 0.75rem;
+  gap: var(--space-2) var(--space-3);
 }
 
 /* The icon stays beside the words even in a 300px column; the words shrink to fit */
@@ -261,7 +258,7 @@
 :root[data-duo-posture='cover-wide'] .status-verdict__text h2,
 :root[data-duo-posture='book'] .status-verdict__text h2,
 :root[data-duo-posture='tabletop'] .status-verdict__text h2 {
-  font-size: 1.1rem;
+  font-size: var(--text-md);
 }
 
 :root[data-duo-posture='cover'] .status-verdict__counts,
@@ -269,18 +266,18 @@
 :root[data-duo-posture='book'] .status-verdict__counts,
 :root[data-duo-posture='tabletop'] .status-verdict__counts {
   margin-top: 0.15rem;
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
 }
 
 /* Touch: the check button and the names in the issue list get comfortable targets without growing the text */
 @media (pointer: coarse) {
-  .status-verdict__freshness button {
+  .status-verdict__freshness .ui-btn {
     min-height: 44px;
-    padding: 0.5rem 1.1rem;
+    padding: 0 var(--space-4);
   }
 
   .status-verdict__issue button {
-    padding-block: 0.5rem;
-    margin-block: -0.5rem;
+    padding-block: var(--space-2);
+    margin-block: calc(var(--space-2) * -1);
   }
 }

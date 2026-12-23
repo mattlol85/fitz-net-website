@@ -1,4 +1,8 @@
 import './css/App.css';
+// After App.css so the Fitz-Net base rules (all :where()-scoped, zero extra specificity) win over its
+// bare element rules; component stylesheets load later still and win over these.
+import './css/system/base.css';
+import './css/system/components.css';
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
@@ -36,6 +40,10 @@ const SpiderSolitaire = lazy(() => import('./components/solitaire/SpiderSolitair
 // Marine Park's Unity web build, framed with the player's username as their in-game name.
 const MarinePark = lazy(() => import('./components/MarinePark.jsx'));
 const ChristmasTree = lazy(() => import('./components/christmastree/ChristmasTree.jsx'));
+// Dev-only design system preview. The import is gated too, so production builds drop the chunk.
+const Styleguide = import.meta.env.DEV
+  ? lazy(() => import('./components/dev/Styleguide.jsx'))
+  : null;
 
 const IMMERSIVE_PREFIXES = ['/ai', '/liveboard', '/spider', '/marine-park'];
 
@@ -48,7 +56,8 @@ function AppShell({ site, theme, toggleTheme }) {
   return (
     <div className="app" data-app-surface={isImmersive ? 'immersive' : 'standard'}>
       <Navbar theme={theme} toggleTheme={toggleTheme} />
-      <main className="app-main">
+      {/* The navbar's "Skip to content" link (Fitz-Net) targets #main. */}
+      <main id="main" className="app-main">
         {site.id === 'lori' ? (
           <SiteGate site={site}>
             <Suspense fallback={null}>
@@ -119,6 +128,7 @@ function AppShell({ site, theme, toggleTheme }) {
                   </RequirePermission>
                 }
               />
+              {import.meta.env.DEV && <Route path="/styleguide" element={<Styleguide />} />}
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/profile" element={<EditProfile />} />
@@ -139,8 +149,11 @@ function App() {
   const site = getSite();
 
   const [theme, setTheme] = useState(() => {
-    // Initialize theme from localStorage or default to 'light'
-    return localStorage.getItem('theme') || 'light';
+    // A stored choice wins. Otherwise Fitz-Net follows the OS colour scheme; Lori-Net starts light.
+    const stored = localStorage.getItem('theme');
+    if (stored) return stored;
+    const prefersDark = site.id === 'fitznet' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'dark' : 'light';
   });
 
   useEffect(() => {

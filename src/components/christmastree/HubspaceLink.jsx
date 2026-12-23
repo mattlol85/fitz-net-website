@@ -31,14 +31,15 @@ export default function HubspaceLink({ token, status, onStatus }) {
 
   if (waitingForCode) {
     return (
-      <form className="ct-card ct-form" onSubmit={(e) => run(e, () => submitHubspaceCode(token, code.trim()))}>
+      <form className="ui-card ct-panel ct-form" onSubmit={(e) => run(e, () => submitHubspaceCode(token, code.trim()))}>
         <div className="ct-form__intro">
           <h2>Enter the code from HubSpace</h2>
           <p className="ct-muted">HubSpace emailed a one-time code to the account’s address. It expires in a few minutes.</p>
         </div>
-        <label className="ct-field">
-          <span>Code</span>
+        <label className="ui-field">
+          <span className="ui-label">Code</span>
           <input
+            className="ui-input"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             inputMode="numeric"
@@ -47,12 +48,16 @@ export default function HubspaceLink({ token, status, onStatus }) {
             maxLength={20}
           />
         </label>
-        {error && <p className="christmas-tree__error" role="alert">{error}</p>}
+        {error && (
+          <p className="ui-alert ui-alert--danger ct-alert" role="alert">
+            {error}
+          </p>
+        )}
         <div className="ct-actions">
-          <button type="submit" className="ct-button" disabled={busy || !code.trim()}>
+          <button type="submit" className="ui-btn ui-btn--primary" disabled={busy || !code.trim()}>
             {busy ? 'Checking…' : 'Verify'}
           </button>
-          <button type="button" className="ct-button ct-button--ghost" onClick={() => setRestart(true)}>
+          <button type="button" className="ui-btn ui-btn--ghost" onClick={() => setRestart(true)}>
             Start over
           </button>
         </div>
@@ -62,7 +67,7 @@ export default function HubspaceLink({ token, status, onStatus }) {
 
   return (
     <form
-      className="ct-card ct-form"
+      className="ui-card ct-panel ct-form"
       onSubmit={(e) =>
         run(e, async () => {
           const next = await loginToHubspace(token, email.trim(), password);
@@ -78,13 +83,22 @@ export default function HubspaceLink({ token, status, onStatus }) {
           HubSpace once and never saved.
         </p>
       </div>
-      <label className="ct-field">
-        <span>HubSpace email</span>
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" required maxLength={254} />
-      </label>
-      <label className="ct-field">
-        <span>HubSpace password</span>
+      <label className="ui-field">
+        <span className="ui-label">HubSpace email</span>
         <input
+          className="ui-input"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="off"
+          required
+          maxLength={254}
+        />
+      </label>
+      <label className="ui-field">
+        <span className="ui-label">HubSpace password</span>
+        <input
+          className="ui-input"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -93,9 +107,13 @@ export default function HubspaceLink({ token, status, onStatus }) {
           maxLength={200}
         />
       </label>
-      {error && <p className="christmas-tree__error" role="alert">{error}</p>}
+      {error && (
+        <p className="ui-alert ui-alert--danger ct-alert" role="alert">
+          {error}
+        </p>
+      )}
       <div className="ct-actions">
-        <button type="submit" className="ct-button" disabled={busy || !email.trim() || !password}>
+        <button type="submit" className="ui-btn ui-btn--primary" disabled={busy || !email.trim() || !password}>
           {busy ? 'Logging in…' : 'Link account'}
         </button>
       </div>

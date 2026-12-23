@@ -99,25 +99,39 @@ export default function ChristmasTree() {
     body = <TreeControls key={tree.device?.id} token={token} tree={tree} onNotReady={() => loadStatus()} />;
   }
 
+  const subtitle = ready
+    ? 'Power, colour, effects and every function the tree reports.'
+    : status?.message || 'Connect the HubSpace account to control the tree.';
+
   return (
-    <div className="christmas-tree">
-      <div className="christmas-tree__header">
-        <h1>
-          <span aria-hidden="true">🎄 </span>Christmas Tree
-        </h1>
-        {status?.message && !ready && <p className="ct-muted">{status.message}</p>}
+    <div className="ui-page christmas-tree">
+      <div className="ui-page-header christmas-tree__header">
+        <div>
+          <p className="ui-eyebrow">Home</p>
+          <h1 className="ui-page-header__title">
+            <span aria-hidden="true">🎄 </span>Christmas Tree
+          </h1>
+          <p className="ui-page-header__subtitle">{subtitle}</p>
+        </div>
+        {token && (
+          <div className="ui-page-header__actions">
+            <button type="button" className="ui-btn ui-btn--secondary" onClick={() => loadStatus()}>
+              Refresh
+            </button>
+          </div>
+        )}
       </div>
       {error && (
-        <div className="ct-card ct-error-card" role="alert">
-          <p className="christmas-tree__error">{error}</p>
-          <button type="button" className="ct-button ct-button--secondary" onClick={() => loadStatus()}>
+        <div className="ui-alert ui-alert--danger ct-alert ct-error-card" role="alert">
+          <p>{error}</p>
+          <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => loadStatus()}>
             Try again
           </button>
         </div>
       )}
       {body}
       {canManage && status?.linked && !picking && (
-        <details className="ct-card ct-details ct-settings">
+        <details className="ui-card ct-panel ct-details ct-settings">
           <summary>
             <h3>Tree settings</h3>
             <span className="ct-muted ct-small">admins only</span>
@@ -133,11 +147,11 @@ export default function ChristmasTree() {
           </p>
           <div className="ct-actions">
             {status.deviceId && (
-              <button type="button" className="ct-button ct-button--secondary" onClick={() => setPicking(true)}>
+              <button type="button" className="ui-btn ui-btn--secondary" onClick={() => setPicking(true)}>
                 Choose a different device
               </button>
             )}
-            <button type="button" className="ct-button ct-button--danger" onClick={unlink} disabled={unlinking}>
+            <button type="button" className="ui-btn ui-btn--danger" onClick={unlink} disabled={unlinking}>
               {unlinking ? 'Unlinking…' : 'Unlink HubSpace'}
             </button>
           </div>
@@ -149,7 +163,7 @@ export default function ChristmasTree() {
 
 function NotReady({ text }) {
   return (
-    <div className="ct-card ct-not-ready">
+    <div className="ui-card ct-panel ct-not-ready">
       <p>{text}</p>
     </div>
   );

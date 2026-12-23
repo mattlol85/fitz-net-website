@@ -1,39 +1,46 @@
 /*
  * Code blocks (Markdown.jsx): header with language label and Copy, highlighted body.
- * highlight.js token classes are coloured from custom properties scoped to .ai-chat, with a
- * value per theme, so no stock highlight.js stylesheet is needed.
+ *
+ * highlight.js token classes are coloured from the --ai-code-* custom properties below, with a
+ * value per theme, so no stock highlight.js stylesheet is needed. These are the only colours in
+ * the chat that are not design tokens: they are syntax-highlighting content (a code palette in
+ * the GitHub style), chosen to stay readable on the code surface in each theme. Everything else
+ * (the block, its header and Copy button) uses the site tokens.
  */
 .ai-chat {
-  --ai-hl-text: #24292f;
-  --ai-hl-comment: #6a737d;
-  --ai-hl-keyword: #cf222e;
-  --ai-hl-string: #0a3069;
-  --ai-hl-number: #0550ae;
-  --ai-hl-title: #8250df;
-  --ai-hl-builtin: #953800;
-  --ai-hl-tag: #116329;
-  --ai-hl-addition: rgba(46, 160, 67, 0.18);
-  --ai-hl-deletion: rgba(248, 81, 73, 0.18);
+  /* Light code palette. */
+  --ai-code-text: #24292f;
+  --ai-code-comment: #6a737d;
+  --ai-code-keyword: #cf222e;
+  --ai-code-string: #0a3069;
+  --ai-code-number: #0550ae;
+  --ai-code-title: #8250df;
+  --ai-code-builtin: #953800;
+  --ai-code-tag: #116329;
+  /* Added and removed lines in a diff block: translucent green and red. */
+  --ai-code-addition: color-mix(in srgb, var(--success) 18%, transparent);
+  --ai-code-deletion: color-mix(in srgb, var(--danger) 18%, transparent);
 }
 
+/* Dark code palette: brighter hues so each token keeps its contrast on the dark surface. */
 [data-theme='dark'] .ai-chat {
-  --ai-hl-text: #e6edf3;
-  --ai-hl-comment: #8b949e;
-  --ai-hl-keyword: #ff7b72;
-  --ai-hl-string: #a5d6ff;
-  --ai-hl-number: #79c0ff;
-  --ai-hl-title: #d2a8ff;
-  --ai-hl-builtin: #ffa657;
-  --ai-hl-tag: #7ee787;
-  --ai-hl-addition: rgba(46, 160, 67, 0.25);
-  --ai-hl-deletion: rgba(248, 81, 73, 0.25);
+  --ai-code-text: #e6edf3;
+  --ai-code-comment: #8b949e;
+  --ai-code-keyword: #ff7b72;
+  --ai-code-string: #a5d6ff;
+  --ai-code-number: #79c0ff;
+  --ai-code-title: #d2a8ff;
+  --ai-code-builtin: #ffa657;
+  --ai-code-tag: #7ee787;
+  --ai-code-addition: color-mix(in srgb, var(--success) 25%, transparent);
+  --ai-code-deletion: color-mix(in srgb, var(--danger) 25%, transparent);
 }
 
 .ai-chat__code {
   margin: 0.75rem 0;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-secondary);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
   overflow: hidden;
 }
 
@@ -43,9 +50,9 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.25rem 0.5rem 0.25rem 0.9rem;
-  border-bottom: 1px solid var(--border-color);
-  color: var(--text-secondary);
-  font-size: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: var(--text-xs);
 }
 
 .ai-chat__code-lang {
@@ -59,16 +66,16 @@
   gap: 0.3rem;
   padding: 0.2rem 0.5rem;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-2);
   font: inherit;
   cursor: pointer;
 }
 
 .ai-chat__code-copy:hover {
-  background: var(--bg-primary);
-  color: var(--text-primary);
+  background: var(--surface-1);
+  color: var(--text-1);
 }
 
 .ai-chat__code pre {
@@ -80,15 +87,15 @@
 .ai-chat__code pre code {
   padding: 0;
   background: transparent;
-  color: var(--ai-hl-text);
+  color: var(--ai-code-text);
   font-family: var(--ai-mono);
-  font-size: 0.85rem;
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 
 .ai-chat .hljs-comment,
 .ai-chat .hljs-quote {
-  color: var(--ai-hl-comment);
+  color: var(--ai-code-comment);
   font-style: italic;
 }
 
@@ -98,13 +105,13 @@
 .ai-chat .hljs-template-tag,
 .ai-chat .hljs-template-variable,
 .ai-chat .hljs-type {
-  color: var(--ai-hl-keyword);
+  color: var(--ai-code-keyword);
 }
 
 .ai-chat .hljs-string,
 .ai-chat .hljs-regexp,
 .ai-chat .hljs-meta .hljs-string {
-  color: var(--ai-hl-string);
+  color: var(--ai-code-string);
 }
 
 .ai-chat .hljs-number,
@@ -115,33 +122,33 @@
 .ai-chat .hljs-selector-id,
 .ai-chat .hljs-selector-class,
 .ai-chat .hljs-property {
-  color: var(--ai-hl-number);
+  color: var(--ai-code-number);
 }
 
 .ai-chat .hljs-title,
 .ai-chat .hljs-section,
 .ai-chat .hljs-symbol {
-  color: var(--ai-hl-title);
+  color: var(--ai-code-title);
 }
 
 .ai-chat .hljs-built_in,
 .ai-chat .hljs-meta,
 .ai-chat .hljs-bullet,
 .ai-chat .hljs-link {
-  color: var(--ai-hl-builtin);
+  color: var(--ai-code-builtin);
 }
 
 .ai-chat .hljs-name,
 .ai-chat .hljs-tag {
-  color: var(--ai-hl-tag);
+  color: var(--ai-code-tag);
 }
 
 .ai-chat .hljs-addition {
-  background: var(--ai-hl-addition);
+  background: var(--ai-code-addition);
 }
 
 .ai-chat .hljs-deletion {
-  background: var(--ai-hl-deletion);
+  background: var(--ai-code-deletion);
 }
 
 .ai-chat .hljs-emphasis {
@@ -149,5 +156,5 @@
 }
 
 .ai-chat .hljs-strong {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }

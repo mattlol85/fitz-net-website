@@ -30,17 +30,17 @@
   gap: 0.3rem;
   padding: 0.2rem 0.5rem;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-2);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 
 .ai-chat__action:hover:not(:disabled) {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+  background: var(--surface-2);
+  color: var(--text-1);
 }
 
 .ai-chat__action:disabled {
@@ -53,8 +53,8 @@
 }
 
 .ai-chat__confirm-text {
-  font-size: 0.82rem;
-  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  color: var(--text-2);
 }
 
 .ai-chat__under {
@@ -66,8 +66,8 @@
 
 .ai-chat__edited {
   margin-top: 0.35rem;
-  color: var(--text-secondary);
-  font-size: 0.75rem;
+  color: var(--text-2);
+  font-size: var(--text-xs);
   font-style: italic;
 }
 
@@ -91,9 +91,10 @@
 .ai-chat__editor {
   width: 100%;
   padding: 0.6rem;
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
-  background: var(--card-bg);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--focus-ring);
 }
 
 .ai-chat__editor textarea {
@@ -104,36 +105,39 @@
   outline: none;
   resize: none;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--text-1);
   font: inherit;
-  line-height: 1.5;
+  line-height: var(--leading-normal);
 }
 
 .ai-chat__editor textarea:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 
 .ai-chat__editor-hint {
   margin: 0.25rem 0.4rem 0.5rem;
-  color: var(--text-secondary);
-  font-size: 0.78rem;
+  color: var(--text-2);
+  font-size: var(--text-xs);
 }
 
 .ai-chat__editor-buttons {
   display: flex;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
+/* Primary buttons: the accent, as ui-btn--primary. */
 .ai-chat__button--primary {
-  border-color: var(--button-bg);
-  background: var(--button-bg);
-  color: var(--button-text);
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: var(--shadow-sm);
 }
 
 .ai-chat__button--primary:hover:not(:disabled) {
-  background: var(--button-bg);
-  opacity: 0.9;
+  background: var(--accent-hover);
+  box-shadow: var(--accent-glow);
 }
 
 .ai-chat__button:disabled {
@@ -141,26 +145,28 @@
   cursor: not-allowed;
 }
 
-/* Stats */
+/* Stats: tabular monospace, so the numbers line up. */
 .ai-chat__stats {
-  color: var(--text-secondary);
-  font-size: 0.75rem;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .ai-chat__stats-toggle {
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-2);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
 }
 
 .ai-chat__stats-toggle:hover {
-  color: var(--text-primary);
+  color: var(--text-1);
 }
 
 .ai-chat__tag {
@@ -174,10 +180,10 @@
   gap: 0.35rem 1rem;
   margin: 0.25rem 0 0;
   padding: 0.6rem 0.8rem;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-secondary);
-  font-size: 0.78rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  font-size: var(--text-xs);
 }
 
 .ai-chat__stats-details div {
@@ -187,12 +193,13 @@
 }
 
 .ai-chat__stats-details dt {
-  color: var(--text-secondary);
+  color: var(--text-2);
 }
 
 .ai-chat__stats-details dd {
   margin: 0;
-  font-family: var(--ai-mono);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Warnings and failover */
@@ -201,13 +208,13 @@
   align-items: center;
   gap: 0.4rem;
   margin: 0.5rem 0 0;
-  color: var(--text-secondary);
-  font-size: 0.82rem;
+  color: var(--text-2);
+  font-size: var(--text-sm);
 }
 
 .ai-chat__warn > svg {
   flex: none;
-  color: var(--ai-busy);
+  color: var(--warning);
 }
 
 .ai-chat__choices {
@@ -216,8 +223,8 @@
   align-items: center;
   gap: 0.4rem;
   margin-top: 0.6rem;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  color: var(--text-2);
 }
 
 .ai-chat__choices .ai-chat__button {
@@ -226,18 +233,20 @@
   gap: 0.4rem;
 }
 
+/* Inline text buttons inside an error or notice. */
 .ai-chat__link-button {
   margin-left: 0.4rem;
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--link-hover);
+  color: var(--accent);
   font: inherit;
   text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
-/* Banners above the composer */
+/* Banners above the composer: the context warning (ui-alert--warning) and the quiet notes. */
 .ai-chat__banner {
   display: flex;
   flex-wrap: wrap;
@@ -245,27 +254,30 @@
   gap: 0.4rem 0.6rem;
   margin: 0 0 0.5rem;
   padding: 0.5rem 0.6rem 0.5rem 0.8rem;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-secondary);
-  font-size: 0.88rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-size: var(--text-sm);
 }
 
 .ai-chat__banner--warn {
-  border-color: var(--ai-busy);
-  background: color-mix(in srgb, var(--ai-busy) 8%, var(--bg-primary));
+  border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+  border-left: 3px solid var(--warning);
+  background: var(--warning-soft);
 }
 
 .ai-chat__banner--warn > svg {
   flex: none;
-  color: var(--ai-busy);
+  color: var(--warning);
 }
 
 .ai-chat__banner--quiet {
   padding: 0.3rem 0.8rem;
   border-style: dashed;
-  color: var(--text-secondary);
-  font-size: 0.8rem;
+  border-color: var(--line-strong);
+  color: var(--text-2);
+  font-size: var(--text-xs);
 }
 
 .ai-chat__banner-text {

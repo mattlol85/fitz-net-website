@@ -127,13 +127,13 @@ function PresetForm({ preset, catalogue, canShare, onSave, onCancel }) {
       )}
       <fieldset disabled={readOnly || saving} className="ai-chat__fieldset">
         <Field id="preset-name" label="Name" error={shown('name')}>
-          <input id="preset-name" type="text" value={form.name} onChange={set('name')} maxLength={80} />
+          <input id="preset-name" className="ui-input" type="text" value={form.name} onChange={set('name')} maxLength={80} />
         </Field>
         <Field id="preset-description" label="Description" error={shown('description')}>
-          <input id="preset-description" type="text" value={form.description} onChange={set('description')} />
+          <input id="preset-description" className="ui-input" type="text" value={form.description} onChange={set('description')} />
         </Field>
         <Field id="preset-model" label="Model" hint="Pin a model, or leave on Any model to use whatever is selected.">
-          <select id="preset-model" value={form.model} onChange={(e) => setForm((f) => ({ ...f, model: e.target.value, nodeId: '' }))}>
+          <select id="preset-model" className="ui-select" value={form.model} onChange={(e) => setForm((f) => ({ ...f, model: e.target.value, nodeId: '' }))}>
             <option value="">Any model</option>
             {modelNames.map((name) => (
               <option key={name} value={name}>
@@ -144,7 +144,7 @@ function PresetForm({ preset, catalogue, canShare, onSave, onCancel }) {
         </Field>
         {form.model && (
           <Field id="preset-node" label="Node">
-            <select id="preset-node" value={form.nodeId} onChange={set('nodeId')}>
+            <select id="preset-node" className="ui-select" value={form.nodeId} onChange={set('nodeId')}>
               <option value="">Auto</option>
               {nodesWithModel.map((n) => (
                 <option key={n.id} value={n.id}>
@@ -156,7 +156,7 @@ function PresetForm({ preset, catalogue, canShare, onSave, onCancel }) {
           </Field>
         )}
         <Field id="preset-prompt" label="System prompt" error={shown('systemPrompt')}>
-          <textarea id="preset-prompt" rows={5} value={form.systemPrompt} onChange={set('systemPrompt')} />
+          <textarea id="preset-prompt" className="ui-textarea" rows={5} value={form.systemPrompt} onChange={set('systemPrompt')} />
           <span className="ai-chat__counter">
             {form.systemPrompt.length} / {MAX_PROMPT_CHARS}
           </span>
@@ -165,6 +165,7 @@ function PresetForm({ preset, catalogue, canShare, onSave, onCancel }) {
           <Field id="preset-temperature" label="Temperature" error={shown('temperature')}>
             <input
               id="preset-temperature"
+              className="ui-input"
               type="number"
               min="0"
               max="2"
@@ -177,6 +178,7 @@ function PresetForm({ preset, catalogue, canShare, onSave, onCancel }) {
           <Field id="preset-numctx" label="Context size" error={shown('numCtx')}>
             <input
               id="preset-numctx"
+              className="ui-input"
               type="number"
               min="512"
               max="131072"
@@ -190,7 +192,7 @@ function PresetForm({ preset, catalogue, canShare, onSave, onCancel }) {
         {canShare && (
           <>
             <Field id="preset-visibility" label="Visibility">
-              <select id="preset-visibility" value={form.visibility} onChange={set('visibility')}>
+              <select id="preset-visibility" className="ui-select" value={form.visibility} onChange={set('visibility')}>
                 <option value="private">Private (only you)</option>
                 <option value="shared">Shared</option>
               </select>
@@ -201,7 +203,7 @@ function PresetForm({ preset, catalogue, canShare, onSave, onCancel }) {
                 label="Required permission"
                 hint="Leave empty to share with everyone who has AI access."
               >
-                <input id="preset-permission" type="text" value={form.requiredPermission} onChange={set('requiredPermission')} />
+                <input id="preset-permission" className="ui-input" type="text" value={form.requiredPermission} onChange={set('requiredPermission')} />
               </Field>
             )}
           </>
@@ -286,9 +288,9 @@ export default function PresetsManager({ presets, catalogue, canShare, onClose }
                 <div className="ai-chat__preset-main">
                   <div className="ai-chat__preset-title">
                     <span className="ai-chat__preset-name">{preset.name}</span>
-                    <span className="ai-chat__badge">{preset.visibility === 'shared' ? 'Shared' : 'Private'}</span>
-                    {preset.ownerUsername && <span className="ai-chat__badge">by {preset.ownerUsername}</span>}
-                    {preset.editable === false && <span className="ai-chat__badge">Read only</span>}
+                    <span className="ai-chat__badge ui-badge">{preset.visibility === 'shared' ? 'Shared' : 'Private'}</span>
+                    {preset.ownerUsername && <span className="ai-chat__badge ui-badge">by {preset.ownerUsername}</span>}
+                    {preset.editable === false && <span className="ai-chat__badge ui-badge">Read only</span>}
                   </div>
                   {preset.description && <p className="ai-chat__preset-desc">{preset.description}</p>}
                   {preset.model && <span className="ai-chat__chip">{preset.model}</span>}

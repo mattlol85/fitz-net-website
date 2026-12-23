@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { generateEnrollmentToken } from '../services/nodeService';
 import '../css/EnrollmentTokenPanel.css';
@@ -10,6 +10,7 @@ export default function EnrollmentTokenPanel() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const labelId = useId();
 
   const authed = isAuthenticated();
 
@@ -35,49 +36,87 @@ export default function EnrollmentTokenPanel() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard API unavailable — the token is still selectable in the box.
+      // Clipboard API unavailable — the token is still selectable in the table.
     }
   };
 
   if (!authed) {
     return (
-      <div className="enrollment-token-panel">
-        <h2>Enroll a new AI node</h2>
-        <p className="enrollment-token-panel__hint">
-          <a href="/login">Log in</a> to generate a one-time enrollment token for a new node.
-        </p>
-      </div>
+      <section className="ui-card enrollment-token-panel">
+        <header className="ui-card__header">
+          <h2 className="ui-card__title">Enroll a new AI node</h2>
+        </header>
+        <div className="ui-card__body">
+          <p className="ui-hint enrollment-token-panel__hint">
+            <a href="/login">Log in</a> to generate a one-time enrollment token for a new node.
+          </p>
+        </div>
+      </section>
     );
   }
 
   return (
-    <div className="enrollment-token-panel">
-      <h2>Enroll a new AI node</h2>
-      <div className="enrollment-token-panel__controls">
-        <input
-          type="text"
-          placeholder="Node label (optional, e.g. brother-pc)"
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-          maxLength={64}
-          aria-label="Node label"
-        />
-        <button onClick={handleGenerate} disabled={loading}>
-          {loading ? 'Generating…' : 'Generate Enrollment Token'}
-        </button>
-      </div>
+    <section className="ui-card enrollment-token-panel">
+      <header className="ui-card__header">
+        <h2 className="ui-card__title">Enroll a new AI node</h2>
+      </header>
 
-      {error && <div className="enrollment-token-panel__error">{error}</div>}
-
-      {result && (
-        <div className="enrollment-token-panel__result">
-          <code className="enrollment-token-panel__token">{result.token}</code>
-          <button onClick={handleCopy}>{copied ? 'Copied!' : 'Copy'}</button>
-          <p className="enrollment-token-panel__expiry">
-            Expires at {new Date(result.expiresAt).toLocaleTimeString()} — valid once, for 30 minutes.
-          </p>
+      <div className="ui-card__body ui-stack">
+        <div className="enrollment-token-panel__controls">
+          <div className="ui-field enrollment-token-panel__field">
+            <label className="ui-label" htmlFor={labelId}>Node label</label>
+            <input
+              id={labelId}
+              className="ui-input"
+              type="text"
+              placeholder="Optional, e.g. brother-pc"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              maxLength={64}
+            />
+          </div>
+          <button className="ui-btn ui-btn--primary" onClick={handleGenerate} disabled={loading}>
+            {loading ? 'Generating…' : 'Generate Enrollment Token'}
+          </button>
         </div>
-      )}
-    </div>
+
+        {error && (
+          <div role="alert" className="ui-alert ui-alert--danger enrollment-token-panel__error">
+            {error}
+          </div>
+        )}
+
+        {result && (
+          <div className="enrollment-token-panel__result">
+            <table className="ui-table enrollment-token-panel__table">
+              <thead>
+                <tr>
+                  <th scope="col">Token</th>
+                  <th scope="col">State</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <code className="enrollment-token-panel__token">{result.token}</code>
+                  </td>
+                  <td>
+                    <span className="ui-badge ui-badge--success">Valid once</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div className="enrollment-token-panel__footer">
+              <p className="ui-hint enrollment-token-panel__expiry">
+                Expires at {new Date(result.expiresAt).toLocaleTimeString()} — valid once, for 30 minutes.
+              </p>
+              <button className="ui-btn ui-btn--sm ui-btn--secondary" onClick={handleCopy}>
+                {copied ? 'Copied!' : 'Copy'}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

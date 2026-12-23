@@ -240,7 +240,7 @@ export default function AiChatPage() {
 
           <div className="ai-chat__dock">
             {chat.notice && (
-              <div className="ai-chat__notice" role="alert">
+              <div className="ai-chat__notice ui-alert ui-alert--danger" role="alert">
                 <AlertIcon size={16} />
                 <span>{chat.notice}</span>
                 <button

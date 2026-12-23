@@ -26,6 +26,12 @@ describe('ThemeToggle', () => {
     expect(button).toBeInTheDocument();
   });
 
+  it('should use the shared icon-button class on Fitz-Net', () => {
+    render(<ThemeToggle theme="light" toggleTheme={vi.fn()} />);
+
+    expect(screen.getByRole('button', { name: /toggle theme/i })).toHaveClass('theme-toggle', 'ui-icon-btn');
+  });
+
   it('calls toggleTheme when clicked', () => {
     const mockToggleTheme = vi.fn();
     render(<ThemeToggle theme="light" toggleTheme={mockToggleTheme} />);

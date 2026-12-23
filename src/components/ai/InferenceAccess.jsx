@@ -160,7 +160,7 @@ export default function InferenceAccess({ token, onClose }) {
         </button>
       </div>
       {busy && !access && <p role="status">Loading your API access…</p>}
-      {error && <div className="ai-chat__error" role="alert">{error}</div>}
+      {error && <div className="ai-chat__error ui-alert ui-alert--danger" role="alert">{error}</div>}
       {access && (
         <>
           <section>
@@ -189,7 +189,7 @@ export default function InferenceAccess({ token, onClose }) {
               <form className="ai-access__row" onSubmit={create}>
                 <div className="ai-chat__field ai-access__label">
                   <label htmlFor="key-name">Key name</label>
-                  <input id="key-name" type="text" value={name} maxLength={64} autoComplete="off"
+                  <input id="key-name" className="ui-input" type="text" value={name} maxLength={64} autoComplete="off"
                     placeholder="e.g. VS Code on laptop" disabled={busy} onChange={(e) => setName(e.target.value)} />
                 </div>
                 <button className="ai-chat__button ai-chat__button--primary" disabled={busy || !name.trim()}>

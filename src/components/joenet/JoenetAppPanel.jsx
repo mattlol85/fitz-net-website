@@ -26,26 +26,29 @@ function JoenetAppPanel({ app }) {
   const { Component } = SECTIONS.find((s) => s.id === sectionId);
 
   return (
-    <div className="joenet-app">
+    <div className="ui-stack joenet-app">
       <JoenetSubnav>
-        <div className="joenet-tabs joenet-tabs--sections" role="tablist" aria-label="Section">
-          {SECTIONS.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={id === sectionId}
-              className={`joenet-tab${id === sectionId ? ' joenet-tab--active' : ''}`}
-              onClick={() => setSectionId(id)}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="ui-segmented joenet-tabs joenet-tabs--sections" role="tablist" aria-label="Section">
+          {SECTIONS.map(({ id, label }) => {
+            const selected = id === sectionId;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className={`ui-segmented__item${selected ? ' active' : ''}`}
+                onClick={() => setSectionId(id)}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
       </JoenetSubnav>
-      <section className="joenet-card" role="tabpanel">
+      <div className="ui-stack joenet-panel" role="tabpanel">
         <Component app={app} />
-      </section>
+      </div>
     </div>
   );
 }

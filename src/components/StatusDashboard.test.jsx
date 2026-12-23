@@ -55,7 +55,7 @@ describe('StatusDashboard', () => {
     render(<StatusDashboard />);
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1, name: 'Fitz-Net Status' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Status' })).toBeInTheDocument();
     });
   });
 

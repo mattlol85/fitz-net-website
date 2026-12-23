@@ -10,3 +10,9 @@
     background: #ffffff;
     padding: 0.5rem;
 }
+
+/* Fitz-Net: the hero logo gets the shared large radius and elevation. */
+:root[data-site='fitznet'] .logo {
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}

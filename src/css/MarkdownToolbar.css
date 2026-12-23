@@ -1,47 +1,42 @@
-/* ── Markdown formatting toolbar on the board compose bubble ───────────────── */
+/* ── Markdown formatting toolbar on the board compose card ────────────────────────────────────
+   Built on ui-icon-btn (trigger) and ui-segmented (the palette). Overrides use the .md-toolbar
+   prefix so they out-rank the ui-* rules they adjust. */
 
 .md-toolbar {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
+  right: var(--space-2);
+  bottom: var(--space-2);
   z-index: 21;
 }
 
-.md-toolbar__trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 20px;
+/* 32px on desktop; a 44px tap target on touch screens (see the coarse-pointer query below). */
+.md-toolbar .md-toolbar__trigger {
+  width: 32px;
+  height: 32px;
+  min-height: 0;
   padding: 0;
-  border: none;
-  border-radius: 7px;
-  background: var(--bg-primary, rgba(0, 0, 0, 0.15));
-  color: var(--text-secondary);
-  font-size: 0.95rem;
+  font-size: var(--text-md);
   line-height: 1;
-  cursor: pointer;
-  transition: color 120ms ease, background 120ms ease;
+  border-radius: var(--radius-sm);
 }
 
-.md-toolbar__trigger:hover,
-.md-toolbar__trigger[aria-expanded='true'] {
-  color: var(--text-primary);
-  background: var(--link-hover);
+.md-toolbar .md-toolbar__trigger[aria-expanded='true'] {
+  color: var(--text-1);
+  background: var(--accent-soft);
 }
 
-.md-toolbar__menu {
+.md-toolbar .md-toolbar__menu {
   position: absolute;
   right: 0;
-  bottom: 26px;
-  display: flex;
+  bottom: calc(100% + var(--space-1));
+  z-index: 22;
   gap: 2px;
-  padding: 4px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--link-hover);
-  border-radius: 10px;
-  box-shadow: 0 8px 24px var(--shadow-color);
-  animation: md-toolbar-pop 140ms ease forwards;
+  padding: var(--space-1);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  animation: md-toolbar-pop 140ms var(--ease-out) forwards;
 }
 
 @keyframes md-toolbar-pop {
@@ -49,29 +44,32 @@
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.md-toolbar__item {
-  min-width: 26px;
-  height: 26px;
-  padding: 0 5px;
-  border: none;
-  border-radius: 6px;
+.md-toolbar .md-toolbar__item {
+  min-width: 32px;
+  height: 28px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-2);
   background: transparent;
-  color: var(--text-primary);
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 120ms ease;
 }
 
-.md-toolbar__item:hover {
-  background: var(--link-hover);
+.md-toolbar .md-toolbar__item:hover {
+  color: var(--text-1);
+  background: var(--surface-2);
 }
 
-/* Touch screens: a 44px trigger, not a 24px dot. */
+.md-toolbar .md-toolbar__item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Touch screens: a 44px trigger, not a 32px one. */
 @media (pointer: coarse) {
-  .md-toolbar__trigger {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
+  .md-toolbar .md-toolbar__trigger {
+    width: var(--tap-target, 44px);
+    height: var(--tap-target, 44px);
+    border-radius: var(--radius-md);
   }
 }

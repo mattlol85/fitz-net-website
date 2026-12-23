@@ -32,3 +32,34 @@
   transform: rotate(20deg);
 }
 
+/* Fitz-Net: a quiet icon button (ui-icon-btn look) with no scale bounce. */
+:root[data-site='fitznet'] .theme-toggle {
+  width: var(--tap-target, 40px);
+  height: var(--tap-target, 40px);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-2);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+:root[data-site='fitznet'] .theme-toggle:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+  transform: none;
+}
+
+:root[data-site='fitznet'] .theme-toggle:active {
+  transform: none;
+}
+
+:root[data-site='fitznet'] .theme-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+:root[data-site='fitznet'] .theme-toggle .theme-icon {
+  color: currentColor;
+}
+

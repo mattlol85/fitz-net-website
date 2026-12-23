@@ -3,14 +3,14 @@
 }
 
 .ai-access {
-  font-size: 0.9rem;
-  line-height: 1.5;
+  font-size: var(--text-base-sm);
+  line-height: var(--leading-normal);
   overflow-wrap: anywhere;
 }
 
 .ai-access section {
   padding: 1rem 0;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--line);
 }
 
 .ai-access h3,
@@ -19,13 +19,13 @@
 }
 
 .ai-access h3 {
-  font-size: 0.95rem;
+  font-size: var(--text-md);
 }
 
 .ai-access p,
 .ai-access__keys span {
-  color: var(--text-secondary);
-  font-size: 0.83rem;
+  color: var(--text-2);
+  font-size: var(--text-sm);
 }
 
 .ai-access progress {
@@ -33,7 +33,7 @@
   width: 100%;
   height: 0.65rem;
   margin: 0.45rem 0;
-  accent-color: var(--button-bg);
+  accent-color: var(--accent);
 }
 
 .ai-access__row,
@@ -62,7 +62,7 @@
 
 .ai-access__consent {
   margin-top: 0.75rem;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   cursor: pointer;
 }
 
@@ -70,20 +70,21 @@
   margin: 0;
   width: 1rem;
   height: 1rem;
-  accent-color: var(--button-bg);
+  accent-color: var(--accent);
 }
 
+/* The new key is shown once: a tinted accent panel. */
 .ai-access__secret,
 .ai-access__keys {
   margin: 0.75rem 0 0;
   padding: 0.75rem;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
 }
 
 .ai-access__secret {
-  background: var(--bg-secondary);
-  border-color: var(--link-hover);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 .ai-access__secret code {
@@ -97,7 +98,7 @@
 }
 
 .ai-access__keys li + li {
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--line);
   padding-top: 0.65rem;
   margin-top: 0.65rem;
 }
@@ -107,7 +108,7 @@
 }
 
 .ai-access__guide summary {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   cursor: pointer;
 }
 
@@ -116,5 +117,5 @@
 }
 
 .ai-access__guide a {
-  color: var(--link-hover);
+  color: var(--accent);
 }

@@ -2,7 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { DEFAULT_BOARD_COLOR } from '../constants';
+import { getSite } from '../site';
 import '../css/EditProfile.css';
+
+// Shared with Lori-Net: the ui-* classes only go on the Fitz-Net page, so Lori's markup is unchanged.
+const cx = (...names) => names.filter(Boolean).join(' ');
 
 function EditProfile() {
   const { user, loading: authLoading, isAuthenticated, updateProfile } = useAuth();
@@ -14,6 +18,8 @@ function EditProfile() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [saving, setSaving] = useState(false);
+  const isFitz = getSite().id === 'fitznet';
+  const ui = (classes) => (isFitz ? classes : undefined);
 
   useEffect(() => {
     if (user) {
@@ -74,7 +80,7 @@ function EditProfile() {
 
   if (authLoading) {
     return (
-      <div className="edit-profile-container">
+      <div className={cx('edit-profile-container', ui('ui-page ui-page--narrow'))}>
         <div className="edit-profile-card">
           <p>Loading profile...</p>
         </div>
@@ -87,17 +93,25 @@ function EditProfile() {
   }
 
   return (
-    <div className="edit-profile-container">
+    <div className={cx('edit-profile-container', ui('ui-page ui-page--narrow'))}>
       <div className="edit-profile-card">
         <form onSubmit={handleSubmit} className="edit-profile-form">
-          <div className="edit-profile-identity">
-            <h2 className="edit-profile-title">Edit Profile</h2>
+          <div className={cx('edit-profile-identity', ui('ui-card'))}>
+            {isFitz ? (
+              <div className="edit-profile-heading">
+                <p className="ui-eyebrow">Account</p>
+                <h1 className="ui-page-header__title">Profile</h1>
+              </div>
+            ) : (
+              <h2 className="edit-profile-title">Edit Profile</h2>
+            )}
 
-            <div className="form-group">
-              <label htmlFor="username">Username</label>
+            <div className={cx('form-group', ui('ui-field'))}>
+              <label htmlFor="username" className={ui('ui-label')}>Username</label>
               <input
                 type="text"
                 id="username"
+                className={ui('ui-input')}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Enter your username"
@@ -105,11 +119,12 @@ function EditProfile() {
               />
             </div>
 
-            <div className="form-group">
-              <label htmlFor="email">Email</label>
+            <div className={cx('form-group', ui('ui-field'))}>
+              <label htmlFor="email" className={ui('ui-label')}>Email</label>
               <input
                 type="email"
                 id="email"
+                className={ui('ui-input')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
@@ -117,8 +132,8 @@ function EditProfile() {
               />
             </div>
 
-            <div className="form-group">
-              <label>Board Color</label>
+            <div className={cx('form-group', ui('ui-field'))}>
+              <label className={ui('ui-label')}>Board Color</label>
               <div className="board-color-display" data-testid="board-color-display">
                 <span
                   className="board-color-swatch"
@@ -133,14 +148,15 @@ function EditProfile() {
             </div>
           </div>
 
-          <div className="edit-profile-security">
+          <div className={cx('edit-profile-security', ui('ui-card'))}>
             <div className="form-divider">Change Password (Optional)</div>
 
-            <div className="form-group">
-              <label htmlFor="password">New Password</label>
+            <div className={cx('form-group', ui('ui-field'))}>
+              <label htmlFor="password" className={ui('ui-label')}>New Password</label>
               <input
                 type="password"
                 id="password"
+                className={ui('ui-input')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Leave blank to keep current password"
@@ -149,11 +165,12 @@ function EditProfile() {
               />
             </div>
 
-            <div className="form-group">
-              <label htmlFor="confirmPassword">Confirm Password</label>
+            <div className={cx('form-group', ui('ui-field'))}>
+              <label htmlFor="confirmPassword" className={ui('ui-label')}>Confirm Password</label>
               <input
                 type="password"
                 id="confirmPassword"
+                className={ui('ui-input')}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm your new password"
@@ -162,13 +179,17 @@ function EditProfile() {
               />
             </div>
 
-            {error && <div className="error-message">{error}</div>}
-            {success && <div className="success-message">{success}</div>}
+            {error && (
+              <div className={cx('error-message', ui('ui-alert ui-alert--danger'))} role={ui('alert')}>{error}</div>
+            )}
+            {success && (
+              <div className={cx('success-message', ui('ui-alert ui-alert--success'))} role={ui('status')}>{success}</div>
+            )}
 
             <div className="edit-profile-actions">
               <button
                 type="button"
-                className="cancel-button"
+                className={cx('cancel-button', ui('ui-btn ui-btn--ghost'))}
                 onClick={() => navigate('/')}
                 disabled={saving}
               >
@@ -176,7 +197,7 @@ function EditProfile() {
               </button>
               <button
                 type="submit"
-                className="save-button"
+                className={cx('save-button', ui('ui-btn ui-btn--primary'))}
                 disabled={saving}
               >
                 {saving ? 'Saving...' : 'Save Changes'}

@@ -27,7 +27,7 @@ export default function FailoverChoices({ alternatives, model, disabled = false,
           onClick={() => onChoose({ model: alt.model, nodeId: alt.nodeId })}
         >
           Use {alt.model} on {alt.nodeName}
-          {alt.loaded && <span className="ai-chat__badge ai-chat__badge--loaded">Loaded</span>}
+          {alt.loaded && <span className="ai-chat__badge ai-chat__badge--loaded ui-badge ui-badge--success">Loaded</span>}
         </button>
       ))}
       <button

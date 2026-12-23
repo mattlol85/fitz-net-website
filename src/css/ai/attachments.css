@@ -5,14 +5,14 @@
 }
 
 .ai-chat__composer--drag {
-  border-color: var(--link-hover);
+  border-color: var(--accent);
   border-style: dashed;
 }
 
 .ai-chat__pending {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
   margin: 0;
   padding: 0.3rem 0.4rem 0 0;
   list-style: none;
@@ -22,9 +22,9 @@
   position: relative;
   width: 64px;
   height: 64px;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-secondary);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
   overflow: visible;
 }
 
@@ -33,7 +33,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 9px;
+  border-radius: calc(var(--radius-md) - 1px);
   object-fit: cover;
 }
 
@@ -47,16 +47,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.7rem;
-  color: var(--text-primary);
+  font-size: var(--text-xs);
+  color: var(--text-1);
 }
 
 .ai-chat__pending-state--error {
-  border: 1px solid var(--ai-danger);
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--ai-danger) 14%, var(--bg-primary));
+  border: 1px solid var(--danger);
+  border-radius: calc(var(--radius-md) - 1px);
+  background: var(--danger-soft);
 }
 
+/* Remove chip: a small round icon button that sits on the thumbnail's corner. */
 .ai-chat__pending-remove {
   position: absolute;
   top: -6px;
@@ -67,21 +68,22 @@
   width: 20px;
   height: 20px;
   padding: 0;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--line-strong);
   border-radius: 50%;
-  background: var(--bg-primary);
-  color: var(--text-primary);
+  background: var(--surface-1);
+  color: var(--text-1);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
 }
 
 .ai-chat__composer-note {
   margin: 0;
-  color: var(--text-secondary);
-  font-size: 0.8rem;
+  color: var(--text-2);
+  font-size: var(--text-sm);
 }
 
 .ai-chat__composer-note--error {
-  color: var(--ai-danger);
+  color: var(--danger);
 }
 
 /* Thumbnails in messages */
@@ -100,11 +102,11 @@
   width: 120px;
   height: 120px;
   padding: 0;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
-  font-size: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--text-xs);
   cursor: pointer;
   overflow: hidden;
 }
@@ -135,5 +137,5 @@
   max-width: 100%;
   max-height: 80vh;
   margin: 0 auto;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }

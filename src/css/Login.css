@@ -1,193 +1,134 @@
+/*
+ * Login page. The look (card, fields, buttons, alert) comes from the shared ui-* classes in
+ * system/components.css; this file only places the card and sets the page-specific spacing.
+ * duo.css places .login-container and the brand column (.auth-cover) in the Duo postures.
+ */
+
 .login-container {
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 60vh;
-  padding: 2rem;
+  padding: var(--space-8) var(--space-4);
 }
 
 .login-card {
-  background: var(--card-background, #ffffff);
-  border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  padding: 2.5rem;
   width: 100%;
   max-width: 420px;
-  border: 1px solid var(--border-color, #e0e0e0);
+}
+
+.login-header {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-6) 0;
+  border-bottom: 0;
 }
 
 .login-title {
-  text-align: center;
-  color: var(--text-primary);
-  margin-bottom: 2rem;
-  font-size: 1.8rem;
-  font-weight: 600;
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.login-subtitle {
+  margin: 0;
+  font-size: var(--text-base-sm);
+  color: var(--text-2);
+}
+
+.login-body {
+  padding: var(--space-6);
 }
 
 .login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.form-group label {
-  font-weight: 500;
-  color: var(--text-primary);
-  font-size: 0.95rem;
-}
-
-.form-group input {
-  padding: 0.75rem;
-  border: 1px solid var(--border-color, #ccc);
-  border-radius: 6px;
-  font-size: 1rem;
-  background: var(--input-background, #ffffff);
-  color: var(--text-primary);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.form-group input:focus {
-  outline: none;
-  border-color: var(--link-color, #007bff);
-  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
-}
-
-.form-group input:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.error-message {
-  background: #fee;
-  border: 1px solid #fcc;
-  color: #c33;
-  padding: 0.75rem;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  text-align: center;
+  --stack-gap: var(--space-5);
 }
 
 .login-button {
-  padding: 0.875rem;
-  background: var(--button-bg, #007bff);
-  color: var(--button-text, white);
-  border: none;
-  border-radius: 6px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.1s ease;
-}
-
-.login-button:hover:not(:disabled) {
-  background: var(--link-hover, #0056b3);
-  transform: translateY(-1px);
-}
-
-.login-button:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.login-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  margin-top: var(--space-1);
 }
 
 .login-help {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border-color, #e0e0e0);
+  justify-content: center;
+  padding: var(--space-4) var(--space-6);
   text-align: center;
 }
 
 .login-help p {
-  color: var(--text-secondary, #666);
-  font-size: 0.95rem;
+  margin: 0;
+  font-size: var(--text-base-sm);
+  color: var(--text-2);
 }
 
 .register-link {
-  color: var(--link-color, #007bff);
+  color: var(--accent);
+  font-weight: var(--weight-semibold);
   text-decoration: none;
-  font-weight: 500;
-  transition: color 0.3s ease;
 }
 
 .register-link:hover {
-  color: var(--link-hover, #0056b3);
   text-decoration: underline;
-}
-
-.demo-credentials {
-  font-size: 0.9rem;
-  color: var(--text-secondary, #666);
-  line-height: 1.6;
-  text-align: center;
-}
-
-.demo-credentials code {
-  background: var(--code-background, #f5f5f5);
-  padding: 0.2rem 0.4rem;
-  border-radius: 3px;
-  font-family: 'Courier New', monospace;
-  font-size: 0.85rem;
-  color: var(--text-primary);
 }
 
 /* Phones (cover and 402px): one column, tighter spacing so the button stays on screen. */
 @media (max-width: 480px) {
   .login-container {
-    padding: 0.75rem;
+    padding: var(--space-3);
     min-height: 0;
   }
 
-  .login-card {
-    padding: 1.25rem;
+  .login-header {
+    padding: var(--space-5) var(--space-5) 0;
   }
 
-  .login-title {
-    margin-bottom: 1.25rem;
-    font-size: 1.5rem;
+  .login-body {
+    padding: var(--space-5);
   }
 
   .login-form {
-    gap: 1rem;
+    --stack-gap: var(--space-4);
   }
 
   .login-help {
-    margin-top: 1rem;
-    padding-top: 1rem;
+    padding: var(--space-3) var(--space-5);
   }
 }
 
-/* Book: the card is a single column on the right page; slightly tighter than desktop so it fits the height. */
-:root[data-duo-posture='book'] .login-card {
-  padding: 1.75rem 2rem;
+/* ui-page--narrow caps the page at 640px; book and tabletop need the full screen so the brand column
+   and the card sit either side of the crease. */
+:root[data-duo-posture='book'] .login-container,
+:root[data-duo-posture='tabletop'] .login-container {
+  max-width: none;
 }
 
-:root[data-duo-posture='book'] .login-title {
-  margin-bottom: 1rem;
+/* Book: the card is a single column on the right page; slightly tighter than desktop so it fits the height. */
+:root[data-duo-posture='book'] .login-header {
+  padding: var(--space-5) var(--space-6) 0;
+}
+
+:root[data-duo-posture='book'] .login-body {
+  padding: var(--space-5) var(--space-6);
 }
 
 :root[data-duo-posture='book'] .login-help {
-  margin-top: 0.75rem;
-  padding-top: 0.25rem;
+  padding: var(--space-3) var(--space-6);
 }
 
 /* Tabletop: username and password side by side, the button across the bottom of the card. */
 :root[data-duo-posture='tabletop'] .login-card {
   max-width: 560px;
-  padding: 1.25rem 1.5rem;
+}
+
+:root[data-duo-posture='tabletop'] .login-header {
+  padding: var(--space-4) var(--space-6) 0;
 }
 
 :root[data-duo-posture='tabletop'] .login-title {
-  margin-bottom: 1rem;
-  font-size: 1.5rem;
+  font-size: var(--text-2xl);
+}
+
+:root[data-duo-posture='tabletop'] .login-body {
+  padding: var(--space-4) var(--space-6) var(--space-5);
 }
 
 :root[data-duo-posture='tabletop'] .login-form {
@@ -197,48 +138,59 @@
 }
 
 :root[data-duo-posture='tabletop'] .login-form .login-button,
-:root[data-duo-posture='tabletop'] .login-form .error-message {
+:root[data-duo-posture='tabletop'] .login-form .login-error {
   grid-column: 1 / -1;
 }
 
 /* Cover-wide (594 x 368): heading small, fields and button in one row under it. */
 :root[data-duo-posture='cover-wide'] .login-container {
-  padding: 0.5rem 1rem;
+  padding: var(--space-2) var(--space-4);
   min-height: 0;
 }
 
 :root[data-duo-posture='cover-wide'] .login-card {
   max-width: 560px;
-  padding: 0.9rem 1.25rem;
+}
+
+:root[data-duo-posture='cover-wide'] .login-header {
+  padding: var(--space-3) var(--space-5) 0;
 }
 
 :root[data-duo-posture='cover-wide'] .login-title {
-  margin-bottom: 0.75rem;
-  font-size: 1.2rem;
+  font-size: var(--text-md);
+}
+
+:root[data-duo-posture='cover-wide'] .login-subtitle {
+  display: none;
+}
+
+:root[data-duo-posture='cover-wide'] .login-body {
+  padding: var(--space-3) var(--space-5);
 }
 
 :root[data-duo-posture='cover-wide'] .login-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  gap: 0.5rem 0.75rem;
+  gap: var(--space-2) var(--space-3);
   align-items: end;
 }
 
-:root[data-duo-posture='cover-wide'] .login-form .error-message {
+:root[data-duo-posture='cover-wide'] .login-form .login-error {
   grid-column: 1 / -1;
 }
 
-:root[data-duo-posture='cover-wide'] .login-form .form-group input {
+:root[data-duo-posture='cover-wide'] .login-form .ui-input {
   padding: 0.55rem 0.7rem;
 }
 
 :root[data-duo-posture='cover-wide'] .login-button {
+  width: auto;
+  margin-top: 0;
   padding: 0.6rem 1.25rem;
 }
 
 :root[data-duo-posture='cover-wide'] .login-help {
-  margin-top: 0.6rem;
-  padding-top: 0.6rem;
+  padding: var(--space-2) var(--space-5);
 }
 
 /* Touch: the "Sign up" link gets a 44px target. */
@@ -249,12 +201,3 @@
     min-height: var(--tap-target, 44px);
   }
 }
-
-/* Dark theme support */
-[data-theme="dark"] .login-card {
-  --card-background: #2a2a2a;
-  --border-color: #444;
-  --input-background: #333;
-  --code-background: #444;
-}
-

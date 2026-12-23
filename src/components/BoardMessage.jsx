@@ -4,6 +4,13 @@ import remarkGfm from 'remark-gfm';
 import { FADE_DURATION_MS } from '../services/liveBoardService';
 import '../css/LiveBoard.css';
 
+// Short local time for the card meta line, or nothing when the timestamp is missing or unreadable.
+function formatPostedTime(postedAt) {
+  const date = new Date(postedAt);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
 /**
  * A single message pinned to board coordinates.
  * Computes the remaining fade duration from postedAt ONCE on mount (via useRef)
@@ -39,21 +46,28 @@ function BoardMessage({ id, username, xRatio, yRatio, content, postedAt, onExpir
     animation: `board-fade-out ${remaining}ms linear forwards`,
   };
 
+  const time = formatPostedTime(postedAt);
+
   return (
     <div
-      className="board-message"
+      className="board-message ui-card"
       style={style}
       data-testid="board-message"
       data-message-id={id}
     >
-      <span className="board-message__author">{username}</span>
+      <div className="board-message__meta">
+        <span className="board-message__author">{username}</span>
+        {time && (
+          <time className="board-message__time" dateTime={postedAt}>{time}</time>
+        )}
+      </div>
       <div className="board-message__content">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           // rehype-raw is intentionally NOT used — no raw HTML allowed
           components={{
             // Open links in new tab safely
-            a: ({ node, ...props }) => (
+            a: ({ node: _node, ...props }) => (
               <a {...props} target="_blank" rel="noopener noreferrer" />
             ),
           }}

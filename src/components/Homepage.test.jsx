@@ -41,12 +41,13 @@ function renderHomepage() {
 const quickLinksNav = () =>
   screen.queryAllByRole('navigation', { hidden: true }).find((nav) => nav.getAttribute('aria-label') === 'Quick links') ?? null;
 
+// Fitz-Net cards also carry a description; the label is the card's own element.
 function quickLinkNames() {
   const nav = quickLinksNav();
   if (!nav) return [];
   return within(nav)
     .getAllByRole('link', { hidden: true })
-    .map((link) => link.textContent);
+    .map((link) => link.querySelector('.homepage-quick__label')?.textContent ?? link.textContent);
 }
 
 describe('Homepage Component', () => {
@@ -118,5 +119,28 @@ describe('Homepage Component', () => {
     signOut();
     renderHomepage();
     expect(quickLinksNav()).not.toBeInTheDocument();
+  });
+
+  test('should show a tagline and a Log in call to action to guests on Fitz-Net', () => {
+    signOut();
+    renderHomepage();
+    expect(screen.getByText('The family homelab: services, games and tools in one place.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
+  });
+
+  test('should describe each quick link on Fitz-Net', () => {
+    signIn(['ADMIN']);
+    renderHomepage();
+    const nav = quickLinksNav();
+    expect(within(nav).getByText('Users, permissions and enrollment tokens.')).toBeInTheDocument();
+    expect(within(nav).getByText('A shared real-time message board.')).toBeInTheDocument();
+  });
+
+  test('should not show the Fitz-Net tagline or Log in call to action on Lori-Net', () => {
+    vi.mocked(getSite).mockReturnValue(SITES.lori);
+    signOut();
+    renderHomepage();
+    expect(screen.queryByText('The family homelab: services, games and tools in one place.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument();
   });
 });

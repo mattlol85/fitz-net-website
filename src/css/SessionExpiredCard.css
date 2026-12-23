@@ -298,3 +298,143 @@
     transform: none;
   }
 }
+
+/* ── Fitz-Net look ───────────────────────────────────────────────────────────────────────────
+   Dialog and fields on the ui-overlay / ui-dialog look. Lori-Net keeps the rules above. Scoped with
+   :where() so each rule carries only its class count: the Duo posture rules above still win where
+   they set the same property. The error needs the full prefix to beat the dark-theme rule. */
+
+:where(:root[data-site='fitznet']) .session-card__overlay {
+  padding: var(--space-4);
+  background: var(--overlay);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+:where(:root[data-site='fitznet']) .session-card {
+  width: min(100%, 440px);
+  max-width: 440px;
+  padding: var(--space-6);
+  background: var(--surface-1);
+  color: var(--text-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  text-align: left;
+}
+
+:where(:root[data-site='fitznet']) .session-card__icon {
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+:where(:root[data-site='fitznet']) .session-card__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-1);
+}
+
+:where(:root[data-site='fitznet']) .session-card__text {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-base-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-2);
+}
+
+:where(:root[data-site='fitznet']) .session-card__field {
+  gap: var(--space-2);
+}
+
+:where(:root[data-site='fitznet']) .session-card__field label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-1);
+}
+
+:where(:root[data-site='fitznet']) .session-card__field input {
+  min-height: var(--tap-target, 40px);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-base-sm);
+  color: var(--text-1);
+  background: var(--surface-inset);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+:where(:root[data-site='fitznet']) .session-card__field input:focus {
+  border-color: var(--accent);
+  background: var(--surface-1);
+  box-shadow: var(--focus-ring);
+}
+
+:where(:root[data-site='fitznet']) .session-card__field input[readonly] {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+:root[data-site='fitznet'] .session-card__error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base-sm);
+  line-height: var(--leading-normal);
+  text-align: left;
+  color: var(--text-1);
+  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--radius-md);
+}
+
+:where(:root[data-site='fitznet']) .session-card__actions {
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+:where(:root[data-site='fitznet']) .session-card__button {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-base-sm);
+  font-weight: var(--weight-medium);
+  border-radius: var(--radius-md);
+}
+
+:where(:root[data-site='fitznet']) .session-card__button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+:where(:root[data-site='fitznet']) .session-card__button--primary {
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border: 1px solid transparent;
+}
+
+:where(:root[data-site='fitznet']) .session-card__button--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: var(--accent-glow);
+  transform: none;
+}
+
+:where(:root[data-site='fitznet']) .session-card__button--secondary {
+  color: var(--text-1);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+}
+
+:where(:root[data-site='fitznet']) .session-card__button--secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+@media (max-width: 480px) {
+  :where(:root[data-site='fitznet']) .session-card {
+    padding: var(--space-5);
+  }
+}

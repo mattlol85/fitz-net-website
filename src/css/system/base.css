@@ -1,0 +1,101 @@
+/*
+ * Fitz-Net base styles. Element rules use :where() so they add no specificity: any component
+ * class still wins over them. This file loads after App.css (imported from App.jsx).
+ * Everything is scoped to :root[data-site='fitznet'] so Lori-Net is untouched.
+ * Also neutralises App.css's bare element rules (header, nav, h1, body font) for Fitz-Net only.
+ */
+
+:root[data-site='fitznet'] {
+  color-scheme: light;
+  accent-color: var(--accent);
+}
+
+:root[data-site='fitznet'][data-theme='dark'] {
+  color-scheme: dark;
+}
+
+:root[data-site='fitznet'] body {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  font-feature-settings: 'cv11', 'ss01';
+  font-optical-sizing: auto;
+  background-color: var(--surface-0);
+  color: var(--text-1);
+  text-rendering: optimizeLegibility;
+}
+
+:where(:root[data-site='fitznet']) h1,
+:where(:root[data-site='fitznet']) h2,
+:where(:root[data-site='fitznet']) h3,
+:where(:root[data-site='fitznet']) h4 {
+  color: var(--text-1);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+}
+
+/* App.css gives every <header> and <nav> a padded card with a shadow; Fitz-Net components style
+   their own landmarks instead. */
+:where(:root[data-site='fitznet']) header,
+:where(:root[data-site='fitznet']) nav {
+  padding: 0;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:where(:root[data-site='fitznet']) nav a {
+  font-size: inherit;
+  text-transform: none;
+}
+
+:where(:root[data-site='fitznet']) a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+:where(:root[data-site='fitznet']) code,
+:where(:root[data-site='fitznet']) kbd,
+:where(:root[data-site='fitznet']) samp,
+:where(:root[data-site='fitznet']) pre {
+  font-family: var(--font-mono);
+}
+
+:where(:root[data-site='fitznet']) ::selection {
+  background: var(--accent-soft);
+  color: var(--text-1);
+}
+
+:where(:root[data-site='fitznet']) :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:where(:root[data-site='fitznet']) .tabular,
+:where(:root[data-site='fitznet']) time,
+:where(:root[data-site='fitznet']) table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thin themed scrollbars */
+:root[data-site='fitznet'] {
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+/* Transitions go to a true 0s, not the common 0.01ms: transition-property defaults to `all`, so a
+   non-zero duration here would make every layout property lag one frame. On an iPhone Duo that
+   frame overflowed the page as the posture changed, the browser zoomed out, and the hinge was then
+   measured from the zoomed width. Nothing listens for transitionend, so nothing relies on it. */
+@media (prefers-reduced-motion: reduce) {
+  :where(:root[data-site='fitznet']) *,
+  :where(:root[data-site='fitznet']) *::before,
+  :where(:root[data-site='fitznet']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

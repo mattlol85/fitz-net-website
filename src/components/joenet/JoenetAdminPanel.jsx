@@ -15,32 +15,35 @@ function JoenetAdminPanel() {
   const allVerified = verified.length === JOENET_APP_IDS.length;
 
   return (
-    <>
+    <div className="ui-stack">
       <JoenetSubnav slot="keys" when={allVerified}>
         <JoenetKeyGate />
       </JoenetSubnav>
       {active && (
         <>
           <JoenetSubnav>
-            <div className="joenet-tabs joenet-tabs--apps" role="tablist" aria-label="Application">
-              {verified.map((app) => (
-                <button
-                  key={app}
-                  type="button"
-                  role="tab"
-                  aria-selected={app === active}
-                  className={`joenet-tab${app === active ? ' joenet-tab--active' : ''}`}
-                  onClick={() => setSelected(app)}
-                >
-                  {JOENET_APPS[app].label}
-                </button>
-              ))}
+            <div className="ui-segmented joenet-tabs joenet-tabs--apps" role="tablist" aria-label="Application">
+              {verified.map((app) => {
+                const isActive = app === active;
+                return (
+                  <button
+                    key={app}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`ui-segmented__item${isActive ? ' active' : ''}`}
+                    onClick={() => setSelected(app)}
+                  >
+                    {JOENET_APPS[app].label}
+                  </button>
+                );
+              })}
             </div>
           </JoenetSubnav>
           <JoenetAppPanel key={active} app={active} />
         </>
       )}
-    </>
+    </div>
   );
 }
 

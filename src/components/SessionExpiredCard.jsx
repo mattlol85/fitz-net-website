@@ -1,8 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { getSite } from '../site';
 import '../css/SessionExpiredCard.css';
 
 const FOCUSABLE = 'button:not(:disabled), input:not(:disabled):not([readonly])';
+
+// Shared with Lori-Net: the ui-* classes only go on the Fitz-Net dialog, so Lori's markup is unchanged.
+const cx = (...names) => names.filter(Boolean).join(' ');
 
 function LockIcon() {
   return (
@@ -25,6 +29,8 @@ function SessionExpiredCard({ username, onSignIn, onSignOut }) {
   const [busy, setBusy] = useState(false);
   const cardRef = useRef(null);
   const passwordRef = useRef(null);
+  const isFitz = getSite().id === 'fitznet';
+  const ui = (classes) => (isFitz ? classes : undefined);
 
   useEffect(() => {
     const previous = document.activeElement;
@@ -76,10 +82,10 @@ function SessionExpiredCard({ username, onSignIn, onSignOut }) {
   };
 
   return createPortal(
-    <div className="session-card__overlay">
+    <div className={cx('session-card__overlay', ui('ui-overlay'))}>
       <div
         ref={cardRef}
-        className="session-card"
+        className={cx('session-card', ui('ui-dialog'))}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="session-card-title"
@@ -98,15 +104,23 @@ function SessionExpiredCard({ username, onSignIn, onSignOut }) {
         </p>
 
         <form className="session-card__form" onSubmit={submit} noValidate>
-          <div className="session-card__field">
-            <label htmlFor="session-card-username">Username</label>
-            <input id="session-card-username" type="text" value={username} readOnly autoComplete="username" />
+          <div className={cx('session-card__field', ui('ui-field'))}>
+            <label htmlFor="session-card-username" className={ui('ui-label')}>Username</label>
+            <input
+              id="session-card-username"
+              className={ui('ui-input')}
+              type="text"
+              value={username}
+              readOnly
+              autoComplete="username"
+            />
           </div>
-          <div className="session-card__field">
-            <label htmlFor="session-card-password">Password</label>
+          <div className={cx('session-card__field', ui('ui-field'))}>
+            <label htmlFor="session-card-password" className={ui('ui-label')}>Password</label>
             <input
               ref={passwordRef}
               id="session-card-password"
+              className={ui('ui-input')}
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -117,16 +131,25 @@ function SessionExpiredCard({ username, onSignIn, onSignOut }) {
           </div>
 
           {error && (
-            <div className="session-card__error" role="alert">
+            <div className={cx('session-card__error', ui('ui-alert ui-alert--danger'))} role="alert">
               {error}
             </div>
           )}
 
           <div className="session-card__actions">
-            <button type="button" className="session-card__button session-card__button--secondary" onClick={onSignOut} disabled={busy}>
+            <button
+              type="button"
+              className={cx('session-card__button session-card__button--secondary', ui('ui-btn ui-btn--ghost'))}
+              onClick={onSignOut}
+              disabled={busy}
+            >
               Sign out
             </button>
-            <button type="submit" className="session-card__button session-card__button--primary" disabled={busy || !password}>
+            <button
+              type="submit"
+              className={cx('session-card__button session-card__button--primary', ui('ui-btn ui-btn--primary'))}
+              disabled={busy || !password}
+            >
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
           </div>

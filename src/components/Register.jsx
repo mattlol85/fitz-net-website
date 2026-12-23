@@ -5,6 +5,9 @@ import { createUser } from '../services/api';
 import { getSite } from '../site';
 import '../css/Register.css';
 
+// Shared with Lori-Net: the ui-* classes only go on the Fitz-Net page, so Lori's markup is unchanged.
+const cx = (...names) => names.filter(Boolean).join(' ');
+
 function Register() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -15,6 +18,8 @@ function Register() {
   const navigate = useNavigate();
   const { login } = useAuth();
   const site = getSite();
+  const isFitz = site.id === 'fitznet';
+  const ui = (classes) => (isFitz ? classes : undefined);
 
   const validateEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -71,28 +76,42 @@ function Register() {
       } else {
         setError(result.message || 'Registration failed. Please try again.');
       }
-    } catch (error) {
+    } catch {
       setError('An unexpected error occurred. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
+  const heading = (
+    <h2 className={cx('register-title', ui('ui-card__title'))}>
+      {isFitz ? 'Sign up' : 'Create Your Fitz-Net Account'}
+    </h2>
+  );
+
   return (
-    <div className="register-container">
+    <div className={cx('register-container', ui('ui-page ui-page--narrow'))}>
       <div className="auth-cover" aria-hidden="true">
         <img src={site.logo} alt="" className="auth-cover__logo" />
         <p className="auth-cover__name">{site.name}</p>
       </div>
-      <div className="register-card">
-        <h2 className="register-title">Create Your Fitz-Net Account</h2>
+      <div className={cx('register-card', ui('ui-card'))}>
+        {isFitz ? (
+          <div className="register-header ui-card__header">
+            {heading}
+            <p className="register-subtitle">Create your Fitz-Net account</p>
+          </div>
+        ) : (
+          heading
+        )}
 
-        <form onSubmit={handleSubmit} className="register-form" role="form">
-          <div className="form-group">
-            <label htmlFor="username">Username</label>
+        <form onSubmit={handleSubmit} className={cx('register-form', ui('ui-card__body ui-stack'))} role="form">
+          <div className={cx('form-group', ui('ui-field'))}>
+            <label htmlFor="username" className={ui('ui-label')}>Username</label>
             <input
               type="text"
               id="username"
+              className={ui('ui-input')}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Choose a username"
@@ -100,14 +119,15 @@ function Register() {
               autoComplete="username"
               aria-describedby="username-hint"
             />
-            <p id="username-hint" className="username-hint">Usernames are not case-sensitive.</p>
+            <p id="username-hint" className={cx('username-hint', ui('ui-hint'))}>Usernames are not case-sensitive.</p>
           </div>
 
-          <div className="form-group">
-            <label htmlFor="email">Email</label>
+          <div className={cx('form-group', ui('ui-field'))}>
+            <label htmlFor="email" className={ui('ui-label')}>Email</label>
             <input
               type="email"
               id="email"
+              className={ui('ui-input')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
@@ -116,11 +136,12 @@ function Register() {
             />
           </div>
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
+          <div className={cx('form-group', ui('ui-field'))}>
+            <label htmlFor="password" className={ui('ui-label')}>Password</label>
             <input
               type="password"
               id="password"
+              className={ui('ui-input')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Create a password (min. 6 characters)"
@@ -129,11 +150,12 @@ function Register() {
             />
           </div>
 
-          <div className="form-group">
-            <label htmlFor="confirmPassword">Confirm Password</label>
+          <div className={cx('form-group', ui('ui-field'))}>
+            <label htmlFor="confirmPassword" className={ui('ui-label')}>Confirm Password</label>
             <input
               type="password"
               id="confirmPassword"
+              className={ui('ui-input')}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Confirm your password"
@@ -142,14 +164,20 @@ function Register() {
             />
           </div>
 
-          {error && <div className="error-message" role="alert">{error}</div>}
+          {error && (
+            <div className={cx('error-message', ui('ui-alert ui-alert--danger'))} role="alert">{error}</div>
+          )}
 
-          <button type="submit" className="register-button" disabled={loading}>
+          <button
+            type="submit"
+            className={cx('register-button', ui('ui-btn ui-btn--primary ui-btn--lg ui-btn--block'))}
+            disabled={loading}
+          >
             {loading ? 'Creating Account...' : 'Create Account'}
           </button>
         </form>
 
-        <div className="register-footer">
+        <div className={cx('register-footer', ui('ui-card__footer'))}>
           <p>
             Already have an account? <Link to="/login" className="login-link">Log in</Link>
           </p>
@@ -160,4 +188,3 @@ function Register() {
 }
 
 export default Register;
-
