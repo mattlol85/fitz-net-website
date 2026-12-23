@@ -1,5 +1,6 @@
 /*
- * The status page's headline verdict. It is a ui-card; --c is the health colour for its level
+ * The status page's verdict: a ui-card banner when something is wrong, a plain line of text
+ * (--quiet) when nothing is. --c is the health colour for its level
  * (set below from the --health-* tokens defined on .status-dashboard).
  */
 
@@ -236,6 +237,42 @@
 :root[data-duo-posture='tabletop'] .status-verdict__counts {
   margin-top: 0.15rem;
   font-size: var(--text-sm);
+}
+
+/* Nothing wrong: no card, just the counts behind a small health dot. Kept after the duo rules so
+   its zero padding wins over theirs. */
+:root .status-verdict.status-verdict--quiet {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* One row where the counts fit beside the button; otherwise the button takes its own row. */
+:root .status-verdict--quiet .status-verdict__text {
+  flex: 0 1 auto;
+}
+
+:root .status-verdict--quiet .status-verdict__freshness {
+  flex: 1 0 auto;
+  width: auto;
+  justify-content: flex-end;
+}
+
+.status-verdict--quiet .status-verdict__counts {
+  position: relative;
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.status-verdict--quiet .status-verdict__counts::before {
+  content: '';
+  position: absolute;
+  top: 0.45em;
+  left: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--c);
 }
 
 /* Touch: the check button and the names in the issue list get comfortable targets without growing the text */

@@ -8,7 +8,7 @@ const counts = { monitored: 6, healthy: 5, unmonitored: 5, external: 3 };
 
 function renderVerdict(props = {}) {
   const defaults = {
-    verdict: { level: 'operational', headline: 'All systems operational', counts },
+    verdict: { level: 'operational', headline: null, counts },
     roots: [],
     onSelect: vi.fn(),
     checkedAt: Date.now(),
@@ -23,10 +23,10 @@ describe('StatusVerdict', () => {
     vi.useRealTimers();
   });
 
-  it('should show the headline and the healthy count', () => {
+  it('should show only the healthy count, with no headline, when nothing is wrong', () => {
     renderVerdict();
 
-    expect(screen.getByRole('heading', { name: 'All systems operational' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
     expect(screen.getByText(/5 of 6 monitored components healthy/)).toHaveTextContent('5 not monitored');
     expect(screen.getByText(/5 of 6 monitored components healthy/)).toHaveTextContent('3 third-party');
   });
@@ -51,7 +51,8 @@ describe('StatusVerdict', () => {
   it('should say the first check is still running before any result', () => {
     renderVerdict({ checkedAt: null, verdict: { level: 'checking', headline: 'Checking systems…', counts } });
 
-    expect(screen.getByText('First check running…')).toBeInTheDocument();
+    expect(screen.getByText('Checking systems…')).toBeInTheDocument();
+    expect(screen.queryByText(/^Checked/)).not.toBeInTheDocument();
   });
 
   it('should list each outage with what it affects and why', () => {
@@ -111,7 +112,7 @@ describe('StatusVerdict', () => {
 
     rerender(
       <StatusVerdict
-        verdict={{ level: 'operational', headline: 'All systems operational', counts }}
+        verdict={{ level: 'operational', headline: null, counts }}
         roots={[]}
         onSelect={vi.fn()}
         checkedAt={Date.now()}
