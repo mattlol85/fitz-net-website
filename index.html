@@ -24,6 +24,21 @@
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
     <title>Fitz-Net</title>
+    <!-- Site and theme before the first paint, so dark mode never flashes light. Repeats the rules in
+         src/site.js and src/theme.js, which only load with the bundle; theme.test.js keeps them in step. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var lori = location.hostname.toLowerCase().indexOf('lori.') === 0;
+        root.setAttribute('data-site', lori ? 'lori' : 'fitznet');
+        try {
+          var dark = !lori && matchMedia('(prefers-color-scheme: dark)').matches;
+          root.setAttribute('data-theme', localStorage.getItem('theme') || (dark ? 'dark' : 'light'));
+        } catch (e) {
+          /* Storage blocked: the app sets the theme once it loads. */
+        }
+      })();
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

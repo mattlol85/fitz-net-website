@@ -21,6 +21,7 @@ import RequirePermission from './components/RequirePermission.jsx';
 import SiteGate from './components/SiteGate.jsx';
 import useVisualViewport from './hooks/useVisualViewport';
 import { getSite } from './site';
+import { applyThemeToDocument, getInitialTheme } from './theme';
 
 // These pages pull in the Three.js-based graph components and other heavy
 // dependencies, so they're loaded on demand instead of in the main bundle.
@@ -148,25 +149,11 @@ function App() {
   useVisualViewport();
   const site = getSite();
 
-  const [theme, setTheme] = useState(() => {
-    // A stored choice wins. Otherwise Fitz-Net follows the OS colour scheme; Lori-Net starts light.
-    const stored = localStorage.getItem('theme');
-    if (stored) return stored;
-    const prefersDark = site.id === 'fitznet' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
-    return prefersDark ? 'dark' : 'light';
-  });
+  const [theme, setTheme] = useState(() => getInitialTheme(site));
 
   useEffect(() => {
-    // Apply theme to document root
-    document.documentElement.setAttribute('data-theme', theme);
-    // Save theme preference to localStorage
+    applyThemeToDocument(theme, site);
     localStorage.setItem('theme', theme);
-
-    // Keep the browser chrome (address bar, task switcher) in sync with the theme
-    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', site.themeColor[theme === 'dark' ? 'dark' : 'light']);
-    }
   }, [theme, site]);
 
   const toggleTheme = () => {
