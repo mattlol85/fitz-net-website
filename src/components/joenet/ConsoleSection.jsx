@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useJoenetApi } from '../../hooks/useJoenetApi';
 import { normalizeConsolePath } from '../../services/joenetService';
+import JoenetCard from './JoenetCard.jsx';
 
 const METHODS = ['GET', 'POST', 'PUT', 'DELETE'];
 
@@ -33,32 +34,42 @@ function ConsoleSection({ app }) {
     setSending(false);
   };
 
+  const statusOk = response?.status >= 200 && response?.status < 300;
+
   return (
-    <div>
+    <div className="ui-stack">
       <form className="joenet-console" onSubmit={send}>
-        <div className="joenet-form">
-          <select aria-label="Method" value={method} onChange={(e) => setMethod(e.target.value)}>
+        <div className="joenet-console__line">
+          <select
+            className="ui-select joenet-console__method"
+            aria-label="Method"
+            value={method}
+            onChange={(e) => setMethod(e.target.value)}
+          >
             {METHODS.map((m) => (
               <option key={m}>{m}</option>
             ))}
           </select>
-          <input
-            aria-label="Path"
-            className="joenet-grow"
-            placeholder="movie/lookup?term=alien"
-            value={path}
-            onChange={(e) => setPath(e.target.value)}
-          />
-          <button
-            type="submit"
-            className="joenet-button joenet-button--primary"
-            disabled={!path.trim() || sending}
-          >
+          <div className="joenet-console__prompt">
+            <span className="joenet-console__caret" aria-hidden="true">
+              ›
+            </span>
+            <input
+              className="joenet-console__path"
+              aria-label="Path"
+              placeholder="movie/lookup?term=alien"
+              spellCheck={false}
+              value={path}
+              onChange={(e) => setPath(e.target.value)}
+            />
+          </div>
+          <button type="submit" className="ui-btn ui-btn--primary" disabled={!path.trim() || sending}>
             Send
           </button>
         </div>
         {hasBody && (
           <textarea
+            className="ui-textarea"
             aria-label="Request body"
             rows={6}
             spellCheck={false}
@@ -70,16 +81,24 @@ function ConsoleSection({ app }) {
       </form>
 
       {response && (
-        <div aria-label="Response">
-          {response.status && <p className="joenet-muted">Status {response.status}</p>}
-          {response.error ? (
-            <div role="alert" className="joenet-message error">
-              {response.error}
-            </div>
-          ) : (
-            <pre className="joenet-pre">{JSON.stringify(response.data, null, 2)}</pre>
-          )}
-        </div>
+        <JoenetCard title="Response" aria-label="Response">
+          <div className="ui-stack">
+            {response.status && (
+              <div>
+                <span className={`ui-badge ${statusOk ? 'ui-badge--success' : 'ui-badge--danger'}`}>
+                  Status {response.status}
+                </span>
+              </div>
+            )}
+            {response.error ? (
+              <div role="alert" className="ui-alert ui-alert--danger">
+                {response.error}
+              </div>
+            ) : (
+              <pre className="joenet-pre">{JSON.stringify(response.data, null, 2)}</pre>
+            )}
+          </div>
+        </JoenetCard>
       )}
     </div>
   );

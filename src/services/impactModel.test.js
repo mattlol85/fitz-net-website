@@ -128,11 +128,11 @@ describe('computeImpact', () => {
 });
 
 describe('computeVerdict', () => {
-  it('should say all systems operational when nothing is down', () => {
+  it('should have no headline when nothing is down', () => {
     const verdict = computeVerdict(computeImpact(healthyStatuses()));
 
     expect(verdict.level).toBe('operational');
-    expect(verdict.headline).toBe('All systems operational');
+    expect(verdict.headline).toBeNull();
     expect(verdict.counts.healthy).toBe(verdict.counts.monitored);
   });
 

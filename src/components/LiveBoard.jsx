@@ -363,10 +363,18 @@ function LiveBoard() {
         )}
       </div>
 
+      {/* Presence: who is on the board right now. Tabletop shows the same count in its deck. */}
+      {!isTabletop && (
+        <div className="liveboard-presence ui-badge ui-badge--success" data-testid="liveboard-presence">
+          <span className="ui-dot ui-dot--success ui-dot--live" aria-hidden="true"></span>
+          <span>{Object.keys(cursors).length + 1} on board</span>
+        </div>
+      )}
+
       {coarsePointer && !isTabletop && (
         <button
           type="button"
-          className="liveboard-touch-compose"
+          className="ui-btn ui-btn--primary liveboard-touch-compose"
           onClick={openComposeFromButton}
           onMouseDown={(e) => e.stopPropagation()}
           onContextMenu={(e) => e.stopPropagation()}
@@ -394,7 +402,7 @@ function LiveBoard() {
           style={{
             left: `${xRatio * 100}%`,
             top: `${yRatio * 100}%`,
-            background: `radial-gradient(circle, #fff 0%, ${colorA} 40%, ${colorB} 80%, transparent 100%)`,
+            background: `radial-gradient(circle, var(--zinc-0) 0%, ${colorA} 40%, ${colorB} 80%, transparent 100%)`,
           }}
           onAnimationEnd={() => removeSparkle(id)}
           data-testid="board-sparkle"
@@ -435,13 +443,13 @@ function LiveBoard() {
       {compose && (
         <div
           ref={composeWrapRef}
-          className="liveboard-compose-wrap"
+          className="ui-card liveboard-compose-wrap"
           style={{ left: compose.clientX, top: compose.clientY }}
           data-testid="liveboard-compose-wrap"
         >
           <textarea
             ref={composeRef}
-            className="liveboard-compose"
+            className="ui-textarea liveboard-compose"
             data-testid="liveboard-compose"
             placeholder="Type a message… (Enter to send, Shift+Enter for newline, Esc to cancel)"
             onKeyDown={handleComposeKeyDown}
@@ -462,18 +470,20 @@ function LiveBoard() {
           onContextMenu={(e) => e.stopPropagation()}
         >
           <div className="liveboard-tabletop-deck__meta">
-            <span className="liveboard-tabletop-deck__dot" style={{ background: ownColor }} />
-            <span>
-              {Object.keys(cursors).length + 1} active on board
+            <span className="ui-badge ui-badge--success">
+              <span className="ui-dot ui-dot--success ui-dot--live" aria-hidden="true"></span>
+              <span>
+                {Object.keys(cursors).length + 1} active on board
+              </span>
             </span>
           </div>
           <ul className="liveboard-tabletop-deck__people" aria-label="People on the board">
-            <li className="liveboard-tabletop-deck__person">
+            <li className="ui-badge liveboard-tabletop-deck__person">
               <span className="liveboard-tabletop-deck__dot" style={{ background: ownColor }} />
               {user?.username ? `${user.username} (you)` : 'You'}
             </li>
             {Object.entries(cursors).map(([username, { color }]) => (
-              <li key={username} className="liveboard-tabletop-deck__person">
+              <li key={username} className="ui-badge liveboard-tabletop-deck__person">
                 <span className="liveboard-tabletop-deck__dot" style={{ background: color }} />
                 {username}
               </li>
@@ -482,7 +492,7 @@ function LiveBoard() {
           <div className="liveboard-tabletop-deck__composer">
             <textarea
               ref={deckTextareaRef}
-              className="liveboard-tabletop-deck__input"
+              className="ui-textarea liveboard-tabletop-deck__input"
               aria-label="Board message"
               placeholder="Post a note onto the board above…"
               maxLength={500}
@@ -501,7 +511,7 @@ function LiveBoard() {
             <span className="liveboard-tabletop-deck__hint">Enter posts, Shift+Enter adds a line</span>
             <button
               type="button"
-              className="liveboard-tabletop-deck__send"
+              className="ui-btn ui-btn--primary liveboard-tabletop-deck__send"
               disabled={!deckDraft.trim()}
               onClick={postDeckMessage}
             >

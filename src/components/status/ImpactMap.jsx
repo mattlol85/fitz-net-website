@@ -36,6 +36,14 @@ function neighboursOf(id) {
   return set;
 }
 
+/** Health → the shared status tone (ui-badge / ui-dot modifier). Unknown and unmonitored stay neutral. */
+const TONE = { up: 'success', degraded: 'warning', down: 'danger', external: 'info' };
+const badgeClass = (health) => ['ui-badge', TONE[health] && `ui-badge--${TONE[health]}`].filter(Boolean).join(' ');
+const dotClass = (health) =>
+  ['ui-dot', TONE[health] && `ui-dot--${TONE[health]}`, health === HEALTH.UP && 'ui-dot--live', 'impact-card__dot']
+    .filter(Boolean)
+    .join(' ');
+
 const LINK_STATE_LABEL = {
   broken: 'broken',
   dead: 'idle — caller is down',
@@ -114,11 +122,11 @@ function MapCard({ node, status, health, impactedBy, meta, history, selected, di
       </span>
       {!isVisitors && (
         <span className="impact-card__status">
-          <span className="impact-card__state">
-            <i className="impact-card__dot" />
-            <span>{health === HEALTH.CHECKING ? 'Checking…' : (STATUS_LABEL[status] ?? HEALTH_LABEL[health])}</span>
+          <span className={badgeClass(health)}>
+            <i className={dotClass(health)} />
+            {health === HEALTH.CHECKING ? 'Checking…' : (STATUS_LABEL[status] ?? HEALTH_LABEL[health])}
           </span>
-          {impactedBy?.length > 0 && <span className="impact-card__badge">Impacted</span>}
+          {impactedBy?.length > 0 && <span className="ui-badge ui-badge--warning">Impacted</span>}
         </span>
       )}
       {meta && <span className="impact-card__meta">{meta}</span>}
@@ -142,7 +150,7 @@ function HostChip({ node, health, selected, dim, onSelect, onHover, children }) 
       onFocus={() => onHover(node.id)}
       onBlur={() => onHover(null)}
     >
-      <i className="impact-card__dot" />
+      <i className={dotClass(health)} />
       {children ?? node.label}
     </button>
   );
@@ -308,7 +316,7 @@ export default function ImpactMap({ statuses, impact, apiStatuses, history, flee
   const selected = selectedId ? nodeById[selectedId] : null;
 
   return (
-    <section className="impact-map" aria-labelledby="impact-map-title" data-layout={layoutTick}>
+    <section className="impact-map ui-card" aria-labelledby="impact-map-title" data-layout={layoutTick}>
       <div className="impact-map__head">
         <h2 id="impact-map-title">How it fits together</h2>
         <p>Requests flow left to right. When something breaks, everything that depends on it lights up.</p>

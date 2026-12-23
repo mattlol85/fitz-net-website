@@ -1,6 +1,10 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './css/index.css';
+// Fitz-Net design system: tokens first (Lori-Net's blocks in index.css still out-rank them).
+// Inter is only applied by Fitz-Net-scoped rules in css/system/base.css.
+import '@fontsource-variable/inter/wght.css';
+import './css/system/tokens.css';
 import './css/mobile.css';
 import './css/duo.css';
 import App from './App';

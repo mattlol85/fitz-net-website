@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from '../contexts/AuthContext';
@@ -96,6 +96,33 @@ describe('Navbar Component', () => {
 
     const themeToggle = screen.getByRole('button', { name: /Toggle theme/i });
     expect(themeToggle).toBeInTheDocument();
+  });
+
+  test('should label the main navigation and render the shared button styles for guests on Fitz-Net', () => {
+    const { container } = renderNavbar();
+
+    expect(container.querySelector('nav')).toHaveAttribute('aria-label', 'Main');
+    expect(screen.getByRole('link', { name: 'Log in' })).toHaveClass('ui-btn', 'ui-btn--ghost', 'ui-btn--sm');
+    expect(screen.getByRole('link', { name: 'Sign up' })).toHaveClass('ui-btn', 'ui-btn--primary', 'ui-btn--sm');
+  });
+
+  test('should render a skip link as the first focusable element on Fitz-Net', () => {
+    const { container } = renderNavbar();
+
+    const skipLink = screen.getByRole('link', { name: 'Skip to content' });
+    expect(skipLink).toHaveAttribute('href', '#main');
+    expect(container.querySelector('a[href], button')).toBe(skipLink);
+  });
+
+  test('should move focus to the main content when the skip link is followed', () => {
+    const main = document.createElement('main');
+    document.body.appendChild(main);
+    renderNavbar();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Skip to content' }));
+
+    expect(main).toHaveFocus();
+    main.remove();
   });
 
   test('updates navbar height CSS variable from rendered height', () => {

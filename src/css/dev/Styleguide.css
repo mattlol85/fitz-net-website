@@ -1,0 +1,185 @@
+/*
+ * Styleguide page layout (dev only). Tokens only: no raw colours. The ui-* components on the page
+ * are styled by src/css/system/components.css.
+ */
+
+.styleguide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.styleguide__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.styleguide__heading {
+  margin: 0;
+  padding-bottom: var(--space-2);
+  font-size: var(--text-xl);
+  border-bottom: 1px solid var(--line);
+}
+
+.styleguide__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.styleguide__group-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+.styleguide__token {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-2);
+  word-break: break-all;
+}
+
+.styleguide__swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.styleguide__swatch {
+  overflow: hidden;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.styleguide__swatch-chip {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.styleguide__swatch .styleguide__token {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+}
+
+.styleguide__type-row,
+.styleguide__space-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.styleguide__type-row .styleguide__token,
+.styleguide__space-row .styleguide__token {
+  min-width: 9rem;
+}
+
+.styleguide__type-sample {
+  min-width: 0;
+  line-height: var(--leading-tight);
+  color: var(--text-1);
+}
+
+.styleguide__space-bar {
+  display: block;
+  height: 12px;
+  background: var(--accent);
+  border-radius: var(--radius-xs);
+}
+
+.styleguide__samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.styleguide__sample {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.styleguide__radius-sample {
+  width: 72px;
+  height: 72px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+}
+
+.styleguide__shadow-sample {
+  width: 96px;
+  height: 72px;
+  background: var(--surface-1);
+  border-radius: var(--radius-md);
+}
+
+.styleguide__demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+
+.styleguide__demo--block {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.styleguide__form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-5);
+}
+
+.styleguide__card-button {
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.styleguide__block {
+  display: block;
+}
+
+.styleguide__prose {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.styleguide__scroll {
+  overflow-x: auto;
+}
+
+.styleguide__skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 420px;
+}
+
+.styleguide__skeleton-title {
+  height: 1.5em;
+  width: 60%;
+}
+
+.styleguide__skeleton-short {
+  width: 40%;
+}

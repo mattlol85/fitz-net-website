@@ -1,10 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { getSite } from '../site';
 import '../css/SessionExpiredCard.css';
 import '../css/ChangePasswordCard.css';
 
 const FOCUSABLE = 'button:not(:disabled), input:not(:disabled):not([readonly])';
 const MIN_LENGTH = 8;
+
+// Shared with Lori-Net: the ui-* classes only go on the Fitz-Net dialog, so Lori's markup is unchanged.
+const cx = (...names) => names.filter(Boolean).join(' ');
 
 function KeyIcon() {
   return (
@@ -28,6 +32,8 @@ function ChangePasswordCard({ username, temporaryPassword, onSubmit, onCancel })
   const [busy, setBusy] = useState(false);
   const cardRef = useRef(null);
   const newPasswordRef = useRef(null);
+  const isFitz = getSite().id === 'fitznet';
+  const ui = (classes) => (isFitz ? classes : undefined);
 
   useEffect(() => {
     newPasswordRef.current?.focus();
@@ -87,10 +93,10 @@ function ChangePasswordCard({ username, temporaryPassword, onSubmit, onCancel })
   };
 
   return createPortal(
-    <div className="session-card__overlay change-password-card__overlay">
+    <div className={cx('session-card__overlay change-password-card__overlay', ui('ui-overlay'))}>
       <div
         ref={cardRef}
-        className="session-card"
+        className={cx('session-card', ui('ui-dialog'))}
         role="dialog"
         aria-modal="true"
         aria-labelledby="change-password-title"
@@ -109,15 +115,23 @@ function ChangePasswordCard({ username, temporaryPassword, onSubmit, onCancel })
         </p>
 
         <form className="session-card__form change-password-card__form" onSubmit={submit} noValidate>
-          <div className="session-card__field">
-            <label htmlFor="change-password-username">Username</label>
-            <input id="change-password-username" type="text" value={username} readOnly autoComplete="username" />
+          <div className={cx('session-card__field', ui('ui-field'))}>
+            <label htmlFor="change-password-username" className={ui('ui-label')}>Username</label>
+            <input
+              id="change-password-username"
+              className={ui('ui-input')}
+              type="text"
+              value={username}
+              readOnly
+              autoComplete="username"
+            />
           </div>
-          <div className="session-card__field">
-            <label htmlFor="change-password-new">New password</label>
+          <div className={cx('session-card__field', ui('ui-field'))}>
+            <label htmlFor="change-password-new" className={ui('ui-label')}>New password</label>
             <input
               ref={newPasswordRef}
               id="change-password-new"
+              className={ui('ui-input')}
               type="password"
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
@@ -126,14 +140,15 @@ function ChangePasswordCard({ username, temporaryPassword, onSubmit, onCancel })
               aria-describedby="change-password-hint"
               disabled={busy}
             />
-            <span id="change-password-hint" className="change-password-card__hint">
+            <span id="change-password-hint" className={cx('change-password-card__hint', ui('ui-hint'))}>
               At least {MIN_LENGTH} characters.
             </span>
           </div>
-          <div className="session-card__field">
-            <label htmlFor="change-password-confirm">Confirm new password</label>
+          <div className={cx('session-card__field', ui('ui-field'))}>
+            <label htmlFor="change-password-confirm" className={ui('ui-label')}>Confirm new password</label>
             <input
               id="change-password-confirm"
+              className={ui('ui-input')}
               type="password"
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
@@ -144,18 +159,23 @@ function ChangePasswordCard({ username, temporaryPassword, onSubmit, onCancel })
           </div>
 
           {error && (
-            <div className="session-card__error" role="alert">
+            <div className={cx('session-card__error', ui('ui-alert ui-alert--danger'))} role="alert">
               {error}
             </div>
           )}
 
           <div className="session-card__actions">
-            <button type="button" className="session-card__button session-card__button--secondary" onClick={onCancel} disabled={busy}>
+            <button
+              type="button"
+              className={cx('session-card__button session-card__button--secondary', ui('ui-btn ui-btn--ghost'))}
+              onClick={onCancel}
+              disabled={busy}
+            >
               Cancel
             </button>
             <button
               type="submit"
-              className="session-card__button session-card__button--primary"
+              className={cx('session-card__button session-card__button--primary', ui('ui-btn ui-btn--primary'))}
               disabled={busy || !newPassword || !confirm}
             >
               {busy ? 'Saving…' : 'Change password'}

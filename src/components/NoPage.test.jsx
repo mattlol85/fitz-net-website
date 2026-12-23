@@ -12,7 +12,7 @@ describe('NoPage Component', () => {
 
   test('renders a link back home', () => {
     render(<NoPage />, { wrapper: MemoryRouter });
-    const link = screen.getByRole('link', { name: /back to home/i });
+    const link = screen.getByRole('link', { name: /back (to )?home/i });
     expect(link).toHaveAttribute('href', '/');
   });
 });

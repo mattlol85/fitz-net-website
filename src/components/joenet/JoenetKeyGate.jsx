@@ -37,56 +37,68 @@ function JoenetKeyGate() {
   };
 
   return (
-    <section className={`joenet-card joenet-keys${allVerified ? ' joenet-keys--done' : ''}`} aria-label="API keys">
-      <h2 className="joenet-subtitle">API keys</h2>
-      <p className="joenet-muted joenet-keys-note">
-        Keys are checked against the service, kept only for this browser session, and cleared when
-        you log out or close the tab.
-      </p>
-      {JOENET_APP_IDS.map((app) => {
-        const { label } = JOENET_APPS[app];
-        return (
-          <div key={app} className="joenet-key-row">
-            {keys[app] ? (
-              <>
-                <span className="joenet-badge joenet-badge--ok">{label} verified</span>
-                <button type="button" className="joenet-button" onClick={() => forget(app)}>
-                  Forget {label} key
-                </button>
-              </>
-            ) : (
-              <form className="joenet-form" onSubmit={(event) => verify(event, app)}>
-                <input
-                  type="password"
-                  autoComplete="off"
-                  spellCheck={false}
-                  aria-label={`${label} API key`}
-                  placeholder={`${label} API key`}
-                  value={inputs[app] ?? ''}
-                  onChange={(e) => setInputs((prev) => ({ ...prev, [app]: e.target.value }))}
-                />
-                <button
-                  type="submit"
-                  className="joenet-button joenet-button--primary"
-                  disabled={!(inputs[app] ?? '').trim() || busy === app}
-                >
-                  {busy === app ? 'Verifying…' : `Verify ${label}`}
-                </button>
-              </form>
-            )}
-            {status[app] && (
-              <div role="alert" className="joenet-message error">
-                {status[app]}
-              </div>
-            )}
+    <section
+      className={`ui-card joenet-card joenet-keys${allVerified ? ' joenet-keys--done' : ''}`}
+      aria-label="API keys"
+    >
+      <header className="ui-card__header">
+        <h2 className="ui-card__title">API keys</h2>
+      </header>
+      <div className="ui-card__body">
+        <p className={`ui-hint joenet-keys__note${allVerified ? ' ui-visually-hidden' : ''}`}>
+          Keys are checked against the service, kept only for this browser session, and cleared when
+          you log out or close the tab.
+        </p>
+        {JOENET_APP_IDS.map((app) => {
+          const { label } = JOENET_APPS[app];
+          return (
+            <div key={app} className="joenet-key-row">
+              {keys[app] ? (
+                <>
+                  <span className="ui-badge ui-badge--success">{label} verified</span>
+                  <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => forget(app)}>
+                    Forget {label} key
+                  </button>
+                </>
+              ) : (
+                <form className="joenet-toolbar joenet-key-form" onSubmit={(event) => verify(event, app)}>
+                  <div className="ui-field joenet-grow">
+                    <input
+                      className="ui-input"
+                      type="password"
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-label={`${label} API key`}
+                      placeholder={`${label} API key`}
+                      value={inputs[app] ?? ''}
+                      onChange={(e) => setInputs((prev) => ({ ...prev, [app]: e.target.value }))}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="ui-btn ui-btn--primary"
+                    disabled={!(inputs[app] ?? '').trim() || busy === app}
+                  >
+                    {busy === app ? 'Verifying…' : `Verify ${label}`}
+                  </button>
+                </form>
+              )}
+              {status[app] && (
+                <div role="alert" className="ui-alert ui-alert--danger joenet-key-row__error">
+                  {status[app]}
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {Object.keys(keys).length > 0 && (
+          <div>
+            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={forgetAll}>
+              Forget keys
+            </button>
           </div>
-        );
-      })}
-      {Object.keys(keys).length > 0 && (
-        <button type="button" className="joenet-button" onClick={forgetAll}>
-          Forget keys
-        </button>
-      )}
+        )}
+      </div>
     </section>
   );
 }

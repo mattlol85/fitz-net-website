@@ -3,8 +3,8 @@
   flex: 0 0 var(--ai-sidebar-width);
   width: var(--ai-sidebar-width);
   min-width: 0;
-  background: var(--bg-secondary);
-  border-right: 1px solid var(--border-color);
+  background: var(--surface-2);
+  border-right: 1px solid var(--line);
 }
 
 .ai-chat[data-sidebar='closed'] .ai-chat__sidebar {
@@ -28,44 +28,48 @@
 .ai-chat__sidebar-top {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .ai-chat .ai-chat__sidebar-close {
   display: none;
 }
 
+/* Same look as ui-btn: a raised surface with a hairline border. */
 .ai-chat__new-chat {
   flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-primary);
-  color: var(--text-primary);
+  padding: 0.5rem var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-1);
   font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: var(--text-base-sm);
+  font-weight: var(--weight-medium);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
 .ai-chat__new-chat:hover {
-  background: var(--card-bg);
-  border-color: var(--text-secondary);
+  background: var(--surface-2);
+  border-color: var(--text-3);
 }
 
 .ai-chat__search {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   padding: 0 0.7rem;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--bg-primary);
-  color: var(--text-secondary);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-inset);
+  color: var(--text-2);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur) var(--ease-out);
 }
 
 .ai-chat__search input {
@@ -75,17 +79,19 @@
   border: none;
   outline: none;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--text-1);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--text-base-sm);
 }
 
 .ai-chat__search:focus-within {
-  border-color: var(--link-hover);
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
 }
 
 .ai-chat__search input:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 
 .ai-chat__conv-scroll {
@@ -96,13 +102,15 @@
   padding: 0 0.25rem;
 }
 
+/* Eyebrow label: small mono uppercase, as ui-eyebrow. */
 .ai-chat__sidebar-heading {
   margin: 0.75rem 0.5rem 0.25rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--text-3);
 }
 
 .ai-chat__conv-list {
@@ -115,17 +123,17 @@
   position: relative;
   display: flex;
   align-items: center;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 
 .ai-chat__conv:hover,
 .ai-chat__conv--busy {
-  background: var(--bg-primary);
+  background: var(--surface-1);
 }
 
 .ai-chat__conv--active {
-  background: var(--bg-primary);
-  box-shadow: inset 0 0 0 1px var(--border-color);
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-sm);
 }
 
 .ai-chat__conv-main {
@@ -137,16 +145,16 @@
   padding: 0.55rem 0.6rem;
   border: none;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--text-1);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--text-base-sm);
   text-align: left;
   cursor: pointer;
 }
 
 .ai-chat__conv-pin {
   flex: none;
-  color: var(--text-secondary);
+  color: var(--text-2);
 }
 
 .ai-chat__conv-text {
@@ -164,13 +172,13 @@
 }
 
 .ai-chat__conv--active .ai-chat__conv-title {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .ai-chat__conv-snippet {
   margin-top: 0.1rem;
-  font-size: 0.75rem;
-  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  color: var(--text-2);
 }
 
 .ai-chat__conv-rename {
@@ -178,12 +186,12 @@
   min-width: 0;
   margin: 0.25rem;
   padding: 0.35rem 0.5rem;
-  border: 1px solid var(--link-hover);
-  border-radius: 8px;
-  background: var(--bg-primary);
-  color: var(--text-primary);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface-inset);
+  color: var(--text-1);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--text-base-sm);
 }
 
 .ai-chat__conv-actions {
@@ -212,6 +220,7 @@
   }
 }
 
+/* Menus are popovers: large radius and the large shadow. */
 .ai-chat__menu {
   position: absolute;
   top: calc(100% + 2px);
@@ -219,34 +228,34 @@
   z-index: 5;
   min-width: 150px;
   padding: 0.3rem;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--card-bg);
-  box-shadow: 0 6px 20px var(--shadow-color);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-lg);
 }
 
 .ai-chat__menu button {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   width: 100%;
   padding: 0.45rem 0.6rem;
   border: none;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-primary);
+  color: var(--text-1);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   text-align: left;
   cursor: pointer;
 }
 
 .ai-chat__menu button:hover {
-  background: var(--bg-secondary);
+  background: var(--surface-2);
 }
 
 .ai-chat__menu-danger {
-  color: var(--ai-danger) !important;
+  color: var(--danger) !important;
 }
 
 .ai-chat__conv-confirm {
@@ -256,7 +265,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.5rem 0.6rem;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 .ai-chat__conv-confirm span {
@@ -265,8 +274,8 @@
 
 .ai-chat__sidebar-note {
   margin: 0.75rem 0.5rem;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  color: var(--text-2);
 }
 
 .ai-chat__sidebar-note p {
@@ -275,8 +284,8 @@
 
 .ai-chat__sidebar-error {
   margin: 0;
-  font-size: 0.8rem;
-  color: var(--ai-danger);
+  font-size: var(--text-xs);
+  color: var(--danger);
 }
 
 .ai-chat__load-more {
@@ -307,7 +316,7 @@
     transform: none;
     visibility: visible;
     transition: transform 0.2s ease;
-    box-shadow: 0 0 24px var(--shadow-color);
+    box-shadow: var(--shadow-lg);
   }
 
   .ai-chat__sidebar-inner {

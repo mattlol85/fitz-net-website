@@ -1,10 +1,13 @@
 import React from 'react';
+import { getSite } from '../site';
 import '../css/ThemeToggle.css';
 
 function ThemeToggle({ theme, toggleTheme }) {
+  // Fitz-Net uses the shared icon-button class; Lori-Net keeps its own toggle markup.
+  const className = getSite().id === 'fitznet' ? 'theme-toggle ui-icon-btn' : 'theme-toggle';
   return (
     <button
-      className="theme-toggle"
+      className={className}
       onClick={toggleTheme}
       aria-label="Toggle theme"
       title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}

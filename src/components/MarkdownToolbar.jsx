@@ -82,7 +82,7 @@ function MarkdownToolbar({ textareaRef }) {
     <div className="md-toolbar" ref={rootRef} data-testid="md-toolbar">
       <button
         type="button"
-        className="md-toolbar__trigger"
+        className="ui-icon-btn md-toolbar__trigger"
         aria-label="Markdown formatting"
         aria-expanded={open}
         // keep the compose textarea from losing focus / blurring away
@@ -94,13 +94,13 @@ function MarkdownToolbar({ textareaRef }) {
       </button>
 
       {open && (
-        <div className="md-toolbar__menu" role="menu" data-testid="md-toolbar-menu">
+        <div className="md-toolbar__menu ui-segmented" role="menu" data-testid="md-toolbar-menu">
           {ACTIONS.map((action) => (
             <button
               key={action.key}
               type="button"
               role="menuitem"
-              className="md-toolbar__item"
+              className="ui-segmented__item md-toolbar__item"
               title={action.title}
               aria-label={action.title}
               onMouseDown={(e) => e.preventDefault()}

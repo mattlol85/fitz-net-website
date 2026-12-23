@@ -95,13 +95,72 @@ describe('Navbar permission gating', () => {
 });
 
 describe('Navbar logout', () => {
-  it('should log the user out when the Logout button is pressed', async () => {
+  it('should log the user out from the account menu', async () => {
     const logout = vi.fn(async () => ({ success: true }));
     renderNavbar({ logout, hasPermission: () => false });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Logout' }));
+    fireEvent.click(screen.getByRole('button', { name: 'matt' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Log out' }));
 
     await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('Navbar account menu', () => {
+  it('should open the account menu from the user chip', async () => {
+    const user = userEvent.setup();
+    renderNavbar({ hasPermission: () => false });
+    const chip = screen.getByRole('button', { name: 'matt' });
+    expect(chip).toHaveAttribute('aria-haspopup', 'menu');
+    expect(chip).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(chip);
+
+    expect(chip).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveAttribute('href', '/profile');
+    expect(screen.getByRole('menuitem', { name: 'Log out' })).toBeInTheDocument();
+  });
+
+  it('should close the account menu on Escape and return focus to the chip', async () => {
+    const user = userEvent.setup();
+    renderNavbar({ hasPermission: () => false });
+    const chip = screen.getByRole('button', { name: 'matt' });
+    await user.click(chip);
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+
+    expect(chip).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(chip).toHaveFocus();
+  });
+
+  it('should open with ArrowDown and move between the items with the arrow keys', async () => {
+    const user = userEvent.setup();
+    renderNavbar({ hasPermission: () => false });
+    const chip = screen.getByRole('button', { name: 'matt' });
+    chip.focus();
+
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveFocus();
+
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: 'Log out' })).toHaveFocus();
+
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveFocus();
+  });
+
+  it('should close the account menu when the user clicks elsewhere', async () => {
+    const user = userEvent.setup();
+    renderNavbar({ hasPermission: () => false });
+    const chip = screen.getByRole('button', { name: 'matt' });
+    await user.click(chip);
+
+    await user.click(document.body);
+
+    expect(chip).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('menu')).toBeNull();
   });
 });
 
@@ -109,6 +168,14 @@ describe('Navbar on Lori-Net', () => {
   // site.js reads ?site= in tests and remembers it for the tab.
   beforeEach(() => window.history.pushState({}, '', '/?site=lori'));
   afterEach(() => window.history.pushState({}, '', '/?site=fitznet'));
+
+  it('should keep the Welcome greeting and the Logout button, with no account menu or skip link', () => {
+    const { container } = renderNavbar({ hasPermission: () => false });
+    expect(screen.getByRole('button', { name: 'Logout' })).toHaveClass('logout-button');
+    expect(screen.queryByRole('button', { name: 'matt' })).toBeNull();
+    expect(container.querySelector('.skip-link')).toBeNull();
+    expect(container.querySelector('nav')).not.toHaveAttribute('aria-label');
+  });
 
   it('should show Home, Recipes, Pantry and Spider to a signed-in Lori-Net user and no Fitz-Net links', () => {
     renderNavbar({ hasPermission: () => true });
@@ -148,7 +215,8 @@ describe('Navbar menu on small screens', () => {
     await user.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Logout' })).toBeInTheDocument();
+    // On Fitz-Net the account menu stays in the bar, so the sheet holds only the links.
+    expect(screen.getByRole('button', { name: 'matt' })).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();

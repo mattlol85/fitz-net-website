@@ -4,9 +4,9 @@ import { usePosture } from '../../contexts/DevicePostureContext';
 import { JoenetSlotContext } from './JoenetSubnav.jsx';
 import '../../css/Joenet.css';
 
-const tabClass = ({ isActive }) => `joenet-tab${isActive ? ' joenet-tab--active' : ''}`;
+const tabClass = ({ isActive }) => `ui-segmented__item${isActive ? ' active joenet-tab--active' : ''}`;
 
-/** Layout for /joenet: page title, sub-tab bar, and the routed sub-page. */
+/** Layout for /joenet: page header, route tabs, and the routed sub-page. */
 function Joenet() {
   const { isBook, isTabletop } = usePosture();
   const [subnavSlot, setSubnavSlot] = useState(null);
@@ -20,10 +20,16 @@ function Joenet() {
   );
 
   return (
-    <div className="joenet-container">
+    <div className="joenet-container ui-page">
       <div className="joenet-pane joenet-pane--nav">
-        <h1 className="joenet-title">Joenet</h1>
-        <nav className="joenet-tabs joenet-tabs--route" aria-label="Joenet sections">
+        <header className="ui-page-header joenet-header">
+          <div>
+            <p className="ui-eyebrow">Joenet</p>
+            <h1 className="ui-page-header__title">Media control</h1>
+            <p className="ui-page-header__subtitle ui-page-header__subtitle--intro">Direct control of Radarr and Sonarr.</p>
+          </div>
+        </header>
+        <nav className="ui-segmented joenet-tabs joenet-tabs--route" aria-label="Joenet sections">
           <NavLink to="/joenet" end className={tabClass}>
             Overview
           </NavLink>

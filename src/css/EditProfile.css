@@ -363,3 +363,209 @@
   margin-left: auto;
   white-space: nowrap;
 }
+
+/* ── Fitz-Net look ───────────────────────────────────────────────────────────────────────────
+   Lori-Net keeps the rules above. Scoped with :where(), so each rule carries only its class count:
+   the Duo posture rules above still win wherever they set the same property. */
+
+:where(:root[data-site='fitznet']) .edit-profile-container {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: var(--space-8) var(--space-4);
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-card {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-identity,
+:where(:root[data-site='fitznet']) .edit-profile-security {
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-heading .ui-page-header__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-card .form-group label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-1);
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-card .form-group input {
+  min-height: var(--tap-target, 40px);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-base-sm);
+  color: var(--text-1);
+  background: var(--surface-inset);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-card .form-group input:focus {
+  border-color: var(--accent);
+  background: var(--surface-1);
+  box-shadow: var(--focus-ring);
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-security .form-divider {
+  margin: 0;
+  padding: 0 0 var(--space-1);
+  border: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+:where(:root[data-site='fitznet']) .board-color-display {
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-inset);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+:where(:root[data-site='fitznet']) .board-color-swatch {
+  box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 3px var(--line-strong);
+}
+
+:where(:root[data-site='fitznet']) .board-color-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-1);
+}
+
+:where(:root[data-site='fitznet']) .board-color-hint {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-card .error-message,
+:where(:root[data-site='fitznet']) .edit-profile-card .success-message {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base-sm);
+  line-height: var(--leading-normal);
+  text-align: left;
+  color: var(--text-1);
+  border-radius: var(--radius-md);
+  border-width: 1px;
+  border-style: solid;
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-card .error-message {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  border-left: 3px solid var(--danger);
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-card .success-message {
+  background: var(--success-soft);
+  border-color: color-mix(in srgb, var(--success) 30%, transparent);
+  border-left: 3px solid var(--success);
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-actions .cancel-button {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-base-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-actions .cancel-button:hover:not(:disabled) {
+  color: var(--text-1);
+  background: var(--surface-2);
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-actions .save-button {
+  min-height: 40px;
+  padding: 0 var(--space-5);
+  font-size: var(--text-base-sm);
+  font-weight: var(--weight-medium);
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+}
+
+:where(:root[data-site='fitznet']) .edit-profile-actions .save-button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: var(--accent-glow);
+}
+
+@media (max-width: 480px) {
+  :where(:root[data-site='fitznet']) .edit-profile-container {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  :where(:root[data-site='fitznet']) .edit-profile-identity,
+  :where(:root[data-site='fitznet']) .edit-profile-security {
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  :where(:root[data-site='fitznet']) .edit-profile-form {
+    gap: var(--space-3);
+  }
+}
+
+/* Duo postures (Fitz-Net). Flat and cover-wide: the outer card's padding goes, the section cards
+   stay. Book and tabletop: the two halves read as one page, so the section cards lose their shape. */
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .edit-profile-card,
+:root[data-site='fitznet'][data-duo-posture='flat'] .edit-profile-card {
+  padding: 0;
+}
+
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .edit-profile-heading .ui-eyebrow {
+  display: none;
+}
+
+/* ui-page--narrow caps the page at 640px; book and tabletop need the full screen so the columns
+   sit either side of the crease. */
+:root[data-site='fitznet'][data-duo-posture='book'] .edit-profile-container,
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .edit-profile-container {
+  max-width: none;
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .edit-profile-identity,
+:root[data-site='fitznet'][data-duo-posture='book'] .edit-profile-security,
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .edit-profile-identity,
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .edit-profile-security {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .edit-profile-security {
+  border-left: 1px solid var(--line);
+}

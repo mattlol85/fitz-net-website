@@ -95,6 +95,175 @@
   }
 }
 
+/* ── Fitz-Net home: centred hero, then an app-launcher grid on every width ───────────────────── */
+
+/* Fitz-only. Placed before the Duo rules so the posture rules still win on equal specificity. */
+
+:root[data-site='fitznet'] .homepage-container {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-10);
+  padding: var(--space-10) max(var(--space-6), var(--safe-right)) var(--space-12) max(var(--space-6), var(--safe-left));
+}
+
+:root[data-site='fitznet'] .homepage-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  text-align: center;
+}
+
+/* A soft accent glow sits behind the logo. It stays within the hero's width: any wider and it
+   widens the page on phones (cover, flat, iPhone), which then zoom out. */
+:root[data-site='fitznet'] .homepage-hero::before {
+  content: '';
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  z-index: -1;
+  width: min(100%, 44rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, var(--accent-soft), transparent);
+  pointer-events: none;
+}
+
+:root[data-site='fitznet'] .homepage-hero .logo {
+  width: min(168px, 60vw);
+  height: auto;
+}
+
+:root[data-site='fitznet'] .homepage-title {
+  margin: 0;
+  font-size: var(--text-5xl);
+  font-weight: var(--weight-bold);
+  /* Tighter than --tracking-tight, for display sizes only. */
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--text-1);
+}
+
+:root[data-site='fitznet'] .homepage-cta {
+  margin-top: var(--space-2);
+}
+
+:root[data-site='fitznet'] .homepage-quick {
+  display: block;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-site='fitznet'] .homepage-quick__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--space-4);
+}
+
+:root[data-site='fitznet'] .homepage-quick__card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-md);
+  color: var(--text-1);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  text-decoration: none;
+  text-transform: none;
+  transition: border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
+}
+
+:root[data-site='fitznet'] .homepage-quick__card::after {
+  content: none;
+}
+
+:root[data-site='fitznet'] .homepage-quick__card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+:root[data-site='fitznet'] .homepage-quick__card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+:root[data-site='fitznet'] .homepage-quick__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+:root[data-site='fitznet'] .homepage-quick__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+:root[data-site='fitznet'] .homepage-quick__label {
+  color: var(--text-1);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+/* Wraps to two lines at most so the short descriptions read in full on desktop cards. */
+:root[data-site='fitznet'] .homepage-quick__desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+:root[data-site='fitznet'] .homepage-quick__arrow {
+  flex: none;
+  color: var(--text-3);
+  transition: transform var(--dur) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+:root[data-site='fitznet'] .homepage-quick__card:hover .homepage-quick__arrow {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+@media (max-width: 767.98px) {
+  :root[data-site='fitznet'] .homepage-container {
+    gap: var(--space-8);
+    padding: var(--space-6) max(var(--space-4), var(--safe-right)) var(--space-8)
+      max(var(--space-4), var(--safe-left));
+  }
+
+  :root[data-site='fitznet'] .homepage-title {
+    font-size: var(--text-4xl);
+  }
+}
+
 /* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
 
 /* Book posture: logo on the left page, quick links on the right page. Each page is centred
@@ -226,4 +395,166 @@
   min-height: 2.75rem;
   padding: 0.4rem 0.75rem;
   font-size: 0.9rem;
+}
+
+/* Fitz-Net postures: the hero (logo, title, sign-in) takes the place the logo had, on the
+   same page or segment, and the launcher grid keeps the quick links' posture placement. */
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-hero {
+  grid-column: 1;
+  align-self: center;
+}
+
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .homepage-hero {
+  grid-row: 1;
+  align-self: center;
+}
+
+:root[data-site='fitznet'][data-duo-posture='cover'] .homepage-hero .logo {
+  width: min(10rem, 45vw);
+}
+
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .homepage-hero .logo {
+  width: min(6rem, 22vw);
+}
+
+/* Tabletop: the launcher keeps the bottom screen to itself. Two columns of label-only cards, as
+   before the redesign, and the screen scrolls on its own so no card is ever dragged over the hinge. */
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .homepage-container {
+  gap: 0;
+}
+
+/* The bottom screen also holds the footer (about 3rem), so the launcher gets the rest. */
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .homepage-quick {
+  max-height: calc(var(--duo-seg-1-h) - 4.5rem);
+  padding: var(--space-3) var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .homepage-quick__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .homepage-quick__card {
+  min-height: 4rem;
+}
+
+:root[data-site='fitznet'][data-duo-posture='tabletop'] .homepage-quick__desc {
+  display: none;
+}
+
+/* Book: the launcher is one grouped list on the right page: full-width rows split by hairlines, so
+   labels and descriptions stay on one line each. The grid's own columns are the pages and the
+   crease, so it takes no gap; any gap pushes the right page off centre. */
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-container {
+  gap: 0;
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-hero {
+  box-sizing: border-box;
+  padding: 0 var(--space-6);
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-quick {
+  max-width: 28rem;
+}
+
+/* Scrolls on its own if the links ever outgrow the page (navbar, footer and padding: about 4.5rem). */
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-quick__list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  max-height: calc(100dvh - var(--navbar-height) - 4.5rem);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-sm);
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-quick__list > li + li {
+  border-top: 1px solid var(--line);
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-quick__card {
+  gap: var(--space-4);
+  min-height: 3.25rem;
+  padding: var(--space-1) var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-quick__card:hover,
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-quick__card:active {
+  background: var(--surface-2);
+  box-shadow: none;
+  transform: none;
+}
+
+/* Inset, because the list clips anything drawn outside a row. */
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-quick__card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-quick__icon {
+  width: 24px;
+  height: 24px;
+  background: none;
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-quick__text {
+  gap: 0;
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-quick__label {
+  font-size: var(--text-base-sm);
+  font-weight: var(--weight-medium);
+}
+
+:root[data-site='fitznet'][data-duo-posture='book'] .homepage-quick__desc {
+  display: block;
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cover-wide (594 x 368): a compact hero on the left, the launcher as a single column on the right.
+   With every link the column is taller than the screen, so the page scrolls and the hero sticks
+   under the navbar instead of centring itself in the tall row. */
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .homepage-container {
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .homepage-hero {
+  position: sticky;
+  top: calc(var(--navbar-height, 3.5rem) + var(--space-3));
+  flex: 0 0 38%;
+  width: auto;
+  gap: var(--space-2);
+}
+
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .homepage-title {
+  font-size: var(--text-2xl);
+}
+
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .homepage-quick__desc {
+  display: none;
+}
+
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .homepage-quick {
+  flex: 1 1 0;
+}
+
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .homepage-quick__list {
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
 }

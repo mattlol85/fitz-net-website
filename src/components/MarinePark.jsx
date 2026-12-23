@@ -36,6 +36,7 @@ function MarinePark() {
   const username = user?.username ?? '';
   const [status, setStatus] = useState('checking');
   const [reloadNonce, setReloadNonce] = useState(0);
+  const [checkNonce, setCheckNonce] = useState(0);
   const frameRef = useRef(null);
 
   useEffect(() => {
@@ -46,12 +47,21 @@ function MarinePark() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [checkNonce]);
+
+  const checkAgain = () => {
+    setStatus('checking');
+    setCheckNonce((n) => n + 1);
+  };
 
   if (status === 'checking') {
     return (
       <div className="marine-park marine-park--message" role="status">
-        <p>Loading Marine Park&hellip;</p>
+        <div className="marine-park__loading">
+          <span className="ui-skeleton marine-park__skeleton" aria-hidden="true" />
+          <span className="ui-skeleton marine-park__skeleton marine-park__skeleton--short" aria-hidden="true" />
+          <p>Loading Marine Park&hellip;</p>
+        </div>
       </div>
     );
   }
@@ -59,8 +69,13 @@ function MarinePark() {
   if (status === 'missing') {
     return (
       <div className="marine-park marine-park--message">
-        <h1 className="marine-park__title">Marine Park</h1>
-        <p>The game isn&rsquo;t installed on this server yet. Check back soon.</p>
+        <div className="ui-empty marine-park__empty">
+          <h1 className="marine-park__title">Marine Park</h1>
+          <p>The game isn&rsquo;t installed on this server yet. Check back soon.</p>
+          <button type="button" className="ui-btn ui-btn--secondary" onClick={checkAgain}>
+            Check again
+          </button>
+        </div>
       </div>
     );
   }
@@ -82,24 +97,20 @@ function MarinePark() {
         <div className="marine-park__companion" role="region" aria-label="Marine Park companion controls">
           <div className="marine-park__companion-info">
             <span className="marine-park__companion-title">Marine Park</span>
-            {username && <span className="marine-park__companion-player">Player: {username}</span>}
+            {username && <span className="ui-badge">Player: {username}</span>}
           </div>
           <div className="marine-park__companion-actions">
             <button
               type="button"
-              className="marine-park__companion-btn"
+              className="ui-btn ui-btn--secondary"
               onClick={() => frameRef.current?.requestFullscreen?.()}
             >
               Fullscreen
             </button>
-            <button
-              type="button"
-              className="marine-park__companion-btn"
-              onClick={() => setReloadNonce((n) => n + 1)}
-            >
+            <button type="button" className="ui-btn ui-btn--secondary" onClick={() => setReloadNonce((n) => n + 1)}>
               Reload
             </button>
-            <Link to="/" className="marine-park__companion-btn marine-park__companion-btn--secondary">
+            <Link to="/" className="ui-btn ui-btn--ghost">
               Back to Home
             </Link>
           </div>

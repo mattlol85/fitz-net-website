@@ -90,6 +90,7 @@ export default function ChatSettings({
             <label htmlFor="chat-preset">Preset</label>
             <select
               id="chat-preset"
+              className="ui-select"
               value={activePreset ? activePreset.id : ''}
               disabled={busy}
               onChange={(e) => {
@@ -117,6 +118,7 @@ export default function ChatSettings({
             <label htmlFor="chat-system-prompt">System prompt for this chat</label>
             <textarea
               id="chat-system-prompt"
+              className="ui-textarea"
               rows={5}
               value={draft}
               placeholder="Overrides the preset's prompt for this chat only"

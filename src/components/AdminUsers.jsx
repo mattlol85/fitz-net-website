@@ -147,40 +147,62 @@ function AdminUsers() {
 
   const query = search.trim().toLowerCase();
   const visibleUsers = users.filter((u) => u.username.toLowerCase().includes(query));
+  const isLoading = loading && users.length === 0;
 
   return (
-    <div className="admin-users-container">
+    <div className="ui-page admin-users-container">
       <div className="admin-users-pane admin-users-pane--users">
-        <h1 className="admin-users-title">User Permissions</h1>
+        <header className="ui-page-header">
+          <div>
+            <p className="ui-eyebrow">Administration</p>
+            <h1 className="ui-page-header__title">Users</h1>
+            <p className="ui-page-header__subtitle">
+              {isLoading ? 'Loading…' : `${visibleUsers.length} of ${users.length} users`}
+            </p>
+          </div>
+        </header>
 
         {status.message && (
-          <div role={status.type === 'error' ? 'alert' : 'status'} className={`admin-users-message ${status.type}`}>
+          <div
+            role={status.type === 'error' ? 'alert' : 'status'}
+            className={`ui-alert ${status.type === 'error' ? 'ui-alert--danger' : 'ui-alert--success'} admin-users-message`}
+          >
             {status.message}
           </div>
         )}
 
-        {loading && users.length === 0 ? (
-          <p>Loading users…</p>
+        {isLoading ? (
+          <div className="ui-grid admin-user-grid admin-user-grid--loading" aria-busy="true">
+            <span className="ui-visually-hidden" role="status">Loading users…</span>
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="ui-card admin-skeleton-card" aria-hidden="true">
+                <div className="ui-card__body admin-skeleton-card__body">
+                  <span className="ui-skeleton admin-skeleton-avatar" />
+                  <span className="ui-skeleton admin-skeleton-line" />
+                  <span className="ui-skeleton admin-skeleton-line admin-skeleton-line--short" />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : (
           <>
             <div className="admin-toolbar">
               <input
                 type="search"
-                className="admin-input grow"
+                className="ui-input admin-search"
                 aria-label="Search users"
                 placeholder="Search users…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
-              <span className="admin-toolbar-count">
-                {visibleUsers.length} of {users.length} users
-              </span>
             </div>
 
             {visibleUsers.length === 0 ? (
-              <p className="admin-empty">No users match “{search.trim()}”.</p>
+              <div className="ui-empty admin-empty">
+                {query ? <p>No users match “{search.trim()}”.</p> : <p>No users yet.</p>}
+              </div>
             ) : (
-              <ul className="admin-user-grid">
+              <ul className="ui-grid admin-user-grid">
                 {visibleUsers.map((u) => (
                   <AdminUserCard
                     key={u.username}

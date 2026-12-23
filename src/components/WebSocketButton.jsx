@@ -14,6 +14,21 @@ function buildGamerbellWsUrl() {
   return `${proto}//gamerbell.${base}/ws`;
 }
 
+// Page heading shared by every state. Duo postures that need the whole screen for the bell hide it in CSS.
+function WebSocketPageHeader() {
+  return (
+    <div className="ui-page-header websocket-page-header">
+      <div className="websocket-page-header__text">
+        <p className="ui-eyebrow">Realtime</p>
+        <h1 className="ui-page-header__title">WebSocket</h1>
+        <p className="ui-page-header__subtitle">
+          Press and hold the bell to send a press event over the live socket.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function WebSocketButton() {
   const { user, isAuthenticated } = useAuth();
   const isUserAuthenticated = isAuthenticated();
@@ -171,9 +186,12 @@ function WebSocketButton() {
 
   if (!isUserAuthenticated) {
     return (
-      <div className="websocket-container">
-        <div className="websocket-card">
-          <p>Please <Link to="/login">log in</Link> to use the FitzNet Bell.</p>
+      <div className="ui-page ui-page--narrow websocket-page">
+        <WebSocketPageHeader />
+        <div className="websocket-container">
+          <div className="ui-card websocket-card">
+            <p>Please <Link to="/login">log in</Link> to use the FitzNet Bell.</p>
+          </div>
         </div>
       </div>
     );
@@ -181,13 +199,19 @@ function WebSocketButton() {
 
   if (connectionState === 'error') {
     return (
-      <div className="websocket-container">
-        <div className="websocket-card">
-          <h2 className="websocket-title">FitzNet Bell Web Edition</h2>
-          <div className="connection-error">
-            <div className="error-icon">⚠️</div>
-            <p className="error-message">Unable to connect to FitzNet Bell. The service may be offline.</p>
-            <button className="retry-button" onClick={handleRetry}>Retry Connection</button>
+      <div className="ui-page ui-page--narrow websocket-page">
+        <WebSocketPageHeader />
+        <div className="websocket-container">
+          <div className="ui-card websocket-card">
+            <h2 className="websocket-title">FitzNet Bell Web Edition</h2>
+            <div className="connection-error">
+              <div className="ui-alert ui-alert--danger" role="alert">
+                <p className="error-message">Unable to connect to FitzNet Bell. The service may be offline.</p>
+              </div>
+              <button type="button" className="ui-btn ui-btn--secondary retry-button" onClick={handleRetry}>
+                Retry Connection
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -195,46 +219,55 @@ function WebSocketButton() {
   }
 
   return (
-    <div className="websocket-container">
-      <div className="websocket-card">
-        <div className="websocket-pane websocket-pane--display">
-          <h2 className="websocket-title">FitzNet Bell Web Edition</h2>
+    <div className="ui-page ui-page--narrow websocket-page">
+      <WebSocketPageHeader />
+      <div className="websocket-container">
+        <div className="ui-card websocket-card">
+          <div className="websocket-pane websocket-pane--display">
+            <h2 className="websocket-title">FitzNet Bell Web Edition</h2>
 
-          <div className="connection-status">
-            <span className={`status-indicator ${isConnected ? 'connected' : 'disconnected'}`}></span>
-            <span className="status-text">
-              {isConnected ? 'Connected' : 'Connecting to FitzNet websocket...'}
-            </span>
-          </div>
-
-          <div className="output-section">
-            <div className="led-container">
-              <div className={`led ${ledOn ? 'on' : 'off'}`}></div>
-              <span className="led-label">Status LED</span>
+            <div className="connection-status">
+              <span className={`ui-badge ${isConnected ? 'ui-badge--success' : 'ui-badge--warning'}`}>
+                <span
+                  className={`ui-dot ${isConnected ? 'ui-dot--success ui-dot--live' : 'ui-dot--warning'} status-indicator ${isConnected ? 'connected' : 'disconnected'}`}
+                  aria-hidden="true"
+                ></span>
+                <span className="status-text">
+                  {isConnected ? 'Connected' : 'Connecting to FitzNet websocket...'}
+                </span>
+              </span>
             </div>
 
-            <div className="screen">
-              {screenText || <span className="screen-placeholder">Waiting for button press...</span>}
+            <div className="output-section">
+              <div className="led-container">
+                <div className={`led ${ledOn ? 'on' : 'off'}`} aria-hidden="true"></div>
+                <span className="led-label">Status LED</span>
+              </div>
+
+              <div className="screen" role="status" aria-live="polite">
+                {screenText || <span className="screen-placeholder">Waiting for button press...</span>}
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="websocket-pane websocket-pane--controls">
-          <p className="instruction-text">Click and hold the button to send a press event.</p>
+          <div className="websocket-pane websocket-pane--controls">
+            <p className="instruction-text">Click and hold the button to send a press event.</p>
 
-          <button
-            className={`ws-button ${isPressed ? 'pressed' : ''}`}
-            onPointerDown={handlePress}
-            onPointerUp={handleRelease}
-            onPointerLeave={handleRelease}
-            onPointerCancel={handleRelease}
-            disabled={!isConnected}
-          >
-            Press Me
-          </button>
+            <button
+              type="button"
+              className={`ws-button ${isPressed ? 'pressed' : ''}`}
+              onPointerDown={handlePress}
+              onPointerUp={handleRelease}
+              onPointerLeave={handleRelease}
+              onPointerCancel={handleRelease}
+              disabled={!isConnected}
+            >
+              Press Me
+            </button>
 
-          <div className="device-info">
-            <small>Device ID: <code>{deviceId}</code></small>
+            <div className="device-info">
+              <small>Device ID: <code>{deviceId}</code></small>
+            </div>
           </div>
         </div>
       </div>

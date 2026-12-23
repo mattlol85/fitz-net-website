@@ -1,227 +1,32 @@
+/*
+ * Fitz-Net status page. Page chrome (container, header, cards, stats, alerts, skeletons) comes from
+ * the shared ui-* classes in css/system/components.css. This file holds the health palette, the
+ * page's two-column layout and the iPhone Duo postures. Fitz-only: Lori-Net never renders it.
+ */
+
+/* Health palette: every status colour is a theme token, so light and dark follow automatically.
+   Impacted and degraded both read as "warning"; impacted cards are told apart by their dashed
+   outline and the "Impacted" badge, not by colour alone. */
 .status-dashboard {
-  max-width: 1400px;
-  margin: 2rem auto;
-  padding: 2rem;
+  --health-up: var(--success);
+  --health-degraded: var(--warning);
+  --health-down: var(--danger);
+  --health-impacted: var(--warning);
+  --health-unknown: var(--text-3);
+  --health-unmonitored: var(--text-3);
+  --health-external: var(--info);
 }
-
-.status-dashboard h1 {
-  text-align: center;
-  margin-bottom: 2rem;
-  font-size: 2.5rem;
-  color: var(--text-primary, #1f2937);
-}
-
-.error-banner {
-  background-color: #fee2e2;
-  border: 2px solid #ef4444;
-  border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 2rem;
-  color: #991b1b;
-}
-
-.error-banner p {
-  margin: 0;
-  font-weight: 500;
-}
-
-.loading {
-  text-align: center;
-  padding: 3rem;
-  font-size: 1.1rem;
-  color: var(--text-secondary, #6b7280);
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem;
-  border-bottom: 2px solid #e5e7eb;
-  padding-bottom: 1rem;
-}
-
-.card-header h2 {
-  margin: 0;
-  font-size: 1.5rem;
-  color: var(--text-primary, #1f2937);
-  flex: 1;
-}
-
-.status-section {
-  margin-bottom: 1.5rem;
-}
-
-.status-section h3 {
-  font-size: 1rem;
-  font-weight: 600;
-  margin: 0 0 1rem 0;
-  color: var(--text-primary, #1f2937);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.info-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.75rem;
-}
-
-.info-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid #f3f4f6;
-}
-
-.info-row:last-child {
-  border-bottom: none;
-}
-
-.info-row .label {
-  font-weight: 600;
-  color: var(--text-secondary, #6b7280);
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
-
-.info-row .value {
-  color: var(--text-primary, #1f2937);
-  text-align: right;
-  word-break: break-word;
-  max-width: 60%;
-}
-
-.status-badge {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: 20px;
-  font-weight: 600;
-  font-size: 0.85rem;
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-.unavailable {
-  color: var(--text-secondary, #6b7280);
-  font-style: italic;
-  text-align: center;
-  padding: 1rem;
-  background-color: #f9fafb;
-  border-radius: 8px;
-  margin: 0;
-}
-
-.offline-message {
-  background-color: #fee2e2;
-  border-radius: 8px;
-  padding: 2rem;
-  text-align: center;
-}
-
-.offline-message p {
-  margin: 0.5rem 0;
-  font-size: 1.1rem;
-  color: #991b1b;
-}
-
-.offline-message .error-detail {
-  font-size: 0.9rem;
-  color: #7f1d1d;
-  font-family: monospace;
-}
-
-.card-footer {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid #e5e7eb;
-  text-align: center;
-}
-
-.card-footer a {
-  color: #3b82f6;
-  text-decoration: none;
-  font-weight: 500;
-  transition: all 0.3s ease;
-}
-
-.card-footer a:hover {
-  color: #1d4ed8;
-  text-decoration: underline;
-}
-
-/* Dark theme support */
-[data-theme='dark'] .status-section h3 {
-  color: #e5e7eb;
-}
-
-[data-theme='dark'] .info-row {
-  border-bottom-color: #374151;
-}
-
-[data-theme='dark'] .info-row .label {
-  color: #9ca3af;
-}
-
-[data-theme='dark'] .info-row .value {
-  color: #e5e7eb;
-}
-
-[data-theme='dark'] .card-header {
-  border-bottom-color: #374151;
-}
-
-[data-theme='dark'] .status-section h3 {
-  border-bottom-color: #374151;
-}
-
-[data-theme='dark'] .unavailable {
-  background-color: #111827;
-  color: #9ca3af;
-}
-
-[data-theme='dark'] .status-dashboard h1 {
-  color: #f3f4f6;
-}
-
-[data-theme='dark'] .card-footer a {
-  color: #60a5fa;
-}
-
-[data-theme='dark'] .card-footer a:hover {
-  color: #93c5fd;
-}
-
-@media (max-width: 767.98px) {
-  .status-dashboard {
-    padding: 1rem;
-  }
-
-  .card-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  .info-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  .info-row .value {
-    max-width: 100%;
-  }
-}
-
-/* ── iPhone Duo postures ─────────────────────────────────────────────────────────────────── */
 
 .status-dashboard__primary,
 .status-dashboard__secondary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
   min-width: 0;
+}
+
+.status-dashboard__primary > .ui-page-header {
+  margin-bottom: 0;
 }
 
 /* Book posture: verdict + impact map on the left screen, enrollment + AI fleet on the right */
@@ -237,14 +42,14 @@
 
 :root[data-duo-posture='book'] .status-dashboard__primary {
   grid-column: 1;
-  padding: 0.75rem 0.75rem 1rem max(0.75rem, var(--safe-left));
+  padding: var(--space-3) var(--space-3) var(--space-4) max(var(--space-3), var(--safe-left));
   overflow-y: auto;
   overscroll-behavior-y: contain;
 }
 
 :root[data-duo-posture='book'] .status-dashboard__secondary {
   grid-column: 3;
-  padding: 0.75rem max(0.75rem, var(--safe-right)) 1rem 0.75rem;
+  padding: var(--space-3) max(var(--space-3), var(--safe-right)) var(--space-4) var(--space-3);
   overflow-y: auto;
   overscroll-behavior-y: contain;
 }
@@ -262,73 +67,63 @@
 
 :root[data-duo-posture='tabletop'] .status-dashboard__primary {
   grid-row: 1;
-  padding: 0.5rem 1rem;
+  padding: var(--space-2) var(--space-4);
   overflow-y: auto;
   overscroll-behavior-y: contain;
 }
 
 :root[data-duo-posture='tabletop'] .status-dashboard__secondary {
   grid-row: 3;
-  padding: 0.5rem 1rem max(0.75rem, var(--safe-bottom));
+  padding: var(--space-2) var(--space-4) max(var(--space-3), var(--safe-bottom));
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--line);
 }
 
 /* Cover, cover-wide and flat: a tighter frame so the hosts start high on the screen */
 :root[data-duo-posture='cover'] .status-dashboard,
 :root[data-duo-posture='cover-wide'] .status-dashboard,
 :root[data-duo-posture='flat'] .status-dashboard {
-  margin: 0.5rem auto;
-  padding: 0.75rem;
+  margin: var(--space-2) auto;
+  padding: var(--space-3);
 }
 
 /* Where the page has to be short, the title is a small label, not a banner */
-:root[data-duo-posture='cover'] .status-dashboard h1,
-:root[data-duo-posture='cover-wide'] .status-dashboard h1,
-:root[data-duo-posture='book'] .status-dashboard h1,
-:root[data-duo-posture='tabletop'] .status-dashboard h1 {
-  font-size: 1.1rem;
-  margin: 0 0 0.5rem;
-  text-align: left;
+:root[data-duo-posture='cover'] .status-dashboard .ui-page-header__title,
+:root[data-duo-posture='cover-wide'] .status-dashboard .ui-page-header__title,
+:root[data-duo-posture='book'] .status-dashboard .ui-page-header__title,
+:root[data-duo-posture='tabletop'] .status-dashboard .ui-page-header__title {
+  font-size: var(--text-lg);
 }
 
-:root[data-duo-posture='flat'] .status-dashboard h1 {
-  font-size: 1.75rem;
-  margin-bottom: 1rem;
+:root[data-duo-posture='cover'] .status-dashboard .ui-page-header__subtitle,
+:root[data-duo-posture='cover-wide'] .status-dashboard .ui-page-header__subtitle,
+:root[data-duo-posture='book'] .status-dashboard .ui-page-header__subtitle,
+:root[data-duo-posture='tabletop'] .status-dashboard .ui-page-header__subtitle {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+:root[data-duo-posture='flat'] .status-dashboard .ui-page-header__title {
+  font-size: var(--text-2xl);
+}
+
+:root[data-duo-posture='cover'] .status-dashboard__primary,
+:root[data-duo-posture='cover-wide'] .status-dashboard__primary,
+:root[data-duo-posture='book'] .status-dashboard__primary,
+:root[data-duo-posture='tabletop'] .status-dashboard__primary {
+  gap: var(--space-3);
 }
 
 /* Every duo layout except the phone: AI fleet first, the rarely used enrollment form last */
-:root[data-duo-posture]:not([data-duo-posture='single']) .status-dashboard__secondary {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
 :root[data-duo-posture]:not([data-duo-posture='single']) .status-dashboard__secondary > .enrollment-token-panel {
   order: 1;
   margin-top: 0;
 }
 
-
-/* Health colours for the impact map, verdict and fleet. Status colours stay
-   green/amber/red on both sites so an outage never reads as decoration. */
-.status-dashboard {
-  --health-up: #059669;
-  --health-degraded: #d97706;
-  --health-down: #dc2626;
-  --health-impacted: #ea580c;
-  --health-unknown: #94a3b8;
-  --health-unmonitored: #a8a29e;
-  --health-external: #a78bfa;
-}
-
-[data-theme='dark'] .status-dashboard {
-  --health-up: #34d399;
-  --health-degraded: #fbbf24;
-  --health-down: #f87171;
-  --health-impacted: #fb923c;
-  --health-unknown: #94a3b8;
-  --health-unmonitored: #78716c;
-  --health-external: #a78bfa;
+@media (max-width: 767.98px) {
+  .status-dashboard__primary,
+  .status-dashboard__secondary {
+    gap: var(--space-5);
+  }
 }

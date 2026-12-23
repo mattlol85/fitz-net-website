@@ -10,7 +10,7 @@ export default function ContextBanner({ warning, summaryActive, summaryPartial, 
   if (warning) {
     const { count, model } = warning;
     return (
-      <div className="ai-chat__banner ai-chat__banner--warn" role="status">
+      <div className="ai-chat__banner ai-chat__banner--warn ui-alert ui-alert--warning" role="status">
         <AlertIcon size={16} />
         <span className="ai-chat__banner-text">
           {count === 1

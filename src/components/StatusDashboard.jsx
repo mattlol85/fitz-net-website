@@ -101,7 +101,7 @@ export default function StatusDashboard() {
     }
   }, []);
 
-  // Poll; a manual "check now" restarts the countdown
+  // Poll; a manual "check now" restarts the interval
   const scheduleChecks = useCallback(() => {
     clearInterval(timerRef.current);
     timerRef.current = setInterval(runCheck, STATUS_POLL_MS);
@@ -151,12 +151,18 @@ export default function StatusDashboard() {
   };
 
   return (
-    <div className="status-dashboard">
+    <div className="status-dashboard ui-page">
       <div className="status-dashboard__primary">
-        <h1>Fitz-Net Status</h1>
+        <header className="ui-page-header">
+          <div>
+            <p className="ui-eyebrow">Operations</p>
+            <h1 className="ui-page-header__title">Status</h1>
+            <p className="ui-page-header__subtitle ui-page-header__subtitle--intro">Is Fitz-Net healthy, and what does each piece take down with it?</p>
+          </div>
+        </header>
 
         {error && (
-          <div className="error-banner">
+          <div className="ui-alert ui-alert--danger" role="alert">
             <p>Error loading statuses: {error}</p>
           </div>
         )}
@@ -166,7 +172,6 @@ export default function StatusDashboard() {
           roots={impact.roots}
           onSelect={focusNode}
           checkedAt={checkedAt}
-          intervalMs={STATUS_POLL_MS}
           onRefresh={checkNow}
           refreshing={refreshing}
         />

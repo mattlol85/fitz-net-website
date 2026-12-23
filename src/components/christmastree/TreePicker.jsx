@@ -39,7 +39,7 @@ export default function TreePicker({ token, currentDeviceId, onStatus, onCancel 
   };
 
   return (
-    <section className="ct-card ct-picker" aria-labelledby="ct-picker-title">
+    <section className="ui-card ct-panel ct-picker" aria-labelledby="ct-picker-title">
       <h2 id="ct-picker-title">Find the tree</h2>
       <p className="ct-muted">
         Scan the QR code by the tree’s power cord, or type what’s printed under it. You can also just pick the tree from the
@@ -56,12 +56,13 @@ export default function TreePicker({ token, currentDeviceId, onStatus, onCancel 
         />
       ) : (
         <div className="ct-qr-row">
-          <button type="button" className="ct-button" onClick={() => setScanning(true)}>
+          <button type="button" className="ui-btn ui-btn--primary" onClick={() => setScanning(true)}>
             Scan QR code
           </button>
-          <label className="ct-field ct-field--grow">
-            <span className="visually-hidden">QR code identifier</span>
+          <label className="ui-field ct-field--grow">
+            <span className="ui-visually-hidden">QR code identifier</span>
             <input
+              className="ui-input"
               value={qr}
               onChange={(e) => setQr(e.target.value)}
               placeholder="or type the identifier"
@@ -80,7 +81,11 @@ export default function TreePicker({ token, currentDeviceId, onStatus, onCancel 
             : 'No device on this HubSpace account has that identifier. If the tree isn’t set up yet, add it in the HubSpace app first.'}
         </p>
       )}
-      {error && <p className="christmas-tree__error" role="alert">{error}</p>}
+      {error && (
+        <p className="ui-alert ui-alert--danger ct-alert" role="alert">
+          {error}
+        </p>
+      )}
 
       {devices === null && !error && <p className="ct-muted">Loading the HubSpace devices…</p>}
       {devices?.length === 0 && <p className="ct-muted">This HubSpace account has no devices yet. Add the tree in the HubSpace app.</p>}
@@ -104,9 +109,9 @@ export default function TreePicker({ token, currentDeviceId, onStatus, onCancel 
               </span>
               <span className="ct-device__id">{device.deviceId || device.id}</span>
               <span className="ct-device__tags">
-                {match && <span className="ct-tag ct-tag--match">QR match</span>}
-                {device.id === currentDeviceId && <span className="ct-tag">Current tree</span>}
-                {busyId === device.id && <span className="ct-tag">Saving…</span>}
+                {match && <span className="ui-badge ct-tag ct-tag--match">QR match</span>}
+                {device.id === currentDeviceId && <span className="ui-badge">Current tree</span>}
+                {busyId === device.id && <span className="ui-badge">Saving…</span>}
               </span>
             </button>
           </li>
@@ -114,7 +119,7 @@ export default function TreePicker({ token, currentDeviceId, onStatus, onCancel 
       </ul>
       {onCancel && (
         <div className="ct-actions">
-          <button type="button" className="ct-button ct-button--ghost" onClick={onCancel}>
+          <button type="button" className="ui-btn ui-btn--ghost" onClick={onCancel}>
             Back to the tree
           </button>
         </div>

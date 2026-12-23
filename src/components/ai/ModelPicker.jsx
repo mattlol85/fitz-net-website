@@ -158,7 +158,7 @@ function OptionRow({ id, row, selected, active, onChoose, onHover }) {
         </span>
       </span>
       {row.loaded && (
-        <span className="ai-chat__badge ai-chat__badge--loaded" title="Already in GPU memory, so replies start fast">
+        <span className="ai-chat__badge ai-chat__badge--loaded ui-badge ui-badge--success" title="Already in GPU memory, so replies start fast">
           Loaded
         </span>
       )}

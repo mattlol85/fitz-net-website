@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useJoenetApi, useJoenetResource } from '../../hooks/useJoenetApi';
 import { JOENET_APPS, formatBytes } from '../../services/joenetService';
 import ConfirmAction from './ConfirmAction.jsx';
+import JoenetCard from './JoenetCard.jsx';
+import JoenetMessage from './JoenetMessage.jsx';
 import JoenetState from './JoenetState.jsx';
 
 const FILTERS = [
@@ -53,84 +55,94 @@ function LibrarySection({ app }) {
   };
 
   return (
-    <div>
-      <div className="joenet-form">
-        <input
-          aria-label={`Search ${config.noun} library`}
-          placeholder="Search by title"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <select aria-label="Filter by monitored" value={filter} onChange={(e) => setFilter(e.target.value)}>
-          {FILTERS.map(({ id, label }) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </select>
+    <>
+      <div className="joenet-toolbar">
+        <div className="ui-field joenet-grow">
+          <input
+            className="ui-input"
+            aria-label={`Search ${config.noun} library`}
+            placeholder="Search by title"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <div className="ui-field">
+          <select
+            className="ui-select"
+            aria-label="Filter by monitored"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            {FILTERS.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      {message.text && (
-        <div role={message.type === 'error' ? 'alert' : 'status'} className={`joenet-message ${message.type}`}>
-          {message.text}
-        </div>
-      )}
+      <JoenetMessage message={message} />
 
-      <JoenetState loading={loading} error={error} onRetry={reload}>
-        {items.length === 0 ? (
-          <p className="joenet-muted">Nothing matches.</p>
-        ) : (
-          <div className="joenet-table-wrapper">
-            <table className="joenet-table">
-              <thead>
-                <tr>
-                  <th>Title</th>
-                  <th>Year</th>
-                  <th>Files</th>
-                  <th>Size</th>
-                  <th>Monitored</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.title}</td>
-                    <td>{item.year}</td>
-                    <td>{config.summary(item)}</td>
-                    <td>{formatBytes(config.sizeOf(item))}</td>
-                    <td>
-                      <input
-                        type="checkbox"
-                        aria-label={`Monitored: ${item.title}`}
-                        checked={Boolean(item.monitored)}
-                        onChange={() => toggleMonitored(item)}
-                      />
-                    </td>
-                    <td>
-                      <ConfirmAction
-                        label={`Delete ${item.title}`}
-                        confirmLabel="Confirm delete"
-                        onConfirm={() => remove(item)}
-                      >
-                        <label className="joenet-inline-check">
-                          <input
-                            type="checkbox"
-                            checked={deleteFiles}
-                            onChange={(e) => setDeleteFiles(e.target.checked)}
-                          />
-                          Also delete files
-                        </label>
-                      </ConfirmAction>
-                    </td>
+      <JoenetCard flush>
+        <JoenetState loading={loading} error={error} onRetry={reload}>
+          {items.length === 0 ? (
+            <div className="ui-empty">Nothing matches.</div>
+          ) : (
+            <div className="joenet-table-wrapper">
+              <table className="ui-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Year</th>
+                    <th>Files</th>
+                    <th>Size</th>
+                    <th>Monitored</th>
+                    <th />
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </JoenetState>
-    </div>
+                </thead>
+                <tbody>
+                  {items.map((item) => (
+                    <tr key={item.id}>
+                      <td>{item.title}</td>
+                      <td>{item.year}</td>
+                      <td>{config.summary(item)}</td>
+                      <td>{formatBytes(config.sizeOf(item))}</td>
+                      <td>
+                        <input
+                          type="checkbox"
+                          className="joenet-check"
+                          aria-label={`Monitored: ${item.title}`}
+                          checked={Boolean(item.monitored)}
+                          onChange={() => toggleMonitored(item)}
+                        />
+                      </td>
+                      <td>
+                        <ConfirmAction
+                          label={`Delete ${item.title}`}
+                          confirmLabel="Confirm delete"
+                          onConfirm={() => remove(item)}
+                        >
+                          <label className="joenet-inline-check">
+                            <input
+                              type="checkbox"
+                              className="joenet-check"
+                              checked={deleteFiles}
+                              onChange={(e) => setDeleteFiles(e.target.checked)}
+                            />
+                            Also delete files
+                          </label>
+                        </ConfirmAction>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </JoenetState>
+      </JoenetCard>
+    </>
   );
 }
 

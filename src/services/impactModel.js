@@ -147,7 +147,7 @@ export function computeImpact(statuses, { checking = false } = {}) {
   return { healthById, roots, impacted, blind };
 }
 
-/** The one-line answer at the top of the page. */
+/** The answer at the top of the page. With nothing wrong there is no headline, only the counts. */
 export function computeVerdict({ healthById, roots }, { checking = false } = {}) {
   const monitored = ALL_NODES.filter(isMonitored);
   const healthy = monitored.filter((n) => healthById[n.id] === HEALTH.UP).length;
@@ -171,7 +171,7 @@ export function computeVerdict({ healthById, roots }, { checking = false } = {})
   if (roots.length) {
     return { level: 'degraded', headline: 'Some systems are degraded', counts };
   }
-  return { level: 'operational', headline: 'All systems operational', counts };
+  return { level: 'operational', headline: null, counts };
 }
 
 /**

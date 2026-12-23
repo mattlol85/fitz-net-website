@@ -162,7 +162,7 @@ function AssistantMessage({ message, laterCount, isLast }) {
         )}
 
         {failed && (
-          <div className="ai-chat__error" role="alert">
+          <div className="ai-chat__error ui-alert ui-alert--danger" role="alert">
             <AlertIcon size={16} />
             <span className="ai-chat__error-text">
               {message.error?.message || 'Something went wrong.'}

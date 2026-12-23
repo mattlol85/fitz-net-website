@@ -97,6 +97,7 @@ function FunctionControl({ fn, value, onSend }) {
   if (fn.type === 'numeric' && range) {
     control = (
       <input
+        className="ui-input"
         type="number"
         aria-label={title}
         min={range.min}
@@ -109,7 +110,7 @@ function FunctionControl({ fn, value, onSend }) {
     );
   } else if (fn.type === 'category' && options.length) {
     control = (
-      <select aria-label={title} value={value ?? ''} onChange={(e) => onSend([command(fn, e.target.value)], `${title} → ${e.target.value}`)}>
+      <select className="ui-select" aria-label={title} value={value ?? ''} onChange={(e) => onSend([command(fn, e.target.value)], `${title} → ${e.target.value}`)}>
         {value === undefined && <option value="">—</option>}
         {options.map((o) => (
           <option key={o} value={o}>
@@ -122,6 +123,7 @@ function FunctionControl({ fn, value, onSend }) {
     control = (
       <>
         <textarea
+          className="ui-textarea ct-mono"
           aria-label={title}
           rows={2}
           spellCheck="false"
@@ -136,7 +138,7 @@ function FunctionControl({ fn, value, onSend }) {
         />
         <button
           type="button"
-          className="ct-button ct-button--secondary"
+          className="ui-btn ui-btn--secondary"
           onClick={() => {
             let parsed;
             try {
@@ -301,7 +303,7 @@ export default function TreeControls({ token, tree, onNotReady }) {
   return (
     <div className="ct-grid">
       <div className="ct-stage">
-        <section className="ct-card ct-tree-card" aria-label="Tree">
+        <section className="ui-card ct-panel ct-tree-card" aria-label="Tree">
           <div className="ct-tree-head">
             <div>
               <h2>{tree.device?.name || 'Tree'}</h2>
@@ -324,12 +326,17 @@ export default function TreeControls({ token, tree, onNotReady }) {
           <div className="ct-tree-viz">
             <TreePreview preview={previewOf(functions, fns, states)} />
           </div>
-          <p className={`ct-small ct-center${sync.error ? ' christmas-tree__error' : ' ct-muted'}`} role="status">
-            {sync.text || ' '}
-          </p>
+          <div className="ct-sync" role="status">
+            {sync.text && (
+              <span className={`ui-badge${sync.error ? ' ui-badge--danger' : ''}`}>
+                <span className={`ui-dot ${sync.error ? 'ui-dot--danger' : 'ui-dot--success ui-dot--live'}`} aria-hidden="true" />
+                {sync.text}
+              </span>
+            )}
+          </div>
         </section>
         {fns.brightness && (
-          <section className="ct-card ct-brightness">
+          <section className="ui-card ct-panel ct-brightness">
             <CommitSlider
               label="Brightness"
               value={valueOf(states, fns.brightness)}
@@ -346,16 +353,16 @@ export default function TreeControls({ token, tree, onNotReady }) {
 
       <div className="ct-controls">
         {modes.length > 0 && (
-          <section className="ct-card">
+          <section className="ui-card ct-panel">
             {modes.length > 1 && (
-              <div className="ct-tabs" role="tablist" aria-label="Light mode">
+              <div className="ui-segmented ct-tabs" role="tablist" aria-label="Light mode">
                 {modes.map((m) => (
                   <button
                     key={m}
                     type="button"
                     role="tab"
                     aria-selected={shownTab === m}
-                    className="ct-tab"
+                    className="ui-segmented__item ct-tab"
                     onClick={() => setTab(m)}
                   >
                     {MODE_LABELS[m]}
@@ -380,12 +387,12 @@ export default function TreeControls({ token, tree, onNotReady }) {
                   />
                 )}
                 {fns.temperature && !tempRange && (
-                  <div className="ct-chips">
+                  <div className="ui-segmented ct-chips">
                     {namesOf(fns.temperature).map((n) => (
                       <button
                         key={n}
                         type="button"
-                        className={`ct-chip${mode === 'white' && String(tempValue) === n ? ' is-active' : ''}`}
+                        className="ui-segmented__item"
                         aria-pressed={mode === 'white' && String(tempValue) === n}
                         onClick={() => send([...powerOnFirst(fns, states), ...switchMode(fns, 'white'), command(fns.temperature, n)], `White ${n}`)}
                       >
@@ -395,7 +402,7 @@ export default function TreeControls({ token, tree, onNotReady }) {
                   </div>
                 )}
                 {!fns.temperature && (
-                  <button type="button" className="ct-button" onClick={() => send([...powerOnFirst(fns, states), ...switchMode(fns, 'white')], 'White')}>
+                  <button type="button" className="ui-btn ui-btn--secondary" onClick={() => send([...powerOnFirst(fns, states), ...switchMode(fns, 'white')], 'White')}>
                     Switch to white
                   </button>
                 )}
@@ -433,7 +440,7 @@ export default function TreeControls({ token, tree, onNotReady }) {
                       <button
                         key={`${e.group}:${e.name}`}
                         type="button"
-                        className={`ct-effect${active ? ' is-active' : ''}`}
+                        className="ct-effect"
                         aria-pressed={active}
                         onClick={() => send(effectCommands(fns, states, e), `Effect: ${pretty(e.name)}`)}
                       >
@@ -461,7 +468,7 @@ export default function TreeControls({ token, tree, onNotReady }) {
           </section>
         )}
 
-        <details className="ct-card ct-details">
+        <details className="ui-card ct-panel ct-details">
           <summary>
             <h3>All controls</h3>
             <span className="ct-muted ct-small">every function the tree reports</span>
@@ -477,15 +484,15 @@ export default function TreeControls({ token, tree, onNotReady }) {
           {functions.length === 0 && <p className="ct-muted">This device didn’t describe its functions.</p>}
           <h4>Send a raw command</h4>
           <p className="ct-muted ct-small">For anything not listed above. Sent to the tree exactly as written.</p>
-          <textarea className="ct-raw" aria-label="Raw command" rows={4} spellCheck="false" value={rawText} onChange={(e) => setRawText(e.target.value)} />
+          <textarea className="ui-textarea ct-raw" aria-label="Raw command" rows={4} spellCheck="false" value={rawText} onChange={(e) => setRawText(e.target.value)} />
           <div className="ct-actions">
-            <button type="button" className="ct-button ct-button--secondary" onClick={sendRaw}>
+            <button type="button" className="ui-btn ui-btn--secondary" onClick={sendRaw}>
               Send
             </button>
           </div>
           <h4>Current state</h4>
           <div className="ct-table-wrap">
-            <table className="ct-table">
+            <table className="ui-table ct-table">
               <thead>
                 <tr>
                   <th scope="col">Function</th>

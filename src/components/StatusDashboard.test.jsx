@@ -55,7 +55,7 @@ describe('StatusDashboard', () => {
     render(<StatusDashboard />);
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1, name: 'Fitz-Net Status' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Status' })).toBeInTheDocument();
     });
   });
 
@@ -189,7 +189,7 @@ describe('StatusDashboard verdict', () => {
     fetch.mockReset();
   });
 
-  it('should report every system operational when all checks pass', async () => {
+  it('should show the healthy count without a banner when all checks pass', async () => {
     fetch.mockImplementation(async (url) => ({
       ok: true,
       json: async () =>
@@ -198,7 +198,8 @@ describe('StatusDashboard verdict', () => {
 
     render(<StatusDashboard />);
 
-    expect(await screen.findByRole('heading', { name: 'All systems operational' })).toBeInTheDocument();
+    expect(await screen.findByText(/monitored components healthy/)).toBeInTheDocument();
+    expect(screen.queryByText('All systems operational')).not.toBeInTheDocument();
   });
 
   it('should name what is down and what it takes with it', async () => {

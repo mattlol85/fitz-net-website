@@ -64,3 +64,71 @@
     min-height: var(--tap-target, 44px);
   }
 }
+
+/* ── Fitz-Net look: a centred empty-state block with a large mono "404". Lori-Net keeps the rules
+   above. Scoped with :where() so each rule carries only its class count, and the Duo rules above
+   still win where they set the same property. */
+
+:where(:root[data-site='fitznet']) .no-page-container {
+  padding: var(--space-10) var(--space-4);
+  color: var(--text-1);
+}
+
+:where(:root[data-site='fitznet']) .no-page-body {
+  gap: var(--space-2);
+  width: min(100%, 480px);
+  box-sizing: border-box;
+}
+
+:where(:root[data-site='fitznet']) .no-page-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-5xl);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-3);
+}
+
+:where(:root[data-site='fitznet']) .no-page-heading {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-1);
+}
+
+:where(:root[data-site='fitznet']) .no-page-message {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-base-sm);
+  color: var(--text-2);
+}
+
+:where(:root[data-site='fitznet']) .no-page-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target, 40px);
+  padding: 0 var(--space-5);
+  font-size: var(--text-base-sm);
+  font-weight: var(--weight-medium);
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+:where(:root[data-site='fitznet']) .no-page-link:hover {
+  color: var(--accent-contrast);
+  background: var(--accent-hover);
+  text-decoration: none;
+}
+
+:where(:root[data-site='fitznet']) .no-page-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+:root[data-site='fitznet'][data-duo-posture='cover-wide'] .no-page-body {
+  padding: var(--space-4);
+}

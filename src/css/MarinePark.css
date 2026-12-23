@@ -1,10 +1,13 @@
-/* Marine Park: the Unity web build fills the space between the navbar and the footer. */
+/* Marine Park: the Unity web build fills the space between the navbar and the footer. The frame
+   is untouched; only the chrome around it uses the shared ui-* classes and tokens. */
 
 .marine-park {
   display: flex;
   flex-direction: column;
   min-height: 480px;
-  background-color: #231f20; /* The game's own loading backdrop, so there's no flash while it boots. */
+  /* The game's own loading backdrop: brand content, not a theme colour, so there is no flash
+     while it boots. */
+  background-color: #231f20; /* content-colour */
 }
 
 .marine-park__frame {
@@ -18,11 +21,10 @@
 .marine-park--message {
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 4rem 2rem;
+  padding: var(--space-12) var(--space-6);
   text-align: center;
-  color: var(--text-secondary);
-  background-color: var(--bg-primary);
+  color: var(--text-2);
+  background-color: var(--surface-0);
 }
 
 .marine-park--message p {
@@ -30,7 +32,36 @@
 }
 
 .marine-park__title {
-  color: var(--text-primary);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-1);
+}
+
+.marine-park__empty {
+  width: min(100%, 32rem);
+  gap: var(--space-3);
+}
+
+.marine-park__loading {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 20rem);
+}
+
+.marine-park__skeleton {
+  height: 1rem;
+  width: 100%;
+}
+
+.marine-park__skeleton--short {
+  width: 60%;
+}
+
+.marine-park__loading p {
+  margin-top: var(--space-2);
+  color: var(--text-2);
 }
 
 /* On phones/touch viewports, let the game claim the full edge-to-edge viewport so the
@@ -46,7 +77,7 @@
     height: 100vh;
     height: 100dvh;
     min-height: 0;
-    z-index: 1000;
+    z-index: var(--z-modal);
     overscroll-behavior: none;
     touch-action: none;
   }
@@ -68,12 +99,13 @@
 :root[data-duo-posture='cover'] .marine-park--message,
 :root[data-duo-posture='cover-wide'] .marine-park--message {
   min-height: 0;
-  padding: 1rem;
+  padding: var(--space-4);
 }
 
 :root[data-duo-posture='book'] .marine-park--message {
   min-height: 0;
-  padding: 1.5rem calc(var(--duo-seg-1-w) + var(--duo-hinge-w) + 1rem) 1.5rem 1rem;
+  padding: var(--space-6) calc(var(--duo-seg-1-w) + var(--duo-hinge-w) + var(--space-4)) var(--space-6)
+    var(--space-4);
 }
 
 :root[data-duo-posture='tabletop'] .marine-park--message {
@@ -103,58 +135,29 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  padding: 1rem max(1rem, var(--safe-right)) max(1rem, var(--safe-bottom)) max(1rem, var(--safe-left));
-  background: var(--bg-secondary);
-  border-top: 1px solid var(--border-color);
+  gap: var(--space-4);
+  padding: var(--space-4) max(var(--space-4), var(--safe-right)) max(var(--space-4), var(--safe-bottom))
+    max(var(--space-4), var(--safe-left));
+  background: var(--surface-1);
+  border-top: 1px solid var(--line);
 }
 
 .marine-park__companion-info {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .marine-park__companion-title {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.marine-park__companion-player {
-  padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  font-size: 0.85rem;
-  color: var(--text-secondary);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-1);
 }
 
 .marine-park__companion-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.75rem;
-}
-
-.marine-park__companion-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--tap-target, 44px);
-  padding: 0.5rem 1.25rem;
-  border-radius: 10px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.marine-park__companion-btn--secondary {
-  background: var(--card-bg);
-  color: var(--text-primary);
-  border-color: var(--border-color);
+  gap: var(--space-3);
 }

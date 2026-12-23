@@ -9,7 +9,11 @@ function ConfirmAction({ label, confirmLabel = 'Confirm', onConfirm, children })
 
   if (!armed) {
     return (
-      <button type="button" className="joenet-button joenet-button--danger" onClick={() => setArmed(true)}>
+      <button
+        type="button"
+        className="ui-btn ui-btn--secondary ui-btn--sm joenet-action--danger"
+        onClick={() => setArmed(true)}
+      >
         {label}
       </button>
     );
@@ -20,7 +24,7 @@ function ConfirmAction({ label, confirmLabel = 'Confirm', onConfirm, children })
       {children}
       <button
         type="button"
-        className="joenet-button joenet-button--danger"
+        className="ui-btn ui-btn--danger ui-btn--sm"
         onClick={() => {
           setArmed(false);
           onConfirm();
@@ -28,7 +32,7 @@ function ConfirmAction({ label, confirmLabel = 'Confirm', onConfirm, children })
       >
         {confirmLabel}
       </button>
-      <button type="button" className="joenet-button" onClick={() => setArmed(false)}>
+      <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setArmed(false)}>
         Cancel
       </button>
     </span>

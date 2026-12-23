@@ -83,7 +83,7 @@ export default function NodeDetail({
             </span>
           )}
         </div>
-        <button type="button" className="node-detail__close" onClick={onClose} aria-label="Close details">
+        <button type="button" className="node-detail__close ui-icon-btn" onClick={onClose} aria-label="Close details">
           ✕
         </button>
       </div>
@@ -130,6 +130,28 @@ export default function NodeDetail({
       {api && (
         <section>
           <h4>Checks</h4>
+          {(api.latencyMs != null || recent.length > 0) && (
+            <div className="node-detail__stats">
+              {api.latencyMs != null && (
+                <div className="ui-stat">
+                  <span className="ui-stat__value">
+                    {Math.round(api.latencyMs)}
+                    <span className="ui-stat__unit"> ms</span>
+                  </span>
+                  <span className="ui-stat__label">Response</span>
+                </div>
+              )}
+              {recent.length > 0 && (
+                <div className="ui-stat">
+                  <span className="ui-stat__value">
+                    {recentHealthy}
+                    <span className="ui-stat__unit"> of {recent.length}</span>
+                  </span>
+                  <span className="ui-stat__label">Recent checks healthy</span>
+                </div>
+              )}
+            </div>
+          )}
           <dl className="node-detail__grid">
             {api.online && api.info?.build?.version && (
               <>
@@ -153,20 +175,6 @@ export default function NodeDetail({
               <>
                 <dt>OS</dt>
                 <dd>{api.info.os.name}</dd>
-              </>
-            )}
-            {api.latencyMs != null && (
-              <>
-                <dt>Response</dt>
-                <dd>{Math.round(api.latencyMs)} ms</dd>
-              </>
-            )}
-            {recent.length > 0 && (
-              <>
-                <dt>Recent checks</dt>
-                <dd>
-                  {recentHealthy} of {recent.length} healthy
-                </dd>
               </>
             )}
           </dl>
@@ -241,7 +249,7 @@ export default function NodeDetail({
       {!isVisitors && <SourceNote node={node} />}
 
       {node.id === 'ai-nodes' && (
-        <button type="button" className="node-detail__jump" onClick={onJumpToFleet}>
+        <button type="button" className="node-detail__jump ui-btn ui-btn--secondary ui-btn--sm" onClick={onJumpToFleet}>
           Jump to the AI worker fleet →
         </button>
       )}

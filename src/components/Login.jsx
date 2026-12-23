@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {Link, useNavigate} from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { getSite } from '../site';
 import '../css/Login.css';
@@ -35,50 +35,67 @@ function Login() {
     }
   };
 
+  const invalid = error ? true : undefined;
+
   return (
-    <div className="login-container">
+    <div className="login-container ui-page ui-page--narrow">
       <div className="auth-cover" aria-hidden="true">
         <img src={site.logo} alt="" className="auth-cover__logo" />
         <p className="auth-cover__name">{site.name}</p>
       </div>
-      <div className="login-card">
-        <h2 className="login-title">Login to Fitz-Net</h2>
+      <div className="login-card ui-card">
+        <div className="login-header ui-card__header">
+          <h2 className="login-title ui-card__title">Login to Fitz-Net</h2>
+          <p className="login-subtitle">Welcome back</p>
+        </div>
 
-        <form onSubmit={handleSubmit} className="login-form">
-          <div className="form-group">
-            <label htmlFor="username">Username</label>
-            <input
-              type="text"
-              id="username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Enter your username"
+        <div className="login-body ui-card__body">
+          <form onSubmit={handleSubmit} className="login-form ui-stack">
+            <div className="ui-field">
+              <label htmlFor="username" className="ui-label">Username</label>
+              <input
+                type="text"
+                id="username"
+                className="ui-input"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Enter your username"
+                disabled={loading}
+                autoComplete="username"
+                aria-invalid={invalid}
+              />
+            </div>
+
+            <div className="ui-field">
+              <label htmlFor="password" className="ui-label">Password</label>
+              <input
+                type="password"
+                id="password"
+                className="ui-input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                disabled={loading}
+                autoComplete="current-password"
+                aria-invalid={invalid}
+              />
+            </div>
+
+            {error && (
+              <div className="login-error ui-alert ui-alert--danger" role="alert">{error}</div>
+            )}
+
+            <button
+              type="submit"
+              className="login-button ui-btn ui-btn--primary ui-btn--lg ui-btn--block"
               disabled={loading}
-              autoComplete="username"
-            />
-          </div>
+            >
+              {loading ? 'Logging in...' : 'Login'}
+            </button>
+          </form>
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              disabled={loading}
-              autoComplete="current-password"
-            />
-          </div>
-
-          {error && <div className="error-message" role="alert">{error}</div>}
-
-          <button type="submit" className="login-button" disabled={loading}>
-            {loading ? 'Logging in...' : 'Login'}
-          </button>
-        </form>
-
-        <div className="login-help">
+        <div className="login-help ui-card__footer">
           <p>
             Don't have an account? <Link to="/register" className="register-link">Sign up</Link>
           </p>
@@ -89,4 +106,3 @@ function Login() {
 }
 
 export default Login;
-

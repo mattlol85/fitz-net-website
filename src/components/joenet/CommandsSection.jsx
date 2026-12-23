@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { useJoenetApi, useJoenetResource } from '../../hooks/useJoenetApi';
 import { JOENET_APPS, formatDate } from '../../services/joenetService';
+import JoenetCard from './JoenetCard.jsx';
+import JoenetMessage from './JoenetMessage.jsx';
 import JoenetState from './JoenetState.jsx';
 
 function CommandsSection({ app }) {
@@ -10,6 +12,7 @@ function CommandsSection({ app }) {
   const commands = useJoenetResource(app, 'command');
   const [targetId, setTargetId] = useState('');
   const [message, setMessage] = useState({ type: '', text: '' });
+  const targetFieldId = useId();
 
   const itemId = Number(targetId || library.data?.[0]?.id);
 
@@ -25,57 +28,76 @@ function CommandsSection({ app }) {
   };
 
   return (
-    <div>
-      <div className="joenet-form">
-        {config.commands
-          .filter((command) => !command.target)
-          .map((command) => (
-            <button key={command.name} type="button" className="joenet-button" onClick={() => run(command)}>
-              {command.label}
-            </button>
-          ))}
-      </div>
-
-      <h2 className="joenet-subtitle">Run on a {config.noun}</h2>
-      <div className="joenet-form">
-        <select aria-label={`Target ${config.noun}`} value={itemId || ''} onChange={(e) => setTargetId(e.target.value)}>
-          {(library.data ?? []).map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.title}
-            </option>
-          ))}
-        </select>
-        {config.commands
-          .filter((command) => command.target)
-          .map((command) => (
-            <button
-              key={command.name}
-              type="button"
-              className="joenet-button"
-              disabled={!itemId}
-              onClick={() => run(command)}
-            >
-              {command.label}
-            </button>
-          ))}
-      </div>
-
-      {message.text && (
-        <div role={message.type === 'error' ? 'alert' : 'status'} className={`joenet-message ${message.type}`}>
-          {message.text}
+    <div className="ui-stack">
+      <JoenetCard title="Library commands">
+        <div className="ui-cluster">
+          {config.commands
+            .filter((command) => !command.target)
+            .map((command) => (
+              <button
+                key={command.name}
+                type="button"
+                className="ui-btn ui-btn--secondary"
+                onClick={() => run(command)}
+              >
+                {command.label}
+              </button>
+            ))}
         </div>
-      )}
+      </JoenetCard>
 
-      <h2 className="joenet-subtitle">Recent commands</h2>
-      <JoenetState loading={commands.loading} error={commands.error} onRetry={commands.reload}>
-        <ul className="joenet-list">
-          {(commands.data ?? []).slice(-10).reverse().map((command) => (
-            <li key={command.id}>
-              {command.name} - {command.status} ({formatDate(command.queued)})
-            </li>
-          ))}
-        </ul>
-      </JoenetState>
+      <JoenetCard title={`Run on a ${config.noun}`}>
+        <div className="joenet-toolbar">
+          <div className="ui-field joenet-grow">
+            <label className="ui-label" htmlFor={targetFieldId}>
+              {`Target ${config.noun}`}
+            </label>
+            <select
+              id={targetFieldId}
+              className="ui-select"
+              value={itemId || ''}
+              onChange={(e) => setTargetId(e.target.value)}
+            >
+              {(library.data ?? []).map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          {config.commands
+            .filter((command) => command.target)
+            .map((command) => (
+              <button
+                key={command.name}
+                type="button"
+                className="ui-btn ui-btn--secondary"
+                disabled={!itemId}
+                onClick={() => run(command)}
+              >
+                {command.label}
+              </button>
+            ))}
+        </div>
+      </JoenetCard>
+
+      <JoenetMessage message={message} />
+
+      <JoenetCard title="Recent commands">
+        <JoenetState loading={commands.loading} error={commands.error} onRetry={commands.reload}>
+          {(commands.data ?? []).length === 0 ? (
+            <div className="ui-empty">No commands yet.</div>
+          ) : (
+            <ul className="joenet-list">
+              {(commands.data ?? []).slice(-10).reverse().map((command) => (
+                <li key={command.id}>
+                  {command.name} - {command.status} ({formatDate(command.queued)})
+                </li>
+              ))}
+            </ul>
+          )}
+        </JoenetState>
+      </JoenetCard>
     </div>
   );
 }
