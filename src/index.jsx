@@ -12,6 +12,7 @@ import reportWebVitals from './reportWebVitals';
 import { installFetchTracing } from './utils/tracing';
 import { installSessionRefresh } from './services/session';
 import { applySiteToDocument } from './site';
+import { applyThemeToDocument, getInitialTheme } from './theme';
 import { applyPostureToDocument, detectDevicePosture } from './hooks/useDevicePosture';
 
 // Tracing first, so the session wrapper sits outside it and a resent request gets its own id.
@@ -19,6 +20,8 @@ installFetchTracing();
 installSessionRefresh();
 // fitznet.org or lori.fitznet.org: picks the colour tokens, title and icons before first paint.
 applySiteToDocument();
+// index.html already set the theme; this covers the local ?site=lori preview and the browser chrome colour.
+applyThemeToDocument(getInitialTheme());
 // Likewise the iPhone Duo posture, so the first frame is already laid out for the open display.
 applyPostureToDocument(detectDevicePosture());
 
