@@ -121,10 +121,9 @@ describe('Homepage Component', () => {
     expect(quickLinksNav()).not.toBeInTheDocument();
   });
 
-  test('should show a tagline and a Log in call to action to guests on Fitz-Net', () => {
+  test('should show a Log in call to action to guests on Fitz-Net', () => {
     signOut();
     renderHomepage();
-    expect(screen.getByText('The family homelab: services, games and tools in one place.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
   });
 
@@ -136,11 +135,10 @@ describe('Homepage Component', () => {
     expect(within(nav).getByText('A shared real-time message board.')).toBeInTheDocument();
   });
 
-  test('should not show the Fitz-Net tagline or Log in call to action on Lori-Net', () => {
+  test('should not show the Log in call to action on Lori-Net', () => {
     vi.mocked(getSite).mockReturnValue(SITES.lori);
     signOut();
     renderHomepage();
-    expect(screen.queryByText('The family homelab: services, games and tools in one place.')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument();
   });
 });

@@ -12,7 +12,6 @@ function renderVerdict(props = {}) {
     roots: [],
     onSelect: vi.fn(),
     checkedAt: Date.now(),
-    intervalMs: 30000,
     onRefresh: vi.fn(),
     refreshing: false,
   };
@@ -32,13 +31,21 @@ describe('StatusVerdict', () => {
     expect(screen.getByText(/5 of 6 monitored components healthy/)).toHaveTextContent('3 third-party');
   });
 
-  it('should say how long ago the last check ran and when the next one is', () => {
+  it('should say the last check was just now without counting seconds', () => {
     vi.useFakeTimers({ now: new Date('2026-01-01T00:00:20Z') });
 
     renderVerdict({ checkedAt: Date.parse('2026-01-01T00:00:00Z') });
 
-    expect(screen.getByText(/Checked 20s ago/)).toBeInTheDocument();
-    expect(screen.getByText(/next in 10s/)).toBeInTheDocument();
+    expect(screen.getByText('Checked just now')).toBeInTheDocument();
+    expect(screen.queryByText(/next in/)).not.toBeInTheDocument();
+  });
+
+  it('should say how old the result is once checks have stalled', () => {
+    vi.useFakeTimers({ now: new Date('2026-01-01T00:02:10Z') });
+
+    renderVerdict({ checkedAt: Date.parse('2026-01-01T00:00:00Z') });
+
+    expect(screen.getByText('Checked 2m ago')).toBeInTheDocument();
   });
 
   it('should say the first check is still running before any result', () => {
@@ -108,7 +115,6 @@ describe('StatusVerdict', () => {
         roots={[]}
         onSelect={vi.fn()}
         checkedAt={Date.now()}
-        intervalMs={30000}
         onRefresh={onRefresh}
         refreshing
       />

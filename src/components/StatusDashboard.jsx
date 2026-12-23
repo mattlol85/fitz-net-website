@@ -101,7 +101,7 @@ export default function StatusDashboard() {
     }
   }, []);
 
-  // Poll; a manual "check now" restarts the countdown
+  // Poll; a manual "check now" restarts the interval
   const scheduleChecks = useCallback(() => {
     clearInterval(timerRef.current);
     timerRef.current = setInterval(runCheck, STATUS_POLL_MS);
@@ -172,7 +172,6 @@ export default function StatusDashboard() {
           roots={impact.roots}
           onSelect={focusNode}
           checkedAt={checkedAt}
-          intervalMs={STATUS_POLL_MS}
           onRefresh={checkNow}
           refreshing={refreshing}
         />

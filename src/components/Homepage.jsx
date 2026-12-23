@@ -48,7 +48,6 @@ function Homepage() {
         <div className="homepage-hero">
           <BoxLogo />
           <h1 className="homepage-title">Fitz-Net</h1>
-          <p className="homepage-tagline">The family homelab: services, games and tools in one place.</p>
           {!authenticated && (
             <Link to="/login" className="ui-btn ui-btn--primary ui-btn--lg homepage-cta">
               Log in

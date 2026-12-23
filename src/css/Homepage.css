@@ -148,14 +148,6 @@
   color: var(--text-1);
 }
 
-:root[data-site='fitznet'] .homepage-tagline {
-  margin: 0;
-  max-width: 34rem;
-  font-size: var(--text-md);
-  line-height: var(--leading-normal);
-  color: var(--text-2);
-}
-
 :root[data-site='fitznet'] .homepage-cta {
   margin-top: var(--space-2);
 }
@@ -405,7 +397,7 @@
   font-size: 0.9rem;
 }
 
-/* Fitz-Net postures: the hero (logo, title, tagline, sign-in) takes the place the logo had, on the
+/* Fitz-Net postures: the hero (logo, title, sign-in) takes the place the logo had, on the
    same page or segment, and the launcher grid keeps the quick links' posture placement. */
 :root[data-site='fitznet'][data-duo-posture='book'] .homepage-hero {
   grid-column: 1;
@@ -462,11 +454,6 @@
 :root[data-site='fitznet'][data-duo-posture='book'] .homepage-hero {
   box-sizing: border-box;
   padding: 0 var(--space-6);
-}
-
-:root[data-site='fitznet'][data-duo-posture='book'] .homepage-tagline {
-  max-width: 20rem;
-  text-wrap: balance;
 }
 
 :root[data-site='fitznet'][data-duo-posture='book'] .homepage-quick {
@@ -559,7 +546,6 @@
   font-size: var(--text-2xl);
 }
 
-:root[data-site='fitznet'][data-duo-posture='cover-wide'] .homepage-tagline,
 :root[data-site='fitznet'][data-duo-posture='cover-wide'] .homepage-quick__desc {
   display: none;
 }

@@ -22,16 +22,18 @@ const ICON = {
   checking: <path d="M12 6v6l4 2" />,
 };
 
+/** Checks run every 30s, so a label counting seconds would never rest. It only changes when they stall. */
+function checkedLabel(age) {
+  return `Checked ${age < 60_000 ? 'just now' : formatAge(age)}`;
+}
+
 /**
  * The page's headline answer: is everything OK? If not, what broke and what
  * does it take down with it. Also says how fresh the answer is.
  */
-export default function StatusVerdict({ verdict, roots, onSelect, checkedAt, intervalMs, onRefresh, refreshing }) {
-  const now = useNow(1000);
+export default function StatusVerdict({ verdict, roots, onSelect, checkedAt, onRefresh, refreshing }) {
+  const now = useNow(10_000);
   const { level, headline, counts } = verdict;
-  const age = checkedAt ? now - checkedAt : null;
-  const progress = checkedAt ? Math.min(1, age / intervalMs) : 0;
-  const nextIn = checkedAt ? Math.max(0, Math.ceil((intervalMs - age) / 1000)) : null;
 
   return (
     <section className={`status-verdict ui-card status-verdict--${level}`} aria-labelledby="status-verdict-headline">
@@ -52,16 +54,10 @@ export default function StatusVerdict({ verdict, roots, onSelect, checkedAt, int
           </p>
         </div>
         <div className="status-verdict__freshness">
-          <span>
-            {checkedAt ? `Checked ${formatAge(age)}` : 'First check running…'}
-            {nextIn != null && <span className="status-verdict__next"> · next in {nextIn}s</span>}
-          </span>
-          <button type="button" className="ui-btn ui-btn--primary ui-btn--sm" onClick={onRefresh} disabled={refreshing}>
+          <span>{checkedAt ? checkedLabel(now - checkedAt) : 'First check running…'}</span>
+          <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={onRefresh} disabled={refreshing}>
             {refreshing ? 'Checking…' : 'Check now'}
           </button>
-          <span className="status-verdict__progress" aria-hidden="true">
-            <span style={{ transform: `scaleX(${progress})` }} />
-          </span>
         </div>
       </div>
 
